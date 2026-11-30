@@ -503,7 +503,7 @@ function combatForm(s: GameSession): HeroForm {
 }
 
 function refreshOpenWorldHooks(s: GameSession, pos: Vec3): void {
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (districtHere && districtHere !== s.lastDistrictId) {
     noteDistrictVisit(districtHere);
     s.lastDistrictId = districtHere;
@@ -530,7 +530,7 @@ function roomGoalContrib(s: GameSession, districtId: string | null, kind: 'wave'
 }
 
 function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharge: number): void {
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   const districtUniverse = universeForDistrict(districtHere);
   const chron = getChronoState();
   const nowMs = Date.now();
@@ -621,7 +621,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     territoryHint: territoryHudLine(
       s.territory,
       s.playerRole,
-      districtIdAtPosition(pos.x, pos.z),
+      districtIdAtPosition(pos.x, pos.z, pos.y),
       s.heroSpec.districtId
     ),
     villainAdvisorHint: s.territory.lastHint,
@@ -642,7 +642,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
         (!canHeroFacePairBoss(s.territory) || infinityBossBlocksFinale(s.factionNpcs)),
       playerStones: playerInfinityStoneCount(),
       stonesSealed: s.infinity.sites.filter((st) => st.claimedBy === 'sealed').length,
-      districtId: districtIdAtPosition(pos.x, pos.z),
+      districtId: districtIdAtPosition(pos.x, pos.z, pos.y),
       lattice: battleworldLatticeStrength()
     }),
     latticeHint:
@@ -650,7 +650,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     latticeBeatChip: latticeBeatChip(s.heroSpec.id, s.playerRole),
     latticeCloudHint: consumeLatticeCloudLabel() ?? offlineLatticeHint(),
     safeHouseHint: (() => {
-      const house = nearBattleworldSafeHouse(pos, s.heroSpec.id, districtIdAtPosition(pos.x, pos.z));
+      const house = nearBattleworldSafeHouse(pos, s.heroSpec.id, districtIdAtPosition(pos.x, pos.z, pos.y));
       return house ? `Safe house: ${house.label} — rest lattice (H)` : null;
     })(),
     villainRunwayHint: villainRunwayHudLine(s.heroSpec.id, s.wave),
@@ -680,7 +680,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
           (!canHeroFacePairBoss(s.territory) || infinityBossBlocksFinale(s.factionNpcs)),
         playerStones: playerInfinityStoneCount(),
         stonesSealed: s.infinity.sites.filter((st) => st.claimedBy === 'sealed').length,
-        districtId: districtIdAtPosition(pos.x, pos.z),
+        districtId: districtIdAtPosition(pos.x, pos.z, pos.y),
         lattice: battleworldLatticeStrength()
       }),
       battleworldCampaignChapterChip(s.heroSpec.id, s.playerRole, isVillainOnlyHero(s.heroSpec.id)),
@@ -835,7 +835,7 @@ function tickFrame(s: GameSession, dt: number): void {
       addVillainHavoc(s.city, smash.costUsd);
       addDistrictDestruction(
         s.territory,
-        districtIdAtPosition(pos.x, pos.z),
+        districtIdAtPosition(pos.x, pos.z, pos.y),
         smash.costUsd,
         s.heroSpec.districtId
       );
@@ -866,7 +866,7 @@ function tickFrame(s: GameSession, dt: number): void {
     }
   }
 
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   const districtUniverse = universeForDistrict(districtHere);
   applyBattleworldUniverseFog(s.app, districtUniverse);
   applyBattleworldUniverseSky(s.app, districtUniverse);
@@ -1112,7 +1112,7 @@ function tickFrame(s: GameSession, dt: number): void {
     );
   } else {
     s.wave += 1;
-    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z), 'wave');
+    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z, pos.y), 'wave');
     completeDailyMission(s.heroSpec.id, 'wave');
     const cd = s.playerRole === 'hero' ? 14 : Math.max(4, 12 - s.wave * 0.4 - s.wanted.stars);
     s.waveCooldown = cd;
@@ -1166,7 +1166,7 @@ function tickFrame(s: GameSession, dt: number): void {
     if (maybeRecordTerritoryClear(s.heroSpec.id, s.playerRole, 0)) {
       queueChapterClearDialogue('territory-clear', s.heroSpec.codename, s.playerRole);
     }
-    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z), 'territory');
+    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z, pos.y), 'territory');
   }
 
   const npcTick = tickFactionNpcs(
@@ -1273,7 +1273,7 @@ function tickFrame(s: GameSession, dt: number): void {
   const houseNear = nearBattleworldSafeHouse(
     pos,
     s.heroSpec.id,
-    districtIdAtPosition(pos.x, pos.z)
+    districtIdAtPosition(pos.x, pos.z, pos.y)
   );
   if (houseNear && houseNear.id !== s.lastSafeHouseId) {
     s.lastSafeHouseId = houseNear.id;
@@ -1340,7 +1340,7 @@ export function selectPlayerRole(role: PlayerRole): void {
 export function confirmTerritoryHenchmen(): void {
   if (!session || session.playerRole !== 'villain') return;
   const pos = session.hero.entity.getPosition();
-  const did = districtIdAtPosition(pos.x, pos.z);
+  const did = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (!did) return;
   applyTerritoryHenchmenChoice(
     session.territory,
@@ -1356,7 +1356,7 @@ export function confirmTerritoryHenchmen(): void {
 export function confirmTerritoryRaze(): void {
   if (!session || session.playerRole !== 'villain') return;
   const pos = session.hero.entity.getPosition();
-  const did = districtIdAtPosition(pos.x, pos.z);
+  const did = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (!did) return;
   applyTerritoryRazeChoice(session.territory, did, session.city);
 }
