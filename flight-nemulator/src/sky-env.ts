@@ -1,4 +1,4 @@
-import { Color, type AppBase } from 'playcanvas';
+import { Color, FOG_LINEAR, type AppBase } from 'playcanvas';
 import type { BattleworldUniverse } from './battleworld';
 import { UNIVERSE_FOG_TINT, UNIVERSE_SKY_AMBIENT } from './battleworld-districts';
 import type { QualityTier } from './quality-tier';
@@ -7,10 +7,23 @@ import type { QualityTier } from './quality-tier';
 const POLYHAVEN_SKY_JPG =
   'https://dl.polyhaven.org/file/ph-assets/HDRIs/jpg/1k/kloofendal_48d_partly_cloudy_puresky_1k.jpg';
 
+export function applyCinematicBattleworldSky(app: AppBase): void {
+  app.scene.exposure = 1.12;
+  app.scene.ambientLight = new Color(0.42, 0.46, 0.52);
+  app.scene.fog.type = FOG_LINEAR;
+  app.scene.fogStart = 120;
+  app.scene.fogEnd = 14000;
+  app.scene.fogColor = new Color(0.48, 0.62, 0.82);
+  const cam = app.root.findByName('camera') as import('playcanvas').Entity | null;
+  const clear = new Color(0.38, 0.55, 0.78);
+  if (cam?.camera) cam.camera.clearColor = clear;
+}
+
 export async function applySkyEnvironment(app: AppBase, tier: QualityTier): Promise<void> {
-  app.scene.exposure = tier === 'low' ? 0.95 : 1.08;
+  applyCinematicBattleworldSky(app);
+  app.scene.exposure = tier === 'low' ? 0.98 : app.scene.exposure;
   app.scene.ambientLight =
-    tier === 'low' ? new Color(0.22, 0.24, 0.32) : new Color(0.28, 0.3, 0.38);
+    tier === 'low' ? new Color(0.32, 0.36, 0.42) : app.scene.ambientLight;
 
   if (tier === 'low') return;
 

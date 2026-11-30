@@ -4,7 +4,10 @@ import { Vec3 } from 'playcanvas';
 export const GLOBE_RADIUS_M = 6200;
 
 export function isGlobeMode(): boolean {
-  return import.meta.env.VITE_BATTLEWORLD_GLOBE !== '0';
+  const v = (import.meta as ImportMeta & { env?: Record<string, string> }).env
+    ?.VITE_BATTLEWORLD_GLOBE;
+  if (v == null) return true;
+  return v !== '0' && v !== 'false';
 }
 
 /** Even-ish scatter of homage cities on a sphere (golden-angle). */
