@@ -7,8 +7,12 @@ import {
   StandardMaterial,
   Vec3
 } from 'playcanvas';
+import { buildCloudOcean, buildHorizonHazeRing } from './build-cinematic-atmosphere';
+import { attachHeroCape, tickHeroCape } from './build-hero-cape';
+import { buildReachHandMonument, reachHandPlacementForSpawn } from './build-reach-hand-monument';
 import { buildMetropolis, districtIdAtPosition, getDestructibles, spawnSimpleCars } from './build-city';
 import { buildPlanetShell, earthLabel, initEarthDistrictRing } from './earth-planet';
+import { tickCinematicFlightCamera, type CinematicCameraState } from './flight-cinematic-camera';
 import { getChronoState, tickEarthOrbit } from './earth-orbit';
 import {
   applyPersistedWorldDecor,
@@ -275,6 +279,8 @@ export type GameSession = {
   roomGoalFetchAt: number;
   lastDistrictId: string | null;
   findNext: FindNextCue | null;
+  cinematicCam: CinematicCameraState;
+  heroCape: Entity | null;
 };
 
 let session: GameSession | null = null;
@@ -381,6 +387,9 @@ export async function startGame(app: AppBase): Promise<void> {
   if (savedTheme) applyVillainThemeTint(savedTheme.color, 0.72);
   buildMetropolis(app, root, { tier });
   buildPlanetShell(app, root);
+  buildCloudOcean(app, root, tier);
+  buildHorizonHazeRing(app, root);
+  buildReachHandMonument(app, root, reachHandPlacementForSpawn(spawn));
   buildDistrictRimLights(app, root);
   void placeKenneyLandmarks(app, root, tier === 'low' ? 8 : tier === 'high' ? 28 : 16);
   void placeDistrictKenneySkyline(app, root);
@@ -397,6 +406,7 @@ export async function startGame(app: AppBase): Promise<void> {
   flight.entity.setLocalScale(1.8, 3.2, 1.2);
   root.addChild(flight.entity);
   void attachHeroGltf(app, flight.entity, heroSpec.id, heroForm.color);
+  const heroCape = attachHeroCape(app, flight.entity, heroForm.color);
   syncFlightAssistVisuals(
     app,
     flight.entity,
@@ -406,12 +416,16 @@ export async function startGame(app: AppBase): Promise<void> {
 
   const camera = new Entity('camera');
   camera.addComponent('camera', {
-    clearColor: new Color(0.04, 0.06, 0.12),
+    clearColor: new Color(0.38, 0.55, 0.78),
     farClip: 48000,
     nearClip: 0.3,
-    fov: 60
+    fov: 62
   });
   app.root.addChild(camera);
+  const cinematicCam: CinematicCameraState = {
+    position: new Vec3(spawn.x - 8, spawn.y + 4, spawn.z - 12),
+    lookAt: spawn.clone()
+  };
 
   const playerRole = getPlayerRole();
   const territory = createTerritoryState();
@@ -453,7 +467,9 @@ export async function startGame(app: AppBase): Promise<void> {
     roomGoal,
     roomGoalFetchAt: performance.now(),
     lastDistrictId: null,
-    findNext: null
+    findNext: null,
+    cinematicCam,
+    heroCape
   };
 
   tryRestoreBattleworldAutosave(session);
@@ -1236,16 +1252,20 @@ function tickFrame(s: GameSession, dt: number): void {
   }
   tickDebris(dt, s.root);
   tickTrails(dt, s.root);
+  tickHeroCape(s.heroCape, s.hero.speedKmh(), dt);
 
   const f = s.hero.forward();
   const shake = consumeShake();
-  const camPos = new Vec3(
-    pos.x - f.x * 14 + shake.x,
-    pos.y + 5 + shake.y,
-    pos.z - f.z * 14 + shake.z
+  tickCinematicFlightCamera(
+    s.camera,
+    s.cinematicCam,
+    pos,
+    f,
+    s.hero.speedKmh(),
+    input.boost,
+    shake,
+    dt
   );
-  s.camera.setPosition(camPos);
-  s.camera.lookAt(pos);
 
   const lifetimeDestruction = s.stats.destructionUsd + s.destructionUsd;
   saveSessionStats({ destructionUsd: lifetimeDestruction, wavesCleared: s.wave });
