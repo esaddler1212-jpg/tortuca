@@ -30,6 +30,8 @@ import { HERO_MUTATIONS } from '../roster-mutations';
 import { Minimap } from './Minimap';
 import { acknowledgeDialogue } from '../cutscene-queue';
 import { setQualityOverride } from '../game-settings';
+import { loadFamilyTuning, saveFamilyTuning } from '../family-tuning';
+import { setFlightMusicVolume } from '../game-music';
 import { cyclePhotoFilter, downloadPhoto, photoFilterCss } from '../photo-mode';
 import { buildAlmanac } from '../battleworld-almanac';
 import type { QualityTier } from '../quality-tier';
@@ -129,6 +131,8 @@ export type GameHudSnapshot = {
   districtStarsLine?: string | null;
   districtStarsTotal?: string | null;
   districtCharterLine?: string | null;
+  districtCharterHeroIds?: string[];
+  familyTuningEnabled?: boolean;
   photoFilter?: string;
 };
 
@@ -241,6 +245,28 @@ export function HudApp() {
           {snap.districtCharterLine}
         </p>
       ) : null}
+      {snap.districtCharterHeroIds && snap.districtCharterHeroIds.length > 0 ? (
+        <div className="hud-charter-picks hud-panel">
+          <span className="hud-charter-label">District charters</span>
+          {snap.districtCharterHeroIds.map((id) => {
+            const h = HERO_ROSTER.find((x) => x.id === id);
+            if (!h) return null;
+            return (
+              <button
+                key={id}
+                type="button"
+                className="hud-charter-btn"
+                onClick={() => {
+                  setHeroId(id);
+                  selectHero(id);
+                }}
+              >
+                {h.codename}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       {snap.districtStarsLine ? (
         <p className="hud-tag" title={snap.districtStarsTotal ?? undefined}>
           {snap.districtStarsLine}
@@ -276,6 +302,7 @@ export function HudApp() {
         <CutsceneOverlay snap={snap} onContinue={() => acknowledgeDialogue()} />
       )}
 
+      {snap.familyTuningEnabled ? <FamilyTuningPanel /> : null}
       <QualitySettings
         quality={snap.quality}
         photoMode={!!snap.photoMode}
@@ -436,7 +463,10 @@ export function HudApp() {
       {showCoach ? (
         <div className="hud-flight-coach hud-panel" role="dialog">
           <strong>Fly like a hero</strong>
-          <p className="hud-tag">W = thrust · Shift = boost · Space/Ctrl = up/down · F = fire · fly to <strong>H</strong> on the map</p>
+          <p className="hud-tag">
+            W = thrust · Shift = boost · <strong>pitch down + boost = GTA swoop</strong> · F = fire · boost toward the{' '}
+            <strong>Reach Hand</strong> on the horizon
+          </p>
           <button
             type="button"
             className="hud-roam"
@@ -551,6 +581,46 @@ function RolePicker({ role, heroId }: { role: PlayerRole; heroId: string }) {
         </select>
       </label>
     </div>
+  );
+}
+
+function FamilyTuningPanel() {
+  const [t, setT] = useState(() => loadFamilyTuning());
+  return (
+    <details className="hud-panel hud-family-tuning">
+      <summary>Family tuning</summary>
+      <label className="hud-tuning-row">
+        Music
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(t.musicVolume * 100)}
+          onChange={(e) => {
+            const musicVolume = Number(e.target.value) / 100;
+            const next = { ...t, musicVolume };
+            setT(next);
+            saveFamilyTuning(next);
+            setFlightMusicVolume(musicVolume);
+          }}
+        />
+      </label>
+      <label className="hud-tuning-row">
+        Flight speed
+        <input
+          type="range"
+          min={75}
+          max={135}
+          value={Math.round(t.flightSpeedMul * 100)}
+          onChange={(e) => {
+            const flightSpeedMul = Number(e.target.value) / 100;
+            const next = { ...t, flightSpeedMul };
+            setT(next);
+            saveFamilyTuning(next);
+          }}
+        />
+      </label>
+    </details>
   );
 }
 

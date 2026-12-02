@@ -39,8 +39,11 @@ function mergeGame(pkg, outName) {
   run('npm', ['ci'], appDir);
   const globeEnv =
     outName === 'flight-nemulator'
-      ? { VITE_BATTLEWORLD_GLOBE: process.env.VITE_BATTLEWORLD_GLOBE ?? '1' }
-      : {};
+      ? {
+          VITE_BATTLEWORLD_GLOBE: process.env.VITE_BATTLEWORLD_GLOBE ?? '1',
+          VITE_FAMILY_TUNING: process.env.VITE_FAMILY_TUNING ?? '1'
+        }
+      : { VITE_FAMILY_TUNING: process.env.VITE_FAMILY_TUNING ?? '1' };
   run('npm', ['run', 'build'], appDir, globeEnv);
   const dest = path.join(hubDist, outName);
   console.log(`→ Merging ${pkg} into dist/${outName}/…`);

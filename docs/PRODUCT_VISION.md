@@ -46,8 +46,8 @@ Single source for **what “done” means for the boys** — not CI slice comple
 
 ## Owner wow picks (fill when decided)
 
-- **City Nights wow:** _freeway nitro / map unlock / ghost PB / Tokyo tease_
-- **Battleworld wow:** _city arrival / territory / wave-10_
+- **City Nights wow:** **freeway nitro** (first boost toast + FOV punch) — locked for QA [`COUCH_QA_WOW_SHOTS.md`](./COUCH_QA_WOW_SHOTS.md)
+- **Battleworld wow:** **Reach Hand approach** on boost — locked for QA
 
 **Full checklist:** [`VANTAGEGAMES_COMPLETION_TODO.md`](./VANTAGEGAMES_COMPLETION_TODO.md)
 

@@ -1,4 +1,5 @@
 import { Entity, Quat, Vec3 } from 'playcanvas';
+import { familyTuningEnabled, loadFamilyTuning } from './family-tuning';
 import type { HeroForm, HeroSpec } from './hero-roster';
 
 export type FlightInput = {
@@ -47,8 +48,9 @@ export class HeroFlightController {
   }
 
   update(dt: number, input: FlightInput): void {
-    const cruise = (this.hero.flight.cruiseKmh / 3.6) * this.form.speedMul;
-    const boost = (this.hero.flight.boostKmh / 3.6) * this.form.speedMul;
+    const tuneMul = familyTuningEnabled() ? loadFamilyTuning().flightSpeedMul : 1;
+    const cruise = (this.hero.flight.cruiseKmh / 3.6) * this.form.speedMul * tuneMul;
+    const boost = (this.hero.flight.boostKmh / 3.6) * this.form.speedMul * tuneMul;
     const agility = this.hero.flight.agility * (this.form.flightAgilityMul ?? 1);
 
     this.yaw -= input.yaw * agility * 1.8 * dt;

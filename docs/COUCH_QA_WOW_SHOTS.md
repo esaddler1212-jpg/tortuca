@@ -6,7 +6,7 @@ One **acceptance frame** per game per release when visuals or feel change. Not r
 
 | | |
 |---|---|
-| **Beat** | First **freeway nitro** or **Chapter 1 map unlock** (pick per release in commit message) |
+| **Beat** | **Freeway nitro** — first boost toast + FOV punch (locked in product vision) |
 | **Frame** | Phone landscape; road + props visible; HUD readable |
 | **Command** | `cd drive-world && npm run test:smoke` (add `PLAYTEST_SHOTS=/opt/cursor/artifacts` when capturing) |
 
@@ -14,7 +14,7 @@ One **acceptance frame** per game per release when visuals or feel change. Not r
 
 | | |
 |---|---|
-| **Beat** | Boost toward **Reach Hand** or **home district H** on minimap |
+| **Beat** | Boost **swoop** toward **Reach Hand** silhouette (locked in product vision) |
 | **Frame** | Blue sky, cloud deck, third-person chase, monument silhouette |
 | **Command** | `cd flight-nemulator && PLAYTEST_BURST=1 npm run test:playtest` |
 

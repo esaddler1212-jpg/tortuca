@@ -11,11 +11,13 @@ import { buildCloudOcean, buildHorizonHazeRing } from './build-cinematic-atmosph
 import { attachHeroCape, tickHeroCape } from './build-hero-cape';
 import { buildReachHandMonument, reachHandPlacementForSpawn } from './build-reach-hand-monument';
 import {
+  charterHeroIdsForDistrict,
   districtCharterHudLine,
   districtDropInLine,
   districtLevelLabel,
   shouldAnnounceDistrictCharter
 } from './district-charters';
+import { familyTuningEnabled, loadFamilyTuning } from './family-tuning';
 import { buildMetropolis, districtIdAtPosition, getDestructibles, spawnSimpleCars } from './build-city';
 import { buildPlanetShell, earthLabel, initEarthDistrictRing } from './earth-planet';
 import { tickCinematicFlightCamera, type CinematicCameraState } from './flight-cinematic-camera';
@@ -713,6 +715,8 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     almanacLine: `Almanac ${almanac.found}/${almanac.total}`,
     districtStarsLine: districtStarsChip(districtHere),
     districtCharterLine: districtCharterHudLine(districtHere),
+    districtCharterHeroIds: districtHere ? charterHeroIdsForDistrict(districtHere) : [],
+    familyTuningEnabled: familyTuningEnabled(),
     districtStarsTotal: `${stars.districts3}/${stars.total} districts 3★`,
     dailyMissionLine: dailyMissionHudLine(dailyMissionFor(s.heroSpec.id)),
     guestHint: guestHudLine(),

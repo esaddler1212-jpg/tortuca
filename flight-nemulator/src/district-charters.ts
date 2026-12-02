@@ -8,6 +8,12 @@ export function charterCodenamesForDistrict(districtId: string, max = 4): string
     .slice(0, max);
 }
 
+export function charterHeroIdsForDistrict(districtId: string, max = 6): string[] {
+  return HERO_ROSTER.filter((h) => h.districtId === districtId)
+    .map((h) => h.id)
+    .slice(0, max);
+}
+
 export function districtLevelLabel(districtId: string | null): string | null {
   if (!districtId) return null;
   const spec = DISTRICTS.find((d) => d.id === districtId);
