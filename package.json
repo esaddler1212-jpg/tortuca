@@ -56,6 +56,7 @@
     "audio2face:bootstrap": "bash tools/audio2face-3d/bootstrap.sh",
     "open-generative-ai:bootstrap": "bash tools/open-generative-ai/bootstrap.sh",
     "summer-engine:bootstrap": "bash tools/summer-engine-templates/bootstrap.sh",
+    "simulation-upstream:bootstrap": "bash tools/simulation-upstream/bootstrap.sh",
     "test:sprint-rival": "cd drive-world && npx tsx ../scripts/check-sprint-rival.mts",
     "test:upstream-tools": "tsx scripts/check-upstream-game-tools.mts",
     "test:creative-workshops": "tsx scripts/check-creative-workshops.mts",
