@@ -11,11 +11,15 @@
     "map": ["M", "hudPin"]
   },
   "battleworld": {
+    "feel": "gta-aerial",
+    "feelNotes": "Open soar + boost swoops (GTA-at-altitude). Swing optional future slice — not lock-on.",
     "throttle": ["W", "touchThrottle"],
     "boost": ["Shift", "touchBoost"],
     "primary": ["F", "touchFire"],
     "camera": "cinematic-chase",
-    "globe": "VITE_BATTLEWORLD_GLOBE=1"
+    "globe": "VITE_BATTLEWORLD_GLOBE=1",
+    "districtsAsLevels": true,
+    "latticeSave": "optional-alfred"
   },
   "deadzone": 0.15,
   "invert_y": false,

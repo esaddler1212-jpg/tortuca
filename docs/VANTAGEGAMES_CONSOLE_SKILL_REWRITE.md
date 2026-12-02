@@ -107,8 +107,13 @@ Already on `main` from prior PRs:
 
 console-skill **accelerates discipline**, not art: procedural hand remains until Kiln ships GLB.
 
+## Owner answers
+
+[`VANTAGEGAMES_OWNER_DECISIONS.md`](./VANTAGEGAMES_OWNER_DECISIONS.md) — drives phases 1+.
+
 ## Related docs
 
 - [`tools/console-skill/CHERRY_PICK.md`](../tools/console-skill/CHERRY_PICK.md)
 - [`docs/VANTAGEGAMES_CONSOLE_SKILL_QUESTIONS.md`](./VANTAGEGAMES_CONSOLE_SKILL_QUESTIONS.md)
 - [`docs/VANTAGE_GAMES_DEPLOY.md`](./VANTAGE_GAMES_DEPLOY.md)
+- [`docs/COUCH_QA_WOW_SHOTS.md`](./COUCH_QA_WOW_SHOTS.md)

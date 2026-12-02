@@ -24,10 +24,12 @@ How the **family console** should play. Agents update this after owner answers i
 
 | | |
 | --- | --- |
-| Feel | Arcade superhero flight (Spider-Man energy, flying not swinging) |
+| Feel | **GTA if you could fly** — open soar, boost swoops; swing later optional |
 | Look | Blue sky, cloud deck, cinematic chase cam, Reach Hand landmark |
-| World | Globe shell, homage cities |
-| Wow | TBD — home city arrival / territory / wave |
+| World | Globe shell; **districts = Fortnite-style levels** with roster charters per district |
+| Saves | Offline always; **optional Alfred lattice** when signed in |
+| Wow | Reach Hand approach or home **H** — [`COUCH_QA_WOW_SHOTS.md`](../../docs/COUCH_QA_WOW_SHOTS.md) |
+| Tuning | Env flags + **family mod menu** (when `VITE_FAMILY_TUNING=1`) |
 
 ## Files & menus (browser)
 
@@ -45,6 +47,10 @@ How the **family console** should play. Agents update this after owner answers i
 - **Controller** one schema → both shell and games where possible.
 - **Anywhere** = Netlify couch bundle, not native PS2Recomp ports.
 
+## Owner decisions (locked)
+
+See [`docs/VANTAGEGAMES_OWNER_DECISIONS.md`](../../docs/VANTAGEGAMES_OWNER_DECISIONS.md).
+
 ## Open design decisions
 
-See `docs/VANTAGEGAMES_CONSOLE_SKILL_QUESTIONS.md`.
+_(none blocking phase 1 — re-open via owner edit)_

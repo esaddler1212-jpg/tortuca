@@ -44,6 +44,12 @@
   to = "/console/index.html"
   status = 200
 
+# Merged launcher (owner #6): games-hub shell is home
+[[redirects]]
+  from = "/"
+  to = "/console/"
+  status = 302
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

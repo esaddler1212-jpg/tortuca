@@ -9,7 +9,7 @@ Shared memory for agents (pattern from [console-skill](https://github.com/Jakesc
 | **Product** | VantageGames (vantagegames1) |
 | **Games** | City Nights · Battleworld |
 | **Platform** | Phone landscape first · offline console bundle |
-| **Phase** | Rebuild — console-skill methodology mapped to PlayCanvas |
+| **Phase** | **1** — unified launcher (`/` → `/console/`), owner decisions filed |
 
 ## Checkout paths (Tortuca)
 
@@ -26,7 +26,8 @@ Shared memory for agents (pattern from [console-skill](https://github.com/Jakesc
 | --- | --- | --- |
 | Product vision | merged | `docs/PRODUCT_VISION.md` |
 | BW globe + cinematic | merged | `VITE_BATTLEWORLD_GLOBE=1`, Reach Hand spike |
-| console-skill integration | in progress | `tools/console-skill/`, this folder |
+| console-skill integration | merged pending | PR #166 + `VANTAGEGAMES_OWNER_DECISIONS.md` |
+| Unified launcher | done (branch) | root redirect · games-hub = library |
 | CC0 visual deploy | open | `INSTALL_VISUAL_ASSETS=true` on Netlify |
 
 ## Last analysis
