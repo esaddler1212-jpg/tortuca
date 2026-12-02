@@ -9,7 +9,7 @@ Shared memory for agents (pattern from [console-skill](https://github.com/Jakesc
 | **Product** | VantageGames (vantagegames1) |
 | **Games** | City Nights · Battleworld |
 | **Platform** | Phone landscape first · offline console bundle |
-| **Phase** | **1** — unified launcher (`/` → `/console/`), owner decisions filed |
+| **Phase** | **2** — inspiration feel (GTA swoop, MC nitro, district charters) |
 
 ## Checkout paths (Tortuca)
 

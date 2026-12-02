@@ -128,6 +128,7 @@ export type GameHudSnapshot = {
   inviteShardLine?: string | null;
   districtStarsLine?: string | null;
   districtStarsTotal?: string | null;
+  districtCharterLine?: string | null;
   photoFilter?: string;
 };
 
@@ -235,6 +236,11 @@ export function HudApp() {
       ) : null}
       {snap.guestHint ? <p className="hud-tag hud-hint hud-guest">{snap.guestHint}</p> : null}
       {snap.inviteShardLine ? <p className="hud-tag hud-hint">{snap.inviteShardLine}</p> : null}
+      {snap.districtCharterLine ? (
+        <p className="hud-tag hud-district-charter" title="District level · charter roster">
+          {snap.districtCharterLine}
+        </p>
+      ) : null}
       {snap.districtStarsLine ? (
         <p className="hud-tag" title={snap.districtStarsTotal ?? undefined}>
           {snap.districtStarsLine}

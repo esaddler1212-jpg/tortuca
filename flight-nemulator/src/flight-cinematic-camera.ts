@@ -33,9 +33,10 @@ export function tickCinematicFlightCamera(
     pos.z - fwd.z * backDist + right.z * shoulder + shake.z
   );
 
+  const diveBias = pos.y > 80 && fwd.y < -0.25 && boosting ? 18 : 0;
   const lookTarget = new Vec3(
     pos.x + fwd.x * 72 + right.x * 4,
-    pos.y + fwd.y * 40 + 3,
+    pos.y + fwd.y * 40 + 3 - diveBias,
     pos.z + fwd.z * 72 + right.z * 4
   );
 
