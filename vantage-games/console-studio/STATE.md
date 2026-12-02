@@ -9,7 +9,7 @@ Shared memory for agents (pattern from [console-skill](https://github.com/Jakesc
 | **Product** | VantageGames (vantagegames1) |
 | **Games** | City Nights · Battleworld |
 | **Platform** | Phone landscape first · offline console bundle |
-| **Phase** | **2** — inspiration feel (GTA swoop, MC nitro, district charters) |
+| **Phase** | **3** — gatekeeper / PV-4 production + couch wow |
 
 ## Checkout paths (Tortuca)
 
@@ -26,9 +26,10 @@ Shared memory for agents (pattern from [console-skill](https://github.com/Jakesc
 | --- | --- | --- |
 | Product vision | merged | `docs/PRODUCT_VISION.md` |
 | BW globe + cinematic | merged | `VITE_BATTLEWORLD_GLOBE=1`, Reach Hand spike |
-| console-skill integration | merged pending | PR #166 + `VANTAGEGAMES_OWNER_DECISIONS.md` |
-| Unified launcher | done (branch) | root redirect · games-hub = library |
-| CC0 visual deploy | open | `INSTALL_VISUAL_ASSETS=true` on Netlify |
+| console-skill integration | merged | #166 + `VANTAGEGAMES_OWNER_DECISIONS.md` |
+| Unified launcher | done | `/` → `/console/` · games-hub = library |
+| CC0 visual deploy | **PV-4 green (HTTP)** | `npm run gatekeeper:vantagegames1` |
+| Completion list | merged #170 | family tuning · charter picks · CN nitro wow |
 
 ## Last analysis
 
