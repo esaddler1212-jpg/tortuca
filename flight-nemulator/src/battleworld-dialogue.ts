@@ -12,6 +12,13 @@ function line(
   return { id, speaker, text, side };
 }
 
+export function dialogueDistrictDropIn(districtLabel: string, charterLine: string): DialogueLine[] {
+  return [
+    line('district-level', 'Battleworld', `${districtLabel} — district level online.`, 'narrator'),
+    line('district-charter', 'Charter', charterLine, 'narrator')
+  ];
+}
+
 export function dialogueIntro(heroCodename: string, role: PlayerRole): DialogueLine[] {
   const roleLine =
     role === 'villain'

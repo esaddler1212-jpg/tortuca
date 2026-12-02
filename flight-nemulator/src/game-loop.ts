@@ -10,6 +10,12 @@ import {
 import { buildCloudOcean, buildHorizonHazeRing } from './build-cinematic-atmosphere';
 import { attachHeroCape, tickHeroCape } from './build-hero-cape';
 import { buildReachHandMonument, reachHandPlacementForSpawn } from './build-reach-hand-monument';
+import {
+  districtCharterHudLine,
+  districtDropInLine,
+  districtLevelLabel,
+  shouldAnnounceDistrictCharter
+} from './district-charters';
 import { buildMetropolis, districtIdAtPosition, getDestructibles, spawnSimpleCars } from './build-city';
 import { buildPlanetShell, earthLabel, initEarthDistrictRing } from './earth-planet';
 import { tickCinematicFlightCamera, type CinematicCameraState } from './flight-cinematic-camera';
@@ -155,6 +161,7 @@ import {
 } from './battleworld-autosave';
 import {
   dialogueFoeDefeat,
+  dialogueDistrictDropIn,
   dialogueIntro,
   dialoguePairEncounter,
   dialoguePairIncoming,
@@ -508,6 +515,13 @@ function refreshOpenWorldHooks(s: GameSession, pos: Vec3): void {
   if (districtHere && districtHere !== s.lastDistrictId) {
     noteDistrictVisit(districtHere);
     s.lastDistrictId = districtHere;
+    if (shouldAnnounceDistrictCharter(districtHere)) {
+      const label = districtLevelLabel(districtHere);
+      if (label) {
+        queueDialogue(dialogueDistrictDropIn(label, districtDropInLine(districtHere)));
+        playWhoosh();
+      }
+    }
   }
   s.findNext = findNextObjective({
     heroId: s.heroSpec.id,
@@ -698,6 +712,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     roomGoalLine: roomGoalHudLine(s.roomGoal ?? currentRoomGoalLocal()),
     almanacLine: `Almanac ${almanac.found}/${almanac.total}`,
     districtStarsLine: districtStarsChip(districtHere),
+    districtCharterLine: districtCharterHudLine(districtHere),
     districtStarsTotal: `${stars.districts3}/${stars.total} districts 3★`,
     dailyMissionLine: dailyMissionHudLine(dailyMissionFor(s.heroSpec.id)),
     guestHint: guestHudLine(),

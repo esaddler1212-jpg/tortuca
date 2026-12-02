@@ -1249,7 +1249,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
         if (nitroBoosting) nitroCharge = Math.max(0, nitroCharge - dt * 0.44);
         else {
           const driftGain = driftNitroGain(drive.steering, mph, cpmRuntime.driftPadId != null);
-          const cruiseGain = mph > 28 ? 0.2 : 0.11;
+          const cruiseGain = mph > 28 ? 0.26 : 0.14;
           nitroCharge = Math.min(1, nitroCharge + dt * (driftGain > 0 ? driftGain : cruiseGain));
         }
         if (nitroBoosting && !wasNitroBoosting) hapticNitro();
