@@ -50,6 +50,8 @@
     "unreal-claude:bootstrap": "bash tools/unreal-claude/bootstrap.sh",
     "game-studios:bootstrap": "bash tools/claude-code-game-studios/bootstrap.sh",
     "gamedev-skills:bootstrap": "bash tools/awesome-gamedev-agent-skills/bootstrap.sh",
+    "console-skill:bootstrap": "bash tools/console-skill/bootstrap.sh",
+    "vantage:console-analyze": "tsx scripts/analyze-vantage-console.mts",
     "opengame:bootstrap": "bash tools/opengame/bootstrap.sh",
     "audio2face:bootstrap": "bash tools/audio2face-3d/bootstrap.sh",
     "open-generative-ai:bootstrap": "bash tools/open-generative-ai/bootstrap.sh",

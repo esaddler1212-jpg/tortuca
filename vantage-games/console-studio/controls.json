@@ -1,0 +1,23 @@
+{
+  "layout": "couch-phone-landscape",
+  "description": "VantageGames control schema (inspired by console-controller controls.json — PlayCanvas, not PS2Recomp)",
+  "launcher": {
+    "browse": ["ArrowLeft", "ArrowRight", "DpadLeft", "DpadRight", "stickX"],
+    "confirm": ["Enter", " ", "GamepadCross", "tap"]
+  },
+  "city_nights": {
+    "throttle": ["touchDrive", "RT", "W"],
+    "steer": ["touchSteer", "stickX", "A/D"],
+    "map": ["M", "hudPin"]
+  },
+  "battleworld": {
+    "throttle": ["W", "touchThrottle"],
+    "boost": ["Shift", "touchBoost"],
+    "primary": ["F", "touchFire"],
+    "camera": "cinematic-chase",
+    "globe": "VITE_BATTLEWORLD_GLOBE=1"
+  },
+  "deadzone": 0.15,
+  "invert_y": false,
+  "players": 1
+}
