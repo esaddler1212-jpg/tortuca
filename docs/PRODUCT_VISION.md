@@ -49,4 +49,6 @@ Single source for **what “done” means for the boys** — not CI slice comple
 - **City Nights wow:** _freeway nitro / map unlock / ghost PB / Tokyo tease_
 - **Battleworld wow:** _city arrival / territory / wave-10_
 
+**Full checklist:** [`VANTAGEGAMES_COMPLETION_TODO.md`](./VANTAGEGAMES_COMPLETION_TODO.md)
+
 _Iris / agents: do not add roster arcs until PV-4 green on vantagegames1._
