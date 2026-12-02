@@ -28,8 +28,15 @@ export function attachHeroCape(app: AppBase, hero: Entity, tint: [number, number
   right.setLocalEulerAngles(8, 18, 0);
   right.addComponent('render', { type: 'box', material: mat });
 
+  const center = new Entity('cape-center');
+  center.setLocalScale(0.85, 3.1, 0.06);
+  center.setLocalPosition(0, -1.25, 0.45);
+  center.setLocalEulerAngles(12, 0, 0);
+  center.addComponent('render', { type: 'box', material: mat });
+
   capeRoot.addChild(left);
   capeRoot.addChild(right);
+  capeRoot.addChild(center);
 
   return capeRoot;
 }

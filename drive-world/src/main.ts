@@ -127,7 +127,9 @@ window.addEventListener('drive-world:settings', (ev) => {
 });
 
 app.scene.ambientLight = NIGHT_AMBIENT.clone();
-app.scene.exposure = 0.55;
+const lushRead =
+  bootSettings.bayQualityPreset === 'lush' || bootSettings.bayQualityPreset === 'console';
+app.scene.exposure = lushRead ? 0.62 : 0.55;
 app.scene.fogStart = 60;
 app.scene.fogEnd = Math.min(2200, WORLD_HALF_M * 0.85);
 
@@ -147,7 +149,7 @@ void preloadAllVehicleModels(app).catch(() => {
 });
 
 await preloadDeckPbr(app);
-void preloadBuildingPbr(app);
+await preloadBuildingPbr(app);
 await applyCityNightsSky(app, bootSettings);
 buildDrivingWorld(app);
 void placeDistrictKenneyProps(app);

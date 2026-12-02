@@ -1,6 +1,7 @@
 export type QualityTier = 'low' | 'medium' | 'high';
 
 import { qualityOverride } from './game-settings';
+import { isLandscapeViewport, isVantageConsoleBundle } from './vantage-console';
 
 const AUTO_KEY = 'flight-nemulator-quality-auto-sampled';
 const PROBE_FRAMES = 90;
@@ -25,7 +26,12 @@ function heuristicQualityTier(): QualityTier {
   const cores = navigator.hardwareConcurrency ?? 4;
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  if (coarse && mem <= 4) return 'low';
+  const consoleBundle = isVantageConsoleBundle();
+  if (coarse && mem <= 4) {
+    if (consoleBundle && isLandscapeViewport()) return 'medium';
+    return 'low';
+  }
+  if (consoleBundle && coarse) return 'high';
   if (cores <= 4 || mem <= 4) return 'medium';
   return 'high';
 }

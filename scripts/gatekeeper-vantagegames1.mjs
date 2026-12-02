@@ -26,7 +26,9 @@ const pv4Assets = [
   { name: 'CN Kenney city pack index', path: '/console/city-nights/models/kenney-city/index.json' },
   { name: 'CN Kenney roads index', path: '/console/city-nights/models/kenney-roads/index.json' },
   { name: 'BW hero GLB', path: '/console/flight-nemulator/models/heroes/emerald-pilot.glb' },
-  { name: 'BW Kenney modular skyline', path: '/console/flight-nemulator/models/kenney-modular/index.json' }
+  { name: 'BW Kenney modular skyline', path: '/console/flight-nemulator/models/kenney-modular/index.json' },
+  { name: 'CN deck asphalt PBR', path: '/console/city-nights/textures/ambientcg/deck-asphalt.jpg' },
+  { name: 'CN building facade PBR', path: '/console/city-nights/textures/ambientcg/building-facade.jpg' }
 ];
 
 console.log(`gatekeeper:vantagegames1 — ${BASE}\n`);

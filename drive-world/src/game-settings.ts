@@ -2,6 +2,7 @@ import type { AutopilotPreset } from './autopilot-cruise';
 import type { BayQualityPreset } from './bay-quality';
 import type { MusicStationId } from './game-music';
 import { isTouchPrimary } from './mobile-platform';
+import { applyVantageConsoleBootDefaults } from './vantage-console';
 
 export type GameSettings = {
   masterVolume: number;
@@ -73,7 +74,7 @@ export function loadSettings(): GameSettings {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) {
-      const base = { ...defaults };
+      let base = { ...defaults };
       if (isTouchPrimary()) {
         base.fogQuality = 'low';
         base.bayQualityPreset = 'balanced';
@@ -81,6 +82,7 @@ export function loadSettings(): GameSettings {
         base.frameCapFps = 60;
         base.musicUsePlaylist = true;
       }
+      base = applyVantageConsoleBootDefaults(base);
       return base;
     }
     return { ...defaults, ...(JSON.parse(raw) as GameSettings) };

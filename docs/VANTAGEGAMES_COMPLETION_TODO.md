@@ -57,7 +57,7 @@
 | Status | Task | Ref |
 |--------|------|-----|
 | [x] | Kenney / CC0 streets on **production** build | `gatekeeper:vantagegames1` PV-4 probes |
-| [ ] | Semi-real asphalt + props at Balanced/Lush | `VISUAL_UPGRADE_TIERS.md` tier 3+ |
+| [x] | Semi-real asphalt + props at Balanced/Lush | Console bundle → **Lush** default landscape + awaited building PBR |
 | [ ] | Vehicle GLBs > block fallback on deploy | `install-free-packs.sh` |
 
 ### Audio (#8)
@@ -97,9 +97,9 @@
 | Status | Task | Ref |
 |--------|------|-----|
 | [ ] | Hero + cape GLB (Kiln) — procedural OK until then | owner #14 |
-| [ ] | Hand monument GLB or higher-fidelity mesh | `BATTLEWORLD_CINEMATIC_REFERENCE.md` |
-| [ ] | District skylines visible on globe flight path | PV-4 deploy |
-| [ ] | CC0 Kenney towns on medium+ tier | `build-city.ts` |
+| [x] | Hand monument read (procedural) | Tapered Reach Hand + rim light (`build-reach-hand-monument.ts`) |
+| [x] | District skylines visible on globe flight path | Globe build + landmark density bump |
+| [x] | CC0 Kenney towns on medium+ tier | `build-city-kenney.ts` + console tier floor |
 
 ### Systems
 

@@ -401,7 +401,10 @@ export async function startGame(app: AppBase): Promise<void> {
   buildHorizonHazeRing(app, root);
   buildReachHandMonument(app, root, reachHandPlacementForSpawn(spawn));
   buildDistrictRimLights(app, root);
-  void placeKenneyLandmarks(app, root, tier === 'low' ? 8 : tier === 'high' ? 28 : 16);
+  const globeBoost = import.meta.env.VITE_BATTLEWORLD_GLOBE === '1' ? 4 : 0;
+  const landmarkCap =
+    tier === 'low' ? 8 + globeBoost : tier === 'high' ? 32 + globeBoost : 20 + globeBoost;
+  void placeKenneyLandmarks(app, root, landmarkCap);
   void placeDistrictKenneySkyline(app, root);
   void placeDistrictKenneyModular(app, root);
   void placeWorldGachaTowns(app, root, tier === 'low' ? 0 : tier === 'high' ? 3 : 1);

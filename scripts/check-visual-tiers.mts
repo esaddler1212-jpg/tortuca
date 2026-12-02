@@ -24,6 +24,11 @@ if (!districts.includes('placeDistrictModularProps')) errors.push('kenney distri
 
 const main = readFileSync(join(root, 'drive-world/src/main.ts'), 'utf8');
 if (!main.includes('preloadDeckPbr')) errors.push('main: deck PBR preload missing');
+if (!main.includes('await preloadBuildingPbr')) errors.push('main: building PBR must await before world build');
+const vantage = readFileSync(join(root, 'drive-world/src/vantage-console.ts'), 'utf8');
+if (!vantage.includes('applyVantageConsoleBootDefaults')) errors.push('vantage-console: boot defaults missing');
+const reach = readFileSync(join(root, 'flight-nemulator/src/build-reach-hand-monument.ts'), 'utf8');
+if (!reach.includes('reach-thumb')) errors.push('reach hand: thumb segment missing');
 if (!main.includes('placeFreewayKenneyProps')) errors.push('main: freeway kenney missing');
 if (!main.includes('placeFreewayRoadProps')) errors.push('main: freeway roads missing');
 if (!main.includes('placeOsmLandmarkMarkers')) errors.push('main: osm landmarks missing');
