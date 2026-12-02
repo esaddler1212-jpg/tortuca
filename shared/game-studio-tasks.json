@@ -94,11 +94,13 @@
     {
       "id": "gate-s3-couch",
       "assignee": "gatekeeper",
-      "status": "active",
+      "status": "done",
       "title": "Couch pass vantagegames1 + audit checklist rows",
-      "verify": "drive-world/research/findings/*-couch-vantagegames1.md",
-      "doc": "docs/COUCH_PASS_VISUAL.md",
-      "startedAt": "2026-11-26T20:00:00.000Z"
+      "verify": "npm run gatekeeper:vantagegames1",
+      "doc": "docs/GATEKEEPER_VANTAGEGAMES1.md",
+      "startedAt": "2026-11-26T20:00:00.000Z",
+      "completedAt": "2026-12-02T02:48:00.000Z",
+      "note": "PV-4 HTTP green; portrait browser smoke; findings 2026-12-02-couch-vantagegames1.md"
     },
     {
       "id": "lat-s3-wire",

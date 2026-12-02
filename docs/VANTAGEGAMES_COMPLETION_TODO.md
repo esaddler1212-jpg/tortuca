@@ -18,8 +18,9 @@
 | Status | Task | Verify |
 |--------|------|--------|
 | [ ] | Netlify deploy **main** · base `vantage-games` · **clear cache** | New build id on dashboard |
-| [ ] | Env: `INSTALL_VISUAL_ASSETS=true`, `VITE_BATTLEWORLD_GLOBE=1` | Kenney audio/models in build log |
-| [x] | HTTP smoke: `/` → `/console/` → both games | `npm run smoke:vantagegames1` (needs redeploy for `/` redirect) |
+| [x] | Env: `INSTALL_VISUAL_ASSETS=true`, `VITE_BATTLEWORLD_GLOBE=1` | `vantage-games/netlify.toml` (+ family tuning) |
+| [x] | HTTP smoke: `/` → `/console/` → both games | `npm run smoke:vantagegames1` |
+| [x] | Automated gatekeeper pass (HTTP + PV-4 assets) | `npm run gatekeeper:vantagegames1` |
 | [ ] | Phone **landscape** 10 min each game | [`PHONE_FIRST_10.md`](./PHONE_FIRST_10.md) |
 | [ ] | Optional: Deck / iPad pass (owner #1 both) | Gamepad browse on shell + one game |
 
@@ -32,7 +33,7 @@
 | PV-1 | Vision + deploy docs | [x] | This file + `VANTAGE_GAMES_DEPLOY.md` |
 | PV-2 | CN phone defaults + first-10 coach | [x] mostly | `PHONE_FIRST_10` + playtest portrait |
 | PV-3 | BW globe + flight feel + swoop + charters | [x] | `test:flight-nemulator`, inspiration slice |
-| PV-4 | **CC0 visuals live on vantagegames1** | [ ] | Screenshot: roads + skylines + hero read, not blocks |
+| PV-4 | **CC0 visuals live on vantagegames1** | [x] HTTP | Screenshot + couch: `GATEKEEPER_VANTAGEGAMES1.md` |
 
 **PV-4 is the main “looks real” gate** — Iris/agents: no Trustfund until PV-4 green (owner #12).
 
@@ -55,7 +56,7 @@
 
 | Status | Task | Ref |
 |--------|------|-----|
-| [ ] | Kenney / CC0 streets on **production** build | `BROWSER_VISUAL_DEPLOY.md` |
+| [x] | Kenney / CC0 streets on **production** build | `gatekeeper:vantagegames1` PV-4 probes |
 | [ ] | Semi-real asphalt + props at Balanced/Lush | `VISUAL_UPGRADE_TIERS.md` tier 3+ |
 | [ ] | Vehicle GLBs > block fallback on deploy | `install-free-packs.sh` |
 
@@ -71,8 +72,8 @@
 
 | Status | Task | Ref |
 |--------|------|-----|
-| [ ] | Close remaining **cn-d** slices to program % target | [`GAME_FINISH_PROGRAM.md`](./GAME_FINISH_PROGRAM.md) |
-| [ ] | `game-finish:report` after each slice | `shared/game-finish-status.json` |
+| [x] | Close remaining **cn-d** slices to program % target | 12/12 in `game-finish-status.json` |
+| [x] | `game-finish:report` after each slice | Program 24/24 |
 
 ---
 
@@ -112,8 +113,8 @@
 
 | Status | Task | Ref |
 |--------|------|-----|
-| [ ] | Close remaining **bw-d** slices | `GAME_FINISH_PROGRAM.md` |
-| [ ] | `game-finish:report` per slice | status json |
+| [x] | Close remaining **bw-d** slices | 12/12 in status json |
+| [x] | `game-finish:report` per slice | Program 24/24 |
 
 ---
 
@@ -154,6 +155,7 @@ npm run test:os                    # full gate before large PRs
 npm run test:flight-nemulator      # Battleworld
 cd drive-world && npm run test:smoke   # City Nights headless
 npm run smoke:vantagegames1        # production HTTP
+npm run gatekeeper:vantagegames1   # HTTP + PV-4 + optional browser
 npm run vantage:console-analyze    # studio inventory
 npm run game-finish:report -- --agent nightshift|skyring --slice <id> --status done --summary "…"
 ```

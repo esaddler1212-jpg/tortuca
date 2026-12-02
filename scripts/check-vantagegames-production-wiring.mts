@@ -34,5 +34,12 @@ ok('games-hub builds flight-nemulator', hub.includes('flight-nemulator'));
 const deployDoc = fs.readFileSync(path.join(root, 'docs/BROWSER_VISUAL_DEPLOY.md'), 'utf8');
 ok('deploy doc mentions visual packs', deployDoc.includes('netlify-visual-assets'));
 
+const gateDoc = fs.readFileSync(path.join(root, 'docs/GATEKEEPER_VANTAGEGAMES1.md'), 'utf8');
+ok('gatekeeper doc + script', gateDoc.includes('gatekeeper:vantagegames1'));
+ok(
+  'gatekeeper npm script',
+  fs.readFileSync(path.join(root, 'package.json'), 'utf8').includes('gatekeeper:vantagegames1')
+);
+
 if (failed) process.exitCode = 1;
 else console.log('check-vantagegames-production-wiring: ok');

@@ -63,6 +63,7 @@
     "smoke:room-goal": "node scripts/smoke-battleworld-room-goal.mjs",
     "smoke:vantagegames1": "node scripts/smoke-vantagegames1.mjs",
     "smoke:vantagegames1:browser": "cd drive-world && node scripts/smoke-vantagegames1-browser.mjs",
+    "gatekeeper:vantagegames1": "node scripts/gatekeeper-vantagegames1.mjs",
     "test:game-studio-org": "tsx scripts/check-game-studio-org.mts",
     "test:landmark-sprint-board": "tsx scripts/check-landmark-sprint-board.mts",
     "test:city-nights-complete": "tsx scripts/check-city-nights-completion.mts",
