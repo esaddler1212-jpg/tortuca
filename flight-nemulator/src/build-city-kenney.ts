@@ -1,11 +1,21 @@
 import { Entity, type AppBase } from 'playcanvas';
 import { DISTRICTS, WORLD_HALF_M } from './districts';
+import { isGlobeMode } from './globe-coords';
 
 type KenneyIndex = { files: string[] };
 
 function hash2(x: number, z: number): number {
   const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
   return s - Math.floor(s);
+}
+
+function districtYAt(x: number, z: number): number {
+  for (const d of DISTRICTS) {
+    const dx = x - d.center.x;
+    const dz = z - d.center.z;
+    if (dx * dx + dz * dz <= d.radiusM * d.radiusM) return d.center.y;
+  }
+  return 0;
 }
 
 async function loadKenneyPackIndex(pack: 'kenney-city' | 'kenney-modular'): Promise<KenneyIndex | null> {
@@ -53,7 +63,7 @@ export async function placeKenneyLandmarks(app: AppBase, root: Entity, maxCount:
       const ent = await loadGlb(app, url);
       if (!ent) continue;
       const scale = 2.5 + hash2(x + z, x - z) * 2;
-      ent.setLocalPosition(x, 0, z);
+      ent.setLocalPosition(x, isGlobeMode() ? districtYAt(x, z) : 0, z);
       ent.setLocalScale(scale, scale, scale);
       ent.setLocalEulerAngles(0, hash2(x, z) * 360, 0);
       root.addChild(ent);
@@ -87,8 +97,9 @@ export async function placeDistrictKenneySkyline(app: AppBase, root: Entity): Pr
       const url = `./models/kenney-city/${file}`;
       const ent = await loadGlb(app, url);
       if (!ent) continue;
-      ent.setLocalPosition(d.center.x + slot.dx, 0, d.center.z + slot.dz);
-      ent.setLocalScale(slot.scale, slot.scale * d.skylineMul, slot.scale);
+      const y = isGlobeMode() ? d.center.y : 0;
+      ent.setLocalPosition(d.center.x + slot.dx, y, d.center.z + slot.dz);
+      ent.setLocalScale(slot.scale * 1.15, slot.scale * d.skylineMul * 1.1, slot.scale * 1.15);
       ent.setLocalEulerAngles(0, slot.yaw, 0);
       group.addChild(ent);
       placed++;
@@ -117,8 +128,9 @@ export async function placeDistrictKenneyModular(app: AppBase, root: Entity): Pr
       const url = `./models/kenney-modular/${file}`;
       const ent = await loadGlb(app, url);
       if (!ent) continue;
-      ent.setLocalPosition(d.center.x + slot.dx, 0, d.center.z + slot.dz);
-      ent.setLocalScale(slot.scale, slot.scale * d.skylineMul * 0.85, slot.scale);
+      const y = isGlobeMode() ? d.center.y : 0;
+      ent.setLocalPosition(d.center.x + slot.dx, y, d.center.z + slot.dz);
+      ent.setLocalScale(slot.scale * 1.1, slot.scale * d.skylineMul * 0.95, slot.scale * 1.1);
       ent.setLocalEulerAngles(0, slot.yaw, 0);
       group.addChild(ent);
       placed++;

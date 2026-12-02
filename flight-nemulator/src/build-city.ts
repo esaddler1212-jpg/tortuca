@@ -97,9 +97,30 @@ function gridStep(tier: QualityTier): number {
 }
 
 function skipChance(tier: QualityTier): number {
-  if (tier === 'low') return 0.38;
-  if (tier === 'high') return 0.16;
-  return 0.22;
+  if (tier === 'low') return 0.42;
+  if (tier === 'high') return 0.28;
+  return 0.36;
+}
+
+function stylizeSkylineMaterial(
+  mat: StandardMaterial,
+  accent: [number, number, number],
+  seed: number
+): void {
+  const shade = 0.82 + (seed % 17) * 0.01;
+  mat.diffuse = new Color(accent[0] * shade, accent[1] * shade, accent[2] * shade);
+  const lit = seed > 0.35 && seed < 0.92;
+  mat.emissive = new Color(
+    accent[0] * (lit ? 0.55 : 0.18),
+    accent[1] * (lit ? 0.62 : 0.2),
+    accent[2] * (lit ? 0.85 : 0.28)
+  );
+  mat.emissiveIntensity = lit ? 0.75 : 0.28;
+  mat.metalness = 0.1;
+  mat.gloss = lit ? 0.48 : 0.32;
+  mat.cull = CULLFACE_BACK;
+  mat.blendType = BLEND_NORMAL;
+  mat.update();
 }
 
 function buildDistrictSkylinePatch(
@@ -125,11 +146,7 @@ function buildDistrictSkylinePatch(
       ent.setLocalPosition(x, yBase + h / 2, z);
       ent.setLocalScale(w, h, depth);
       const mat = new StandardMaterial();
-      const shade = 0.85 + hash2(x * 2, z * 2) * 0.15;
-      mat.diffuse = new Color(d.accent[0] * shade, d.accent[1] * shade, d.accent[2] * shade);
-      mat.cull = CULLFACE_BACK;
-      mat.blendType = BLEND_NORMAL;
-      mat.update();
+      stylizeSkylineMaterial(mat, d.accent, r);
       const mesh = makeBoxMesh(app, 1, 1, 1);
       ent.addComponent('render', { meshInstances: [new MeshInstance(mesh, mat)] });
       root.addChild(ent);
@@ -170,11 +187,7 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
         ent.setLocalScale(w, h, depth);
         const mat = new StandardMaterial();
         const accent = dist?.accent ?? [0.25, 0.28, 0.32];
-        const shade = 0.85 + hash2(x * 2, z * 2) * 0.15;
-        mat.diffuse = new Color(accent[0] * shade, accent[1] * shade, accent[2] * shade);
-        mat.cull = CULLFACE_BACK;
-        mat.blendType = BLEND_NORMAL;
-        mat.update();
+        stylizeSkylineMaterial(mat, accent, r);
         const mesh = makeBoxMesh(app, 1, 1, 1);
         ent.addComponent('render', { meshInstances: [new MeshInstance(mesh, mat)] });
         root.addChild(ent);

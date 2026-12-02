@@ -51,7 +51,8 @@ import {
   solarSmashMultiplier,
   tickSolarSpaceCharge
 } from './solar-space-charge';
-import { attachUnitBox } from './primitive-mesh';
+import { attachProceduralHeroFigure } from './build-hero-figure';
+import { isLikelyRealHeroGlb } from './hero-mesh-quality';
 import {
   DEFAULT_HERO_ID,
   getHero,
@@ -404,25 +405,26 @@ export async function startGame(app: AppBase): Promise<void> {
   const globeBoost = import.meta.env.VITE_BATTLEWORLD_GLOBE === '1' ? 4 : 0;
   const landmarkCap =
     tier === 'low' ? 8 + globeBoost : tier === 'high' ? 32 + globeBoost : 20 + globeBoost;
-  void placeKenneyLandmarks(app, root, landmarkCap);
-  void placeDistrictKenneySkyline(app, root);
-  void placeDistrictKenneyModular(app, root);
-  void placeWorldGachaTowns(app, root, tier === 'low' ? 0 : tier === 'high' ? 3 : 1);
+  await Promise.all([
+    placeKenneyLandmarks(app, root, landmarkCap),
+    placeDistrictKenneySkyline(app, root),
+    placeDistrictKenneyModular(app, root),
+    placeWorldGachaTowns(app, root, tier === 'low' ? 0 : tier === 'high' ? 3 : 1)
+  ]);
   spawnSimpleCars(app, root, tier === 'low' ? 32 : tier === 'high' ? 160 : 90);
   applyPersistedWorldDecor(app, root, savedTheme, savedMonument);
 
   const flight = new HeroFlightController(heroSpec, heroForm, spawn);
-  const [r, g, b] = heroForm.color;
-  flight.entity.addComponent('render', {
-    meshInstances: [attachUnitBox(app, r, g, b)]
-  });
-  flight.entity.setLocalScale(1.8, 3.2, 1.2);
   root.addChild(flight.entity);
-  void attachHeroGltf(app, flight.entity, heroSpec.id, heroForm.color);
-  const heroCape = attachHeroCape(app, flight.entity, heroForm.color);
+  const heroVisual = new Entity('hero-visual');
+  flight.entity.addChild(heroVisual);
+  const realMesh = await isLikelyRealHeroGlb(heroSpec.id);
+  const gltfOk = realMesh && (await attachHeroGltf(app, heroVisual, heroSpec.id, heroForm.color));
+  if (!gltfOk) attachProceduralHeroFigure(app, heroVisual, heroForm.color, heroSpec.id);
+  const heroCape = attachHeroCape(app, heroVisual, heroForm.color);
   syncFlightAssistVisuals(
     app,
-    flight.entity,
+    heroVisual,
     effectiveHeroAerial(heroSpec, heroForm),
     heroForm.color
   );
