@@ -26,6 +26,7 @@ const pv4Assets = [
   { name: 'CN Kenney city pack index', path: '/console/city-nights/models/kenney-city/index.json' },
   { name: 'CN Kenney roads index', path: '/console/city-nights/models/kenney-roads/index.json' },
   { name: 'BW hero GLB', path: '/console/flight-nemulator/models/heroes/emerald-pilot.glb' },
+  { name: 'BW default hero (Solar Apex) mesh', path: '/console/flight-nemulator/models/heroes/solar-apex.glb', minBytes: 6000 },
   { name: 'BW Kenney modular skyline', path: '/console/flight-nemulator/models/kenney-modular/index.json' },
   { name: 'CN deck asphalt PBR', path: '/console/city-nights/textures/ambientcg/deck-asphalt.jpg' },
   { name: 'CN building facade PBR', path: '/console/city-nights/textures/ambientcg/building-facade.jpg' }
@@ -60,11 +61,18 @@ for (const row of pv4Assets) {
   const url = `${BASE}${row.path}`;
   try {
     const res = await fetch(url, { method: 'HEAD', redirect: 'follow' });
+    const okStatus = (r) => {
+      if (!r.ok) return false;
+      const min = row.minBytes ?? 0;
+      if (!min) return true;
+      const len = Number(r.headers.get('content-length') ?? 0);
+      return len >= min;
+    };
     if (res.status === 405 || res.status === 404) {
       const res2 = await fetch(url, { redirect: 'follow' });
-      check(`PV-4 ${row.name}`, res2.ok, `${res2.status} ${url}`);
+      check(`PV-4 ${row.name}`, okStatus(res2), `${res2.status} ${url}`);
     } else {
-      check(`PV-4 ${row.name}`, res.ok, `${res.status}`);
+      check(`PV-4 ${row.name}`, okStatus(res), `${res.status}`);
     }
   } catch (e) {
     check(`PV-4 ${row.name}`, false, String(e));

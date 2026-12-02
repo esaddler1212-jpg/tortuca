@@ -11,7 +11,7 @@ if [ ! -x "$INSTALL" ] && [ -f "$INSTALL" ]; then
 fi
 
 echo "→ netlify-visual-assets: CC0 packs for browser build…"
-bash "$INSTALL" --all --city-glb-full \
+bash "$INSTALL" --all --city-glb-full --hero-minis \
   --pbr-decks --nature-glb --roads-glb --suburban-glb --building-pbr \
   || {
     echo "WARN: install-free-packs.sh exited nonzero — continuing with in-git assets only"

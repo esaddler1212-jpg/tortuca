@@ -29,6 +29,11 @@ const vantage = readFileSync(join(root, 'drive-world/src/vantage-console.ts'), '
 if (!vantage.includes('applyVantageConsoleBootDefaults')) errors.push('vantage-console: boot defaults missing');
 const reach = readFileSync(join(root, 'flight-nemulator/src/build-reach-hand-monument.ts'), 'utf8');
 if (!reach.includes('reach-thumb')) errors.push('reach hand: thumb segment missing');
+const loop = readFileSync(join(root, 'flight-nemulator/src/game-loop.ts'), 'utf8');
+if (!loop.includes('hero-visual')) errors.push('game-loop: hero-visual shell missing');
+if (!existsSync(join(root, 'flight-nemulator/src/build-hero-figure.ts'))) {
+  errors.push('build-hero-figure missing');
+}
 if (!main.includes('placeFreewayKenneyProps')) errors.push('main: freeway kenney missing');
 if (!main.includes('placeFreewayRoadProps')) errors.push('main: freeway roads missing');
 if (!main.includes('placeOsmLandmarkMarkers')) errors.push('main: osm landmarks missing');

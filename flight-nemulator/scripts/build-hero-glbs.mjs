@@ -2,12 +2,25 @@
  * Procedural homage hero GLBs (Blockbench-style, CC0 first-party).
  * Run: node scripts/build-hero-glbs.mjs
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const heroesDir = join(root, '..', 'public', 'models', 'heroes');
+const REAL_GLB_BYTES = 6000;
+
+function writeGlbUnlessCc0(outPath, ...args) {
+  if (
+    existsSync(outPath) &&
+    statSync(outPath).size >= REAL_GLB_BYTES &&
+    process.env.FORCE_REGEN_HERO_GLB !== '1'
+  ) {
+    console.log(`skip ${outPath} (keeping CC0 mesh ${statSync(outPath).size} bytes)`);
+    return;
+  }
+  writeGlb(outPath, ...args);
+}
 
 /** Keep in sync with flight-nemulator/src/hero-gltf-paths.ts */
 export const BUNDLED_HERO_IDS = [
@@ -117,7 +130,7 @@ function writeProceduralHero(id) {
   const positions = new Float32Array([...torsoBox(sw, sh, hd * 2, y0), ...headBox(0.28 + (seed % 6) / 100, y0 + sh)]);
   const indices = new Uint16Array([...boxIndices(0), ...boxIndices(8)]);
   const maxY = y0 + sh + 0.35;
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, `${id}.glb`),
     id,
     positions,
@@ -136,7 +149,7 @@ function writeProceduralHero(id) {
     -0.16, 1.46, 0.16, 0.16, 1.46, 0.16, 0.16, 1.78, 0.16, -0.16, 1.78, 0.16
   ]);
   const indices = new Uint16Array([...boxIndices(0), ...boxIndices(8)]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'tin-aviator.glb'),
     'tin-aviator',
     positions,
@@ -157,7 +170,7 @@ function writeProceduralHero(id) {
     -0.55, 1.05, 0.12, 0.55, 1.05, 0.12, 0.55, 1.35, 0.12, -0.55, 1.35, 0.12
   ]);
   const indices = new Uint16Array([...boxIndices(0), ...boxIndices(8), ...boxIndices(16)]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'solar-apex.glb'),
     'solar-apex',
     positions,
@@ -186,7 +199,7 @@ function writeProceduralHero(id) {
     ...boxIndices(24),
     ...boxIndices(32)
   ]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'wall-crawler.glb'),
     'wall-crawler',
     positions,
