@@ -38,8 +38,12 @@ Run `npm run vantage:console-analyze` → `analysis-latest.md`
 
 _(agents append here)_
 
+## Completion checklist
+
+**Full todo → family done:** [`docs/VANTAGEGAMES_COMPLETION_TODO.md`](../../docs/VANTAGEGAMES_COMPLETION_TODO.md)
+
 ## Next agent action
 
-1. Read `design.md` + `docs/VANTAGEGAMES_CONSOLE_SKILL_REWRITE.md`
-2. Answer backlog in `docs/VANTAGEGAMES_CONSOLE_SKILL_QUESTIONS.md` with owner
-3. Pick one console-skill role per slice; run matching `npm run test:*` gate
+1. Read `design.md` + completion todo (pick unchecked row in your lane)
+2. Run matching `npm run test:*` gate; `game-finish:report` when slice closes
+3. Update this STATE phase + blockers
