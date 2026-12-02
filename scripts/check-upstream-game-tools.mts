@@ -28,6 +28,11 @@ const required = [
   'tools/awesome-gamedev-agent-skills/README.md',
   'tools/awesome-gamedev-agent-skills/CHERRY_PICK.md',
   'tools/awesome-gamedev-agent-skills/bootstrap.sh',
+  'tools/simulation-upstream/README.md',
+  'tools/simulation-upstream/CHERRY_PICK.md',
+  'tools/simulation-upstream/bootstrap.sh',
+  'tools/simulation-upstream/catalog.json',
+  'docs/SIMULATION_UPSTREAM.md',
   'docs/SUMMER_ENGINE_TEMPLATES.md',
   'drive-world/CLAUDE.md'
 ];

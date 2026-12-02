@@ -60,6 +60,10 @@ See [`FREE_3D_BUILDING_ASSETS.md`](./FREE_3D_BUILDING_ASSETS.md) for CC0 pack so
 - Kenney packs (vehicles done), AmbientCG for road materials
 - Freesound / FreePD for radio stingers (per-file license)
 
+## Simulation reference (local clone)
+
+Physics, terrain, VFX, voxel blockout, navmesh — [`SIMULATION_UPSTREAM.md`](./SIMULATION_UPSTREAM.md) · `npm run simulation-upstream:bootstrap`
+
 ## Engines & learning (from Kavex list)
 
 - **PlayCanvas** — our runtime ([PLAYCANVAS_INBROWSER_GAME.md](./PLAYCANVAS_INBROWSER_GAME.md))
