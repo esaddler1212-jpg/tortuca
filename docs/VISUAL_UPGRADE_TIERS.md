@@ -10,7 +10,7 @@ Single checklist for **couch/TV “real enough”** reads: coastal fog, silhouet
 
 | # | Action | Game | Wired in code |
 |---|--------|------|----------------|
-| 1 | **Lush nights** or **Console / TV** quality preset | City Nights | `bay-quality.ts`, Settings → Bay quality |
+| 1 | **Lush nights** or **Console / TV** quality preset | City Nights | `bay-quality.ts`, Settings → Bay quality · **first boot on vantagegames1 landscape** → Lush (`vantage-console.ts`) |
 | 2 | **Traffic on** (freeway drones + hub streets) | City Nights | `showTraffic` in `game-settings.ts` |
 | 3 | **Coastal weather on** | City Nights | `coastalWeatherEnabled` → `regional-weather.ts` |
 | 4 | **Fuel sim** + gas stops (optional) | City Nights | More “lived-in” loop around pumps |
