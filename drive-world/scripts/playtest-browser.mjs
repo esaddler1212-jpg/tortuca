@@ -89,14 +89,24 @@ if (process.env.PLAYTEST_PORTRAIT === '1') {
   await page.setViewport({ width: 960, height: 540 });
   await sleep(400);
 }
-check(
-  '3D bay terrain present',
-  await page.evaluate(
-    () =>
-      !!window.__cityNights.app.root.find((n) => n.name === 'bay-terrain-root') &&
-      !!window.__cityNights.app.root.find((n) => n.name?.startsWith('bay-terrain-') && n.name !== 'bay-terrain-root')
-  )
-);
+let terrainOk = false;
+try {
+  await page.waitForFunction(
+    () => {
+      const root = window.__cityNights?.app?.root;
+      if (!root?.find) return false;
+      return (
+        !!root.find((n) => n.name === 'bay-terrain-root') &&
+        !!root.find((n) => n.name?.startsWith('bay-terrain-') && n.name !== 'bay-terrain-root')
+      );
+    },
+    { timeout: 30_000, polling: 100 }
+  );
+  terrainOk = true;
+} catch {
+  terrainOk = false;
+}
+check('3D bay terrain present', terrainOk);
 
 await page.evaluate(() => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
