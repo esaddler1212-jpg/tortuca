@@ -1252,7 +1252,17 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
           const cruiseGain = mph > 28 ? 0.26 : 0.14;
           nitroCharge = Math.min(1, nitroCharge + dt * (driftGain > 0 ? driftGain : cruiseGain));
         }
-        if (nitroBoosting && !wasNitroBoosting) hapticNitro();
+        if (nitroBoosting && !wasNitroBoosting) {
+          hapticNitro();
+          try {
+            if (!localStorage.getItem('cn-wow-nitro-toast')) {
+              localStorage.setItem('cn-wow-nitro-toast', '1');
+              ui.showToast('Freeway nitro', 'MC moment — hold boost on the highway.', 6000);
+            }
+          } catch {
+            /* */
+          }
+        }
         wasNitroBoosting = nitroBoosting;
         applyNitroZoneFeel(
           app,

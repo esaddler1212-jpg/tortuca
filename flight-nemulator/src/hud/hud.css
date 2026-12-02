@@ -379,3 +379,28 @@
   opacity: 0.7;
   font-size: 0.8rem;
 }
+
+.hud-charter-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0;
+}
+
+.hud-charter-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 40, 80, 0.75);
+  color: #e8f0ff;
+}
+
+.hud-family-tuning .hud-tuning-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  margin: 6px 0;
+}
