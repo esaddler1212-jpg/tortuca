@@ -25,9 +25,9 @@ export const GAMES: GameTile[] = [
   {
     id: 'flight-nemulator',
     title: 'Battleworld',
-    tagline: 'Fly the homage globe · cities · territories',
-    firstGoal: 'Hold W · fly to home H on minimap',
-    controls: 'W thrust · Shift boost · F fire',
+    tagline: 'Globe districts · Fortnite-style levels · GTA-if-you-could-fly',
+    firstGoal: 'Pick your district charter · boost to the Reach Hand',
+    controls: 'W thrust · Shift boost · swoop districts',
     href: 'flight-nemulator/',
     artClass: 'art-flight-nemulator',
     lastPlayedKey: 'tortuca-console:last-flight-nemulator'
