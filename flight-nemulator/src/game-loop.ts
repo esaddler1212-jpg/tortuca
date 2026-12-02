@@ -248,6 +248,7 @@ import {
   waveCombatHudChip
 } from './wave-combat-juice';
 import { bootAudioFromGesture, playBlast, playSmash, playSuper, playWaveAlert, playWhoosh } from './game-audio';
+import { duckFlightMusic } from './game-music';
 import { loadSessionStats, saveSessionStats, type SessionStats } from './session-persist';
 
 export type GameSession = {
@@ -847,6 +848,7 @@ function tickFrame(s: GameSession, dt: number): void {
 
   const heroAerial = effectiveHeroAerial(s.heroSpec, s.heroForm);
   const boosting = input.boost && s.hero.speedKmh() > 120;
+  duckFlightMusic(boosting, dt);
   if (heroAerial === 'foot-boost') {
     setFootRocketBoostActive(s.hero.entity, boosting);
   }
