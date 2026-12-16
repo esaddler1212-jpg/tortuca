@@ -1,0 +1,78 @@
+# Cursor / Claude skills — recommendations for Tortuca
+
+Goal: agents **stop improvising** on Netlify auth, Iris guardrails, and Revenue OS checks. Prefer **repo-local** `.claude/skills/` (versioned) plus **Netlify plugin skills** you already have installed.
+
+---
+
+## Already in this repo
+
+| Skill | Path | When to use |
+|-------|------|-------------|
+| God's Eye View | `.claude/skills/gods-eye-view/SKILL.md` | Mac mini / Chromebook globe install |
+| Stem split | `.claude/skills/stem-split/SKILL.md` | Audio stems workflow |
+
+---
+
+## Added in this audit (repo-local)
+
+| Skill | Path | When to use |
+|-------|------|-------------|
+| **IRIS guardrails** | `.claude/skills/iris-guardrails/SKILL.md` | Any change to `ask`, `_iris`, memory, delegates |
+| **Revenue OS** | `.claude/skills/revenue-os/SKILL.md` | Shopify, thumbnails, Jan 2027 activation |
+| **Netlify functions (Tortuca)** | `.claude/skills/iris-netlify-functions/SKILL.md` | New `/api/*` routes, Blobs, scheduled jobs |
+
+---
+
+## Use from Cursor Netlify plugin (do not duplicate — read on demand)
+
+Install path is on the agent VM under the Netlify plugin; **read the skill file before editing functions**:
+
+| Skill | Use for Tortuca |
+|-------|-----------------|
+| `netlify-functions` | Handler syntax, routing, scheduled config |
+| `netlify-blobs` | `user-data`, Iris memory, watchers — not for large static game assets |
+| `netlify-config` | `netlify.toml` redirects, headers, function timeouts |
+| `netlify-deploy` / `netlify-cli-and-deploy` | Preview deploys, env vars |
+| `netlify-caching` | Pulse `Cache-Control`, CDN behavior |
+
+**Skip for now:** `netlify-identity` — Tortuca uses **Google OAuth** + custom session, not Identity widget.
+
+**Optional later:** `netlify-ai-gateway` — only if you migrate off direct Anthropic API keys to Netlify AI Gateway.
+
+---
+
+## Recommended new repo skills (backlog — author when you touch that area)
+
+| Skill name | Trigger phrases | Contents |
+|------------|-----------------|----------|
+| `cherry-pick-os` | “clone repo”, “deep dive github”, “plug in open source” | MAYA Sentinel zip scan → docs only; update `CHERRY_PICK_OPEN_SOURCE.md` |
+| `scout-presets` | “business research”, “market scan” | `shared/businessResearch.ts` templates, `RESEARCH_MIN_QUERY_CHARS`, daily cap |
+| `game-finish-slice` | “nightshift slice”, “game polish” | `GAME_FINISH_PROGRAM.md`, `game-finish:report` CLI |
+| `city-nights-craft` | “craft anything”, “browser research” | `docs/CITY_NIGHTS_CRAFT_ANYTHING.md`, findings → `drive-world/research/` |
+| `thumbnail-polish` | “vice86 polish”, “screenshot loop” | `GAME_POLISH_LOOP.md` + slice ids |
+| `fleet-roles` | “which device”, “iPad ops” | `IRIS_FLEET_AND_GOALS_OPTIMIZATION.md` hardware table |
+
+---
+
+## Cursor marketplace plugins worth keeping enabled
+
+| Plugin | Fits |
+|--------|------|
+| **Netlify** | Functions, deploy, env |
+| **Slack** | Team notifications (if you wire Iris → Slack later) |
+| **Figma** | Thumbnail service mocks / brand boards |
+| **GitHub** | PR CI, weekly audit |
+| **Box** | Only if legal/docs workflows — not core IRIS |
+
+**Lower priority for IRIS core:** Zscaler, Render, Encore, Monk — unless you move off Netlify.
+
+---
+
+## How to add a skill
+
+1. Create `.claude/skills/<name>/SKILL.md` with YAML frontmatter (`name`, `description`).
+2. Steps must be **actionable**: file paths, commands (`npm run test:os`), never secrets.
+3. Link to `AGENTS.md` non-negotiables.
+4. One skill ≈ one workflow (guardrails ≠ deploy).
+
+See also: Cursor plugin `skill-creator` under Netlify bundle for meta-authoring.

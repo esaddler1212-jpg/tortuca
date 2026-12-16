@@ -18,6 +18,4 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - run: npm run test:iris
-      - run: npm run test:time
+      - run: npm run test:os

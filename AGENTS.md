@@ -26,6 +26,17 @@ This repo runs **Iris** (voice chief of staff), **eleven module specialists** (`
 4. **Log usage** via `_irisUsage` / research usage stores where applicable.
 5. **Extend** `scripts/check-agent-guardrails.mts` and run `npm run test:os`.
 
+## Cursor skills (repo-local)
+
+| Skill | Use when |
+|-------|----------|
+| `.claude/skills/iris-guardrails` | Changing ask, memory, delegates, Scout limits |
+| `.claude/skills/revenue-os` | Shopify, Revenue OS, Hub Money |
+| `.claude/skills/iris-netlify-functions` | New `/api/*` or scheduled functions |
+| `.claude/skills/gods-eye-view` | God's Eye globe on fleet hardware |
+
+More: [`docs/CURSOR_SKILLS_RECOMMENDATIONS.md`](docs/CURSOR_SKILLS_RECOMMENDATIONS.md) · audit: [`docs/OS_FULL_AUDIT_2026-12.md`](docs/OS_FULL_AUDIT_2026-12.md).
+
 ## Cursor / Cloud agents working on this repo
 
 - Minimize scope; match existing patterns in `netlify/functions/` and `shared/`.
