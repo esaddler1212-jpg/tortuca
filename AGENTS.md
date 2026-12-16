@@ -34,6 +34,17 @@ This repo runs **Iris** (voice chief of staff), **eleven module specialists** (`
 
 Full map: [`docs/IRIS_FLEET_AND_GOALS_OPTIMIZATION.md`](docs/IRIS_FLEET_AND_GOALS_OPTIMIZATION.md) — hardware roles (iPhone, iPads, Chromebooks, Mac mini, iMac), Iris specialist discipline, Revenue OS rhythm, VPS sequencing.
 
+## Cursor skills (repo-local)
+
+| Skill | Use when |
+|-------|----------|
+| `.claude/skills/iris-guardrails` | Changing ask, memory, delegates, Scout limits |
+| `.claude/skills/revenue-os` | Shopify, Revenue OS, Hub Money |
+| `.claude/skills/iris-netlify-functions` | New `/api/*` or scheduled functions |
+| `.claude/skills/gods-eye-view` | God's Eye globe on fleet hardware |
+
+More: [`docs/CURSOR_SKILLS_RECOMMENDATIONS.md`](docs/CURSOR_SKILLS_RECOMMENDATIONS.md) · audit: [`docs/OS_FULL_AUDIT_2026-12.md`](docs/OS_FULL_AUDIT_2026-12.md).
+
 ## Cursor / Cloud agents working on this repo
 
 - **City Nights browser research:** [`docs/CITY_NIGHTS_CRAFT_ANYTHING.md`](docs/CITY_NIGHTS_CRAFT_ANYTHING.md). **Summer Engine templates** (Godot reference for ghosts/roads/rally): [`docs/SUMMER_ENGINE_TEMPLATES.md`](docs/SUMMER_ENGINE_TEMPLATES.md) · `npm run summer-engine:bootstrap` — port ideas to PlayCanvas only ([`tools/summer-engine-templates/CHERRY_PICK.md`](tools/summer-engine-templates/CHERRY_PICK.md)). Install `bash tools/craft-anything/install.sh --cursor`, use MCP toolset `craft-anything` (enable `browser` / `javascript`). Write outcomes to `drive-world/research/findings/*.md` — do not commit Craft `capture/` blobs.

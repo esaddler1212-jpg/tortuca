@@ -6,6 +6,8 @@
  */
 import type { Area } from "./planData";
 import { addDays, weekdayOfDay } from "./timezone";
+import type { VantageDebrief } from "./vantageDebrief";
+export type { VantageDebrief } from "./vantageDebrief";
 import type { RevenueOsState } from "./revenueOs";
 
 // ── The Feed ─────────────────────────────────────────────────────────────
@@ -397,6 +399,8 @@ export interface HubState {
   /** Shopify launch checklist + thumbnail package prefs (see shared/revenueOs.ts). */
   revenueOs?: RevenueOsState;
   memos: Memo[];
+  /** Latest Claude / Vantage Point daily debrief (paste or file). */
+  vantageDebrief?: VantageDebrief | null;
   links: { booking?: string; notes?: string };
   updatedAt: string;
 }
