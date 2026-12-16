@@ -229,6 +229,7 @@ body {
   box-shadow: inset 0 0 28px rgb(94 231 255 / 0.08), 0 10px 40px rgb(0 0 0 / 0.45);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  contain: layout paint;
 }
 .hud-glass-corner {
   position: absolute;

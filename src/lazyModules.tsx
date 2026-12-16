@@ -12,6 +12,8 @@ export const LazyBusinessResearcherPanel = lazy(() =>
   import("./components/BusinessResearcherPanel").then((m) => ({ default: m.BusinessResearcherPanel })),
 );
 export const LazyChannelsPanel = lazy(() => import("./components/ChannelsPanel").then((m) => ({ default: m.ChannelsPanel })));
+export const LazyTierAPanel = lazy(() => import("./components/TierAPanel").then((m) => ({ default: m.TierAPanel })));
+export const LazyPulsePanel = lazy(() => import("./components/PulsePanel").then((m) => ({ default: m.PulsePanel })));
 
 const PREFETCH: Partial<Record<HudModuleId, () => Promise<unknown>>> = {
   today: () => import("./components/TodayCommandCenter"),
@@ -21,6 +23,7 @@ const PREFETCH: Partial<Record<HudModuleId, () => Promise<unknown>>> = {
   meal: () => import("./components/MealPrepPanel"),
   research: () => import("./components/BusinessResearcherPanel"),
   channels: () => import("./components/ChannelsPanel"),
+  vitals: () => import("./components/PulsePanel"),
 };
 
 /** Warm the chunk before the user opens a tab (reduces "Loading module…" flash). */

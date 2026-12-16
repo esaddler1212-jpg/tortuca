@@ -78,8 +78,9 @@ export function addHeightfieldPatch(
   heightFn: (x: number, z: number) => number,
   material: StandardMaterial,
   entityName: string,
-  collider = true
+  _collider = true
 ): void {
+  void _collider;
   const { mesh } = buildChunkMesh(app, minX, minZ, size, segs, heightFn);
   const mi = new MeshInstance(mesh, material);
   const ent = new Entity(entityName);

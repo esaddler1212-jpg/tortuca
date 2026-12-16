@@ -17,7 +17,7 @@ import {
   districtLevelLabel,
   shouldAnnounceDistrictCharter
 } from './district-charters';
-import { familyTuningEnabled, loadFamilyTuning } from './family-tuning';
+import { familyTuningEnabled } from './family-tuning';
 import { buildMetropolis, districtIdAtPosition, getDestructibles, spawnSimpleCars } from './build-city';
 import { buildPlanetShell, earthLabel, initEarthDistrictRing } from './earth-planet';
 import { tickCinematicFlightCamera, type CinematicCameraState } from './flight-cinematic-camera';

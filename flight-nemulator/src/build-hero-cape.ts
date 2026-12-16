@@ -43,6 +43,7 @@ export function attachHeroCape(app: AppBase, hero: Entity, tint: [number, number
 
 export function tickHeroCape(capeRoot: Entity | null, speedKmh: number, dt: number): void {
   if (!capeRoot) return;
+  void dt;
   const t = performance.now() * 0.001;
   const flutter = Math.sin(t * 6) * 4 + Math.min(speedKmh / 40, 12);
   capeRoot.setLocalEulerAngles(10 + flutter * 0.3, 0, Math.sin(t * 4) * 3);

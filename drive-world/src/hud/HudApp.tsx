@@ -155,6 +155,7 @@ function HudDrawerTabs({ snap }: { snap: HudSnapshot }) {
             {snap.garageInteriorCam ? <div className="sprint-armed">Garage interior cam</div> : null}
             <VehicleFleetPanel snap={snap} />
             <RecordsPanel snap={snap} streetRep={snap.streetRepPercent} streetRank={snap.streetRepRankLabel} />
+            <LandmarkPanel snap={snap} />
             <SafehousePanel snap={snap} />
           </>
         )}
