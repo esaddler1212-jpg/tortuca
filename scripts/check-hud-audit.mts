@@ -29,6 +29,7 @@ import {
   tasksSimilar,
   type IrisDelegateLog,
 } from "../shared/irisTeamActivity.ts";
+import type { IrisSpecialistId } from "../shared/irisTeam.ts";
 import { shopifyContextForIris, shopifyReadiness } from "../shared/shopify.ts";
 import { stocksContext } from "../shared/irisContext.ts";
 import { channelsSummary, normalizeChannels, pendingDrafts } from "../shared/channels.ts";
@@ -67,7 +68,7 @@ ok("woodhouse owns team module", IRIS_TEAM.find((s) => s.id === "woodhouse")?.mo
 ok("team prompt: duplicate guard", teamContextForIris().includes("DUPLICATE BLOCKED"));
 
 const toolIds = specialistEnumForTool().slice().sort();
-ok("consult_specialist enum matches roster", toolIds.join(",") === IRIS_SPECIALIST_IDS.slice().sort().join(","));
+ok("consult_specialist enum is scout + scribe only", toolIds.join(",") === "scout,scribe");
 const specialistsTs = read("netlify/functions/_irisSpecialists.ts");
 for (const id of IRIS_SPECIALIST_IDS) {
   ok(`consult handler: case ${id}`, new RegExp(`case "${id}"`).test(specialistsTs));
@@ -146,22 +147,38 @@ ok("CommandBar not imported in App", !appTs.includes('from "./components/Command
 // ── Server consult duplicate block (no API) ────────────────────────────
 const noopClient = {} as Anthropic;
 const blocked = await consultSpecialist(noopClient, {
-  specialist: "courier",
-  task: "summarize unread mail",
+  specialist: "scout",
+  task: "research bay area doc sponsors",
   context: "",
   sessionId: "audit",
   who: "audit@test",
   timeZone: "America/Los_Angeles",
   delegateHistory: [
     {
-      specialist: "courier",
+      specialist: "scout",
       at: new Date().toISOString(),
-      task: "summarize my unread mail",
-      report: "Three unread, two need reply.",
+      task: "research bay sponsors for documentary",
+      report: "Three leads saved.",
     },
   ],
 });
-ok("consultSpecialist blocks duplicate courier", blocked.deduped === true && blocked.summary.includes("DUPLICATE BLOCKED"));
+ok("consultSpecialist blocks duplicate scout", blocked.deduped === true && blocked.summary.includes("DUPLICATE BLOCKED"));
+
+// ── Specialist reports carry only their own domain ──────────────────────
+const dayContext = [
+  "It is Sunday, November 8 at 9:00 AM (America/Los_Angeles). Mode: Weekend. Location: Vallejo.",
+  "Do today: call the bank; renew registration (urgent).",
+  `IRIS modules (open with open_module): ${moduleContextForIris()}.`,
+].join("\n");
+const consult = (specialist: IrisSpecialistId, task: string, delegateHistory: IrisDelegateLog[] = []) =>
+  consultSpecialist(noopClient, { specialist, task, context: dayContext, sessionId: "audit", who: "audit@test", timeZone: "America/Los_Angeles", delegateHistory });
+const courierSkip = await consult("courier", "what is in my inbox");
+ok("courier consult skipped (Iris answers)", courierSkip.summary.includes("no consult needed"));
+const ledgerSkip = await consult("ledger", "what do I have today");
+ok("ledger consult skipped (Iris answers)", ledgerSkip.summary.includes("no consult needed"));
+ok("team context: Iris answers modules directly", teamContextForIris().includes("do not call consult_specialist for ledger"));
+const excerptTs = read("netlify/functions/_irisSpecialists.ts");
+ok("specialistExcerpt skips registry", excerptTs.includes("REGISTRY_LINE") && excerptTs.includes("specialistExcerpt"));
 
 // ── Extended pass: commerce, markets, channels, APIs ────────────────────
 ok("stocksContext mentions watchlist", stocksContext({
@@ -227,10 +244,26 @@ ok("reminder-check: wind-down key", read("netlify/functions/reminder-check.ts").
 ok("commute-scheduled function exists", fs.existsSync(path.join(root, "netlify/functions/commute-scheduled.ts")));
 ok("user-data API exists", fs.existsSync(path.join(root, "netlify/functions/user-data.ts")));
 ok("ask uses Netlify Blobs user store", askTs.includes("getStore") || askTs.includes("blobs"));
+ok("HUD accent: school focus CSS", read("src/index.css").includes(':root[data-focus="school"]'));
+ok("useHudAccent hook", fs.existsSync(path.join(root, "src/hooks/useHudAccent.ts")));
+ok("CoreRing wires useHudAccent", read("src/components/hud/CoreRing.tsx").includes("useHudAccent"));
+ok("Lantern ritual for Gods Eye", read("src/components/godsEye/LanternRitualGate.tsx").includes("irisTheme"));
+ok("voice persona prefs", read("src/lib/hudPrefs.ts").includes("voicePersona"));
+ok("voice persona CSS", read("src/index.css").includes('data-voice-persona="friday"'));
+ok("lantern bootstrap irisTheme hue", read("futurist-lantern/bootstrap.sh").includes("irisHue"));
+ok("HUD orb lantern audit doc", fs.existsSync(path.join(root, "docs/HUD_ORB_LANTERN_AUDIT.md")));
 ok("AGENTS.md guardrails doc", fs.existsSync(path.join(root, "AGENTS.md")));
 ok("shared agentGuardrails module", fs.existsSync(path.join(root, "shared/agentGuardrails.ts")));
 ok("Iris team prompt includes guardrails", read("shared/irisTeam.ts").includes("agentGuardrailsPrompt"));
 ok("thin programming policy module", fs.existsSync(path.join(root, "shared/thinProgrammingPolicy.ts")));
+ok("herald speechText module", fs.existsSync(path.join(root, "shared/speechText.ts")));
+ok("herald voiceIntents fast path", fs.existsSync(path.join(root, "shared/voiceIntents.ts")));
+ok("useConversation: fastModuleNavigation", read("src/hooks/useConversation.ts").includes("fastModuleNavigation"));
+ok("useGuardedAsync hook", fs.existsSync(path.join(root, "src/hooks/useGuardedAsync.ts")));
+ok("prod app update watch", read("src/main.tsx").includes("startAppUpdateWatch"));
+ok("iris: persona cache_control", irisTs.includes('cache_control: { type: "ephemeral" }'));
+ok("iris: team context cache_control", irisTs.includes("teamContextForIris()") && irisTs.includes("cache_control"));
+ok("vite vendor chunk split", read("vite.config.ts").includes("manualChunks"));
 
 for (const id of ["today", "inbox", "plan", "hub", "meal", "research", "channels"] as const) {
   ok(`lazy prefetch: ${id}`, read("src/lazyModules.tsx").includes(`${id}:`));

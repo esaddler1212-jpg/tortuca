@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { HUD_MORE as MORE_IDS, HUD_TABS as TAB_IDS, HUD_MODULES, moduleLabel, type HudModuleId } from "../../../shared/hudModules";
+import type { SystemStatus } from "./HudHeader";
 
 const labelOf = (id: HudModuleId) => moduleLabel(id);
 
@@ -52,7 +53,7 @@ export function HudTabBar({
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Modules"
     >
-      <div className="mx-auto flex max-w-[640px] gap-1 px-2">
+      <div className="mx-auto flex max-w-[640px] md:max-w-[900px] lg:max-w-[1100px] gap-1 px-2">
         {TAB_IDS.map((id) => tab(id, labelOf(id), active === id && !moreOpen, badges[id]?.alert, badges[id]?.count, () => onTab(id)))}
         {tab("more", "More", moreActive, moreAlert, undefined, onMore, { expanded: moreOpen })}
       </div>
@@ -93,7 +94,7 @@ export function MoreSheet({
         role="dialog"
         aria-modal
         aria-label="More modules"
-        className={`hud-glass animate-hud-sheet absolute inset-x-3 mx-auto flex max-w-[560px] flex-col overflow-hidden p-4 hud-more-sheet ${irisDockVisible ? "hud-more-sheet--iris" : ""}`}
+        className={`hud-glass animate-hud-sheet absolute inset-x-3 mx-auto flex max-w-[560px] md:max-w-[640px] flex-col overflow-hidden p-4 hud-more-sheet ${irisDockVisible ? "hud-more-sheet--iris" : ""}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
@@ -132,12 +133,14 @@ export function GlassModule({
   id,
   onClose,
   animateEntry = true,
+  systemStatus = "ok",
   children,
 }: {
   id: HudModuleId;
   onClose: () => void;
   /** Slide-in only when opening from home — not when switching tabs. */
   animateEntry?: boolean;
+  systemStatus?: SystemStatus;
   children: ReactNode;
 }) {
   const label = labelOf(id);
@@ -146,7 +149,7 @@ export function GlassModule({
   const dragRef = useRef(0);
   return (
     <section
-      className={`hud-glass hud-glass-module relative ${animateEntry ? "animate-hud-sheet" : ""}`}
+      className={`hud-glass hud-glass-module relative ${animateEntry ? "animate-hud-sheet" : ""} ${systemStatus !== "ok" ? "hud-glass--ultron" : ""}`}
       aria-label={`${label} module`}
       style={drag ? { transform: `translateY(${drag}px)`, transition: "none" } : undefined}
     >

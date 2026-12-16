@@ -3,6 +3,7 @@ import { getValidSession, initBlobs, sessionHeader } from "./_shared";
 import { loadUserData, mergeSubs, pushTargets, resolveDataKey, saveUserData } from "./_userData";
 import type { AlfredUserData } from "../../shared/userDataTypes";
 import { mergeDelegateHistories } from "../../shared/irisTeamActivity";
+import { mergeTierA } from "../../shared/tierAOps";
 
 export const handler: Handler = async (event) => {
   initBlobs(event);
@@ -16,6 +17,10 @@ export const handler: Handler = async (event) => {
   const key = await resolveDataKey(sessionId);
 
   if (event.httpMethod === "GET") {
+    const session = await getValidSession(sessionId);
+    if (!session) {
+      return { statusCode: 401, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ error: "Session required" }) };
+    }
     const data = await loadUserData(key);
     // Watcher page copies are large and server-only; results come from /api/watch-now.
     if (data) delete data.watchState;
@@ -53,6 +58,7 @@ export const handler: Handler = async (event) => {
       pushSubscriptions: incoming.pushSubscription
         ? mergeSubs(pushTargets(existing), [incoming.pushSubscription])
         : pushTargets(existing),
+      tierA: incoming.tierA ? mergeTierA(existing.tierA, incoming.tierA) : existing.tierA,
       updatedAt: new Date().toISOString(),
     };
     await saveUserData(key, merged);

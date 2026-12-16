@@ -12,14 +12,35 @@ import {
 import { formatDelegateAgo, readLastDelegate, teamEfficiencySummary, readDelegateHistory, type IrisDelegateLog } from "../../../shared/irisTeamActivity";
 import type { WeeklyAuditReport } from "../../../shared/weeklyAuditor";
 import { useWeeklyAudit } from "../../hooks/useWeeklyAudit";
+import { gameFinishStatus, gameFinishTeamSummary } from "../../lib/gameFinishContext";
+import {
+  GAME_STUDIO_AGENTS,
+  formatGameFinishPercent,
+  gameFinishProgress,
+  sliceById,
+} from "../../../shared/gameFinishProgram";
+import {
+  VANTAGEGAMES_DEVELOPER_GROUP,
+  defaultDeveloperReport,
+  type GameDeveloperId,
+} from "../../../shared/gameStudioDevelopers";
+import { activeTaskFor } from "../../../shared/gameStudioTasks";
+import { gameStudioTasks } from "../../lib/gameFinishContext";
+import type { HubState } from "../../../shared/hub";
+import type { ShopifyStoreSnapshot } from "../../../shared/shopify";
+import { RevenueOsPanel } from "../RevenueOsPanel";
 
 interface Props {
   timeZone: string;
   onOpenModule: (id: HudModuleId) => void;
   onAskSpecialist?: (id: IrisSpecialistId) => void;
+  hub?: HubState;
+  updateHub?: (fn: (h: HubState) => HubState) => void;
+  today?: string;
+  shopify?: ShopifyStoreSnapshot | null;
 }
 
-export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
+export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist, hub, updateHub, today, shopify }: Props) {
   const [last, setLast] = useState<IrisDelegateLog | null>(() => readLastDelegate());
   const [recent, setRecent] = useState<IrisDelegateLog[]>(() => readDelegateHistory().slice(0, 8));
   const [ops, setOps] = useState(() => teamEfficiencySummary(readDelegateHistory()));
@@ -65,7 +86,7 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         >
           <p className="font-mono text-[10px] uppercase tracking-widest text-cyan-400/70">{IRIS_CAPTAIN.title}</p>
           <p className="font-display text-lg text-cyan-100">{IRIS_CAPTAIN.name}</p>
-          <p className="text-[11px] text-cyan-100/60 mt-1">Relays specialist reports · consult_specialist</p>
+          <p className="text-[11px] text-cyan-100/60 mt-1">Iris answers most modules · Scout &amp; Scribe on delegate</p>
         </div>
         <div className="relative mt-2 w-full max-w-md">
           <div className="absolute left-1/2 top-0 h-px w-[72%] -translate-x-1/2 bg-cyan-400/25" aria-hidden />
@@ -80,6 +101,10 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         </div>
       </div>
 
+      {hub && updateHub && today ? (
+        <RevenueOsPanel hub={hub} update={updateHub} today={today} shopify={shopify} compact onOpenModule={onOpenModule} />
+      ) : null}
+
       {ops && !ops.includes("no specialist delegates") ? (
         <div className="rounded-md border border-indigo-400/25 bg-indigo-950/20 px-3 py-2">
           <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-300/70">Woodhouse · duplicate guard</p>
@@ -88,6 +113,8 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
       ) : null}
 
       <WeeklyAuditorCard report={weeklyAudit} loading={weeklyLoading} timeZone={timeZone} />
+
+      <GameStudioCard />
 
       {last ? (
         <div className="rounded-md border border-cyan-400/25 bg-black/35 px-3 py-2">
@@ -132,6 +159,113 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         </ul>
       </div>
     </section>
+  );
+}
+
+function GameStudioCard() {
+  const status = gameFinishStatus();
+  const reports = status.reports.slice(0, 3);
+  const prog = gameFinishProgress(status);
+  return (
+    <div className="rounded-md border border-violet-400/25 bg-violet-950/20 px-3 py-2 space-y-2">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-violet-300/70">Game studio → Iris</p>
+      <p className="text-xs text-violet-50/90">{gameFinishTeamSummary()}</p>
+      <p className="text-[11px] text-violet-200/80">
+        Sprint <span className="font-mono text-violet-300">{gameStudioTasks().sprintId}</span> — {gameStudioTasks().sprintGoal}
+      </p>
+      <div className="grid gap-1.5 text-[11px] text-violet-100/85" aria-label="Finish program progress">
+        <p>
+          <span className="text-violet-300/80">Overall</span> {prog.program.percent}% ({prog.program.done}/{prog.program.total})
+        </p>
+        <p>
+          <span className="text-violet-300/80">Nightshift</span> {formatGameFinishPercent(prog.nightshift)}
+        </p>
+        <p>
+          <span className="text-violet-300/80">Skyring</span> {formatGameFinishPercent(prog.skyring)}
+        </p>
+      </div>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {GAME_STUDIO_AGENTS.map((a) => {
+          const activeId = status.activeSlice?.[a.id];
+          const slice = activeId ? sliceById(activeId) : undefined;
+          return (
+            <li key={a.id} className="rounded border border-violet-400/15 bg-black/25 px-2 py-1.5 text-xs">
+              <p className="font-mono text-violet-200">{a.name}</p>
+              <p className="text-alfred-mist line-clamp-2">{slice ? `Day ${slice.day}: ${slice.title}` : "—"}</p>
+            </li>
+          );
+        })}
+      </ul>
+      {reports.length ? (
+        <ul className="text-[11px] text-alfred-mist space-y-1 border-t border-violet-400/10 pt-2">
+          {reports.map((r) => (
+            <li key={`${r.at}-${r.sliceId}`} className="line-clamp-2">
+              <span className="text-violet-200/90">{r.agent}</span> · {r.summary}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-[11px] text-alfred-mist">Cloud agents log slices with npm run game-finish:report</p>
+      )}
+      <DeveloperGroupGrid
+        nightshiftPct={prog.nightshift.percent}
+        skyringPct={prog.skyring.percent}
+        programPct={prog.program.percent}
+      />
+    </div>
+  );
+}
+
+function statusTone(status: string): string {
+  if (status === "on_track") return "text-emerald-300/90";
+  if (status === "at_risk") return "text-amber-300/90";
+  if (status === "behind") return "text-rose-300/90";
+  return "text-violet-200/70";
+}
+
+function DeveloperGroupGrid({
+  nightshiftPct,
+  skyringPct,
+  programPct,
+}: {
+  nightshiftPct: number;
+  skyringPct: number;
+  programPct: number;
+}) {
+  const pctFor = (id: GameDeveloperId) => {
+    if (id === "nightshift") return nightshiftPct;
+    if (id === "skyring") return skyringPct;
+    if (id === "woodhouse" || id === "gatekeeper") return programPct;
+    return programPct;
+  };
+  const taskFile = gameStudioTasks();
+  const roster = VANTAGEGAMES_DEVELOPER_GROUP;
+  return (
+    <p className="border-t border-violet-400/10 pt-2 space-y-1.5">
+      <span className="font-mono text-[10px] uppercase tracking-wider text-violet-300/60">
+        Developer group · active tasks
+      </span>
+      <ul className="grid gap-1.5 sm:grid-cols-2 text-[10px] text-alfred-mist">
+        {roster.map((d) => {
+          const rep = defaultDeveloperReport(d, pctFor(d.id));
+          const task = activeTaskFor(d.id, taskFile);
+          return (
+            <li key={d.id} className="rounded border border-violet-400/10 bg-black/20 px-2 py-1">
+              <p className="text-violet-100/90 font-mono">{d.name}</p>
+              <p className="text-[9px] uppercase tracking-wide text-violet-300/50">{d.title}</p>
+              {task ? (
+                <p className="text-violet-50/95 mt-0.5 line-clamp-3">
+                  <span className="text-amber-200/90">Task:</span> {task.title}
+                </p>
+              ) : null}
+              <p className={`${statusTone(rep.status)} mt-0.5 line-clamp-2`}>
+                {rep.status.replace("_", " ")} — {rep.message}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </p>
   );
 }
 

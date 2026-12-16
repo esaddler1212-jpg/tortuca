@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "sprintId": "season-3-completion",
+  "sprintGoal": "Gamedev-skills audit: finish family couch on vantagegames1 (CC0 visuals) + close API/content gaps from VANTAGEGAMES_COMPLETION_AUDIT.md",
+  "updatedAt": "2026-11-26T20:00:00.000Z",
+  "tasks": [
+    {
+      "id": "wh-audit-01",
+      "assignee": "woodhouse",
+      "status": "active",
+      "title": "Paperclip: file completion-audit issues; dedupe agents per task id",
+      "verify": "tools/paperclip/completion-audit-issues.md mirrored in Paperclip",
+      "doc": "docs/VANTAGEGAMES_COMPLETION_AUDIT.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "cn-s3-ghost",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "Local ghost sprint top-3 boards (localStorage save)",
+      "verify": "npm run test:landmark-sprint-board",
+      "doc": "docs/VANTAGEGAMES_COMPLETION_AUDIT.md",
+      "completedAt": "2026-11-26T20:00:00.000Z",
+      "note": "landmarkSprintTop3 + minimap roster suffix"
+    },
+    {
+      "id": "trust-s3-01",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "Trustfund MVP spec only (no gameplay code)",
+      "verify": "drive-world/research/findings/2026-11-26-trustfund-mvp.md",
+      "completedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "cn-p2-oracle",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "CN-P2-01: Nudge Chase Center vs Oracle Park overlap",
+      "verify": "npm run test:city-nights-complete",
+      "doc": "docs/CITY_NIGHTS_COMPLETE.md",
+      "completedAt": "2026-11-26T21:00:00.000Z"
+    },
+    {
+      "id": "cn-complete-gate",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "City Nights completion gate + GAME_STUDIOS skills",
+      "verify": "npm run test:city-nights-complete",
+      "doc": "docs/CITY_NIGHTS_COMPLETE.md",
+      "completedAt": "2026-11-26T21:00:00.000Z"
+    },
+    {
+      "id": "cn-s4-trust-code",
+      "assignee": "nightshift",
+      "status": "active",
+      "title": "Trustfund: no code until owner asks (spec only)",
+      "verify": "2026-11-26-trustfund-mvp.md unchanged scope",
+      "doc": "drive-world/research/findings/2026-11-26-trustfund-mvp.md"
+    },
+    {
+      "id": "bw-s3-room",
+      "assignee": "skyring",
+      "status": "active",
+      "title": "BW-V2-02: Room-goal live POST smoke on alfred2",
+      "verify": "npm run smoke:room-goal",
+      "doc": "docs/VANTAGE_GAMES_DEPLOY.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "bw-audit-glb",
+      "assignee": "skyring",
+      "status": "pending",
+      "title": "BW-V2-01: Hero GLB backlog plan (CC0 / procedural only)",
+      "verify": "flight-nemulator/public/models/CREDITS.md section",
+      "doc": "docs/FLIGHT_NEMULATOR.md"
+    },
+    {
+      "id": "kiln-s3-cc0",
+      "assignee": "kiln",
+      "status": "active",
+      "title": "CC0 hero/minis install + vantagegames1 visual findings",
+      "verify": "bash tools/gamedev-resources/install-free-packs.sh --hero-minis",
+      "doc": "docs/VISUAL_UPGRADE_TIERS.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "mix-cn-p2-music",
+      "assignee": "mixdown",
+      "status": "active",
+      "title": "CN-P2-02: CC0 night loops + family loudness in console-feel",
+      "verify": "docs/CITY_NIGHTS_CONSOLE_FEEL.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "gate-s3-couch",
+      "assignee": "gatekeeper",
+      "status": "done",
+      "title": "Couch pass vantagegames1 + audit checklist rows",
+      "verify": "npm run gatekeeper:vantagegames1",
+      "doc": "docs/GATEKEEPER_VANTAGEGAMES1.md",
+      "startedAt": "2026-11-26T20:00:00.000Z",
+      "completedAt": "2026-12-02T02:48:00.000Z",
+      "note": "PV-4 HTTP green; portrait browser smoke; findings 2026-12-02-couch-vantagegames1.md"
+    },
+    {
+      "id": "lat-s3-wire",
+      "assignee": "lattice",
+      "status": "active",
+      "title": "Two-site deploy doc + gamedev-skills bootstrap in UPSTREAM doc",
+      "verify": "docs/UPSTREAM_GAME_TOOLCHAIN.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
+    }
+  ]
+}

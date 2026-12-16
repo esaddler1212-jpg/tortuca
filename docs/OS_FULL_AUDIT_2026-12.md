@@ -34,7 +34,9 @@ Use this doc with [`AGENTS.md`](../AGENTS.md) and the weekly Netlify + GitHub au
 | `test:thin` | **297** static checks (session, client `authHeaders`, scheduled jobs, no `process.env` in client) |
 | `test:weekly` | Production weekly auditor smoke logic |
 
-**Branch drift:** `main` / `cursor/revenue-os-930a` extend `test:os` with gamedev catalog, cross-device, flight-nemulator, Sure/Medusa/Sentinel, dust-orb, etc. This checkout is a **narrower** slice — merge or rebase before judging Revenue/Dust Orb gates.
+**Branch drift:** `test:os` on `main` also runs gamedev, cross-device, flight-nemulator, etc. After merging `main`, run the full gate locally before shipping.
+
+**Netlify `vantagegames1`:** Site base directory is `vantage-games/`. PR branches forked before that folder landed will fail deploy previews until `main` is merged (missing `vantage-games/netlify.toml` → “Deploy failed” on redirect/header/page checks).
 
 ---
 

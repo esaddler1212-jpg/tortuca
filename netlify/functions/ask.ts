@@ -12,15 +12,18 @@ import {
   matchesForget,
   normalizeAskTurns,
 } from "../../shared/agentGuardrails";
-import { runIris } from "./_iris";
+import { MODEL, runIris } from "./_iris";
 import { consultSpecialist } from "./_irisSpecialists";
 import { lookupFlight } from "./_flight";
+import { coords } from "./_pulse";
 import { recordUsage } from "./_irisUsage";
 import type { IrisTrace } from "../../shared/irisUsage";
 import type { IrisSpecialistId } from "../../shared/irisTeam";
 import { isIrisSpecialistId } from "../../shared/irisTeam";
 import { parseDelegateHistory, mergeDelegateHistories, toSyncedDelegateLog } from "../../shared/irisTeamActivity";
 import { loadUserData, resolveDataKey, saveUserData } from "./_userData";
+import { applyTierATools, tierABatchEmpty } from "./_tierAApply";
+import { tierAContextForIris } from "../../shared/tierAOps";
 
 /**
  * POST /api/ask: Iris's conversation brain (Claude). Signed-in only, capped
@@ -61,13 +64,12 @@ export const handler: Handler = async (event) => {
   const usageKey = `${who}:${dayKey(body.timeZone || "America/Los_Angeles")}`;
   const used = Number((await usage.get(usageKey)) ?? 0);
   if (used >= DAILY_LIMIT) return json(429, { error: "That's my limit for today. Let's pick it up tomorrow." });
-  await usage.set(usageKey, String(used + 1));
 
   // Fail fast (Netlify functions have a time limit); no automatic retries.
   const client = new Anthropic({ timeout: 52_000, maxRetries: 0 });
   const started = Date.now();
   const tz = body.timeZone || "America/Los_Angeles";
-  const blank = { model: "claude-opus-5-5", inTok: 0, outTok: 0, cacheRead: 0, cacheWrite: 0, searches: 0, fetches: 0, tools: [] as string[], hops: 0 };
+  const blank = { model: MODEL, inTok: 0, outTok: 0, cacheRead: 0, cacheWrite: 0, searches: 0, fetches: 0, tools: [] as string[], hops: 0 };
   const log = (usage: typeof blank, outcome: IrisTrace["outcome"]) =>
     recordUsage(who, { at: new Date().toISOString(), ms: Date.now() - started, ...usage, outcome }, tz);
   try {
@@ -77,10 +79,12 @@ export const handler: Handler = async (event) => {
     const memory = (accountData?.irisMemory ?? []).map((m) => m.fact);
     const here = coords({ lat: String(body.lat ?? ""), lon: String(body.lon ?? "") });
     const delegateHistory = mergeDelegateHistories(accountData?.irisDelegateHistory, parseDelegateHistory(body.delegateHistory));
-    const { reply: text, todos, remember, forget, refused, module, specialist, delegateReport, delegateDeduped, usage } = await runIris(
+    const tierAHint = tierAContextForIris(accountData?.tierA);
+    const contextBlock = tierAHint ? `${body.context ?? ""}\n${tierAHint}` : body.context ?? "";
+    const { reply: text, todos, remember, forget, refused, module, specialist, delegateReport, delegateDeduped, usage, tierA } = await runIris(
       client,
       turns,
-      clampIrisContext(body.context ?? ""),
+      clampIrisContext(contextBlock),
       memory,
       {
         trackFlight: async (flight) => (await lookupFlight(flight, tz, here.lat, here.lon)).spoken,
@@ -99,6 +103,8 @@ export const handler: Handler = async (event) => {
       },
     );
     await log(usage, refused ? "refused" : "ok");
+    // Count only completed model turns (failures return 502/504 without consuming the daily cap).
+    await usage.set(usageKey, String(used + 1));
     if (refused) return json(200, { reply: "I can't help with that one, boss. Ask me something else?", todos: [] });
     if (remember.length || forget.length) {
       const latest = (await loadUserData(key)) ?? { updatedAt: new Date().toISOString() };
@@ -122,6 +128,11 @@ export const handler: Handler = async (event) => {
       });
       const irisDelegateHistory = mergeDelegateHistories(latest.irisDelegateHistory, [entry]);
       await saveUserData(key, { ...latest, irisDelegateHistory });
+    }
+    if (!tierABatchEmpty(tierA)) {
+      const latest = (await loadUserData(key)) ?? { updatedAt: new Date().toISOString() };
+      const mergedTierA = applyTierATools(latest.tierA, tierA);
+      await saveUserData(key, { ...latest, tierA: mergedTierA });
     }
     const reply =
       text ||

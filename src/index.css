@@ -5,7 +5,8 @@
 @layer base {
   /* Accent palettes. Blue = school hours (default), green = ECS Network
      afternoons, purple = weekends & school holidays. Set by data-focus on <html>. */
-  :root {
+  :root,
+  :root[data-focus="school"] {
     --accent-50: 236 254 255; --accent-100: 207 250 254; --accent-200: 165 243 252;
     --accent-300: 103 232 249; --accent-400: 34 211 238; --accent-500: 6 182 212;
     --accent-600: 8 145 178; --accent-700: 14 116 144; --accent-800: 21 94 117;
@@ -202,6 +203,9 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
 }
+body {
+  overscroll-behavior-y: none;
+}
 /* Respect "Reduce Motion" (Settings → Accessibility → Motion) and save battery. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -249,16 +253,63 @@ html {
   /** Iris ring row + cinema bar (face, subtitle, controls) above tab bar. */
   --hud-iris-dock-height: 9.25rem;
 }
-@media (min-width: 1024px) {
+@media (min-width: 833px) {
   :root {
     --hud-iris-dock-height: 6.75rem;
+  }
+}
+
+/* Combo 1+3+5 — particle core (option 5) */
+.particle-core .particle-dots {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.45) 0.5px, transparent 0.5px);
+  background-size: 8px 8px;
+  opacity: 0.12;
+  mask-image: radial-gradient(circle at 50% 42%, black 12%, transparent 52%);
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, black 12%, transparent 52%);
+}
+.particle-orbits {
+  background:
+    radial-gradient(circle at 50% 40%, rgb(var(--accent-500) / 0.14) 0%, transparent 38%),
+    radial-gradient(circle at 28% 55%, rgb(var(--accent-300) / 0.08) 0%, transparent 28%);
+}
+.particle-cortex {
+  background:
+    radial-gradient(circle at 62% 38%, rgb(var(--accent-400) / 0.12) 0%, transparent 35%),
+    radial-gradient(circle at 35% 58%, rgb(var(--accent-600) / 0.1) 0%, transparent 30%);
+}
+.particle-strata {
+  background:
+    linear-gradient(165deg, rgb(var(--accent-400) / 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 50% 70%, rgb(var(--accent-700) / 0.1) 0%, transparent 45%);
+}
+
+.dust-orb-shell {
+  border-radius: 50%;
+  box-shadow: 0 0 48px rgb(var(--accent-500) / 0.22), 0 0 100px rgb(var(--accent-400) / 0.08);
+}
+
+.kara-orb-shell {
+  border-radius: 50%;
+  box-shadow: 0 0 48px rgb(var(--accent-500) / 0.28), 0 0 120px rgb(var(--accent-400) / 0.1);
+}
+.kara-orb-chrome {
+  mix-blend-mode: screen;
+}
+.kara-orb-label span {
+  color: rgb(var(--accent-100) / 0.95) !important;
+  text-shadow: 0 0 14px rgb(var(--accent-400) / 0.85), 0 0 28px rgb(var(--accent-500) / 0.35) !important;
+}
+
+@media (max-width: 832px) {
+  [data-hud-skin="reactor"] .hud-gauge-fill {
+    filter: drop-shadow(0 0 6px rgb(var(--accent-400) / 0.45));
   }
 }
 .hud-with-tabbar { padding-bottom: calc(var(--hud-tabbar-height) + 24px + env(safe-area-inset-bottom)); }
 .hud-with-iris-dock {
   padding-bottom: calc(var(--hud-tabbar-height) + var(--hud-iris-dock-height) + 28px + env(safe-area-inset-bottom));
 }
-@media (min-width: 1024px) {
+@media (min-width: 833px) {
   .hud-with-iris-dock--today-inline {
     padding-bottom: calc(var(--hud-tabbar-height) + 24px + env(safe-area-inset-bottom));
   }
@@ -275,4 +326,46 @@ html {
   max-height: calc(
     100dvh - var(--hud-tabbar-height) - var(--hud-iris-dock-height) - 32px - env(safe-area-inset-bottom, 0px)
   );
+}
+
+/* ── Persona skins (JARVIS · FRIDAY · Ultron diagnostic) ── */
+:root[data-voice-persona="friday"] {
+  --persona-scan-ms: 2.1s;
+  --persona-accent-boost: 1.08;
+}
+:root[data-voice-persona="jarvis"],
+:root:not([data-voice-persona]) {
+  --persona-scan-ms: 3.4s;
+  --persona-accent-boost: 1;
+}
+
+@keyframes iris-cinema-scan {
+  from { transform: translateY(-6px); opacity: 0.35; }
+  to { transform: translateY(6px); opacity: 0.75; }
+}
+.iris-cinema-scan {
+  animation: iris-cinema-scan var(--persona-scan-ms) ease-in-out infinite alternate;
+}
+
+:root[data-voice-persona="friday"] .iris-cinema-bar {
+  border-color: rgb(var(--accent-300) / 0.45);
+}
+:root[data-voice-persona="friday"] .kara-orb-shell {
+  box-shadow: 0 0 56px rgb(var(--accent-400) / 0.34), 0 0 120px rgb(var(--accent-500) / 0.14);
+}
+
+:root[data-voice-persona="friday"] .iris-cinema-speaking {
+  text-shadow: 0 0 12px rgb(var(--accent-400) / 0.35);
+}
+
+.hud-glass--ultron {
+  border-color: rgb(248 113 113 / 0.42);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.hud-glass--ultron .hud-glass-corner {
+  border-color: rgb(251 191 36 / 0.85);
+}
+:root[data-system-tier="degraded"] .hud-tabbar,
+:root[data-system-tier="offline"] .hud-tabbar {
+  border-top-color: rgb(251 191 36 / 0.35);
 }

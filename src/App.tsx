@@ -8,6 +8,7 @@ import { useVoiceOutput } from "./hooks/useVoiceOutput";
 import { buildDailyBrief, buildVantageBrief } from "./lib/spokenBrief";
 import { usePlan } from "./hooks/usePlan";
 import { SparkCard } from "./components/SparkCard";
+import type { PlanTab } from "./components/PlanPanel";
 import { PulsePanel } from "./components/PulsePanel";
 import { usePulse } from "./hooks/usePulse";
 import { ConversationCaptions } from "./components/ConversationPanel";
@@ -18,6 +19,7 @@ import { pulseSummary } from "../shared/pulse";
 import { issContext } from "../shared/skyText";
 import { gymContext, inboxContext, memosContext, moneyContext, shoppingContext, stocksContext } from "../shared/irisContext";
 import { vantageDebriefContext, vantageDebriefForDay, spokenVantageDebrief } from "../shared/vantageDebrief";
+import { revenueContextForIris, revenueOsBriefLine } from "../shared/revenueOs";
 import { useHub } from "./hooks/useHub";
 import { DEFAULT_ROUTINE, gymDayFor, moneyMonth } from "../shared/hub";
 import { useBusinessResearch } from "./hooks/useBusinessResearch";
@@ -42,6 +44,10 @@ import { useGoogleIntegration, useSchedule } from "./hooks/useGoogle";
 import { useEmails } from "./hooks/useEmails";
 import { useWoodhouse } from "./hooks/useWoodhouse";
 import { useStocks } from "./hooks/useStocks";
+import { useSureSummary } from "./hooks/useSureSummary";
+import { sureContextForIris } from "../shared/sureIrisBridge";
+import { medusaCommerceHintForIris } from "../shared/medusaIrisBridge";
+import { mayaCherryPickGuardForIris } from "../shared/mayaSentinelIrisBridge";
 import { useCommute } from "./hooks/useCommute";
 import { useUserDataSync } from "./hooks/useUserDataSync";
 import { usePushNotifications } from "./hooks/usePushNotifications";
@@ -66,9 +72,13 @@ import { GlassModule, HudTabBar, MoreSheet, type TabBadge } from "./components/h
 import { hudGauges } from "../shared/hudGauges";
 import { HUD_MORE, HUD_TABS, moduleContextForIris, type HudModuleId } from "../shared/hudModules";
 import { teamOpsContextForAsk } from "../shared/irisTeamActivity";
+import { gameFinishForAskExtra } from "./lib/gameFinishContext";
 import { shopifyContextForIris } from "../shared/shopify";
 import { specialistById } from "../shared/irisTeam";
 import { useShopifyStore } from "./hooks/useShopifyStore";
+import { useTierA } from "./hooks/useTierA";
+import { TierAPanel } from "./components/TierAPanel";
+import { tierAContextForIris } from "../shared/tierAOps";
 import {
   LazyBusinessResearcherPanel,
   LazyChannelsPanel,
@@ -91,15 +101,21 @@ import {
 import { TeamPanel } from "./components/hud/TeamPanel";
 import { EasySupplyStorePanel } from "./components/hud/EasySupplyStorePanel";
 import { InstallAppBanner } from "./components/InstallAppBanner";
+import { useHudPrefs } from "./hooks/useHudPrefs";
+import { HudHomeCommandDeck } from "./components/hud/HudHomeCommandDeck";
+import { ParticleCoreBackdrop } from "./components/hud/ParticleCoreBackdrop";
+import { resolveVoicePersona } from "./lib/voicePersona";
 
 export default function App() {
   const { settings, persist, updateCity, saving, error, setError } = useSettings();
+  const { prefs: hudPrefs, update: updateHudPrefs } = useHudPrefs();
   // Re-evaluates all time-of-day logic every minute and when the app is reopened.
   const now = useNow();
   const { weather, loading: weatherLoading, error: weatherError } = useWeather(settings);
   const { todos, pending, done, add, toggle, setTodos } = useTodos();
   const { connected, accountEmail, connect, disconnect, connectionError } = useGoogleIntegration();
   const channelAgent = useChannels(accountEmail);
+  const { tierA, patchTierA } = useTierA();
   const { allEvents } = useSchedule(connected);
   const { messages, unread, loading: emailsLoading, error: emailsError, refresh: refreshEmails } = useEmails(connected);
   const { snapshot: rawWoodhouse, loading: woodhouseLoading, error: woodhouseError } = useWoodhouse();
@@ -118,6 +134,7 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
   }, [mode]);
   const { snapshot: stocks, loading: stocksLoading, error: stocksError, refresh: refreshStocks } = useStocks();
+  const { snapshot: sureSummary } = useSureSummary();
   const commute = useCommute(settings, connected);
   const effectiveMinutes = commute.effectiveMinutes;
   const { logs: fitnessLogs, logWorkout, loadRemote: loadFitness } = useFitness(settings);
@@ -349,6 +366,7 @@ export default function App() {
             const g = gymDayFor(hub.routine ?? DEFAULT_ROUTINE, today);
             return g?.isToday ? g.plan.title : undefined;
           })(),
+          revenue: revenueOsBriefLine(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore),
         });
   };
   const briefMe = () => voiceOut.speak(briefText(), { force: true });
@@ -391,6 +409,12 @@ export default function App() {
     });
   }, [today, plan, pending, done, urgentCount, unread, weather, pulse, pulseUrgent, fitnessStatus]);
 
+  const dayDoneToday = done.filter((t) => t.completedAt?.startsWith(today)).length;
+  const dayPct = useMemo(() => {
+    const total = pending.length + dayDoneToday;
+    return total ? dayDoneToday / total : gauges.find((g) => g.id === "today")?.fill ?? 0;
+  }, [pending.length, dayDoneToday, gauges]);
+
   // One amber line under the core: what matters right now.
   const urgentItems = useMemo(() => {
     const fmt = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: settings.timezone, hour: "numeric", minute: "2-digit" }).format(d);
@@ -407,6 +431,7 @@ export default function App() {
 
   const [activeModule, setActiveModule] = useState<HudModuleId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [planInitialTab, setPlanInitialTab] = useState<PlanTab | undefined>(undefined);
   /** Iris voice deck in modules: hidden until you tap the header ring (or voice goes live). */
   const [irisVoiceDeckOpen, setIrisVoiceDeckOpen] = useState(false);
 
@@ -417,6 +442,11 @@ export default function App() {
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
   }, []);
+
+  const openCreativeWorkshops = useCallback(() => {
+    setPlanInitialTab("workshops");
+    focusModule("plan");
+  }, [focusModule]);
 
   const onResearchTask = useCallback(
     (task: PlanTask, goal?: YearGoal) => {
@@ -542,7 +572,13 @@ export default function App() {
                             }),
                             shoppingContext(shoppingItems),
                             teamOpsContextForAsk(),
+                            gameFinishForAskExtra(),
                             shopifyContextForIris(shopifyStore),
+                            tierAContextForIris(tierA),
+                            revenueContextForIris(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore, sureSummary),
+                            sureContextForIris(sureSummary),
+                            medusaCommerceHintForIris(Boolean(shopifyStore?.configured)),
+                            mayaCherryPickGuardForIris(),
                           ].filter(Boolean);
                         })(),
                       }),
@@ -568,6 +604,20 @@ export default function App() {
       convo.pendingGreeting ||
       (activeModule !== null && irisVoiceDeckOpen));
 
+  const voicePersona = resolveVoicePersona(hudPrefs.voicePersona, {
+    voiceDeckOpen: irisCinemaVisible,
+    phaseActive: convo.phase !== "idle",
+    focus: mode,
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.voicePersona = voicePersona;
+  }, [voicePersona]);
+
+  useEffect(() => {
+    document.documentElement.dataset.systemTier = systemStatus === "ok" ? "ok" : systemStatus;
+  }, [systemStatus]);
+
   const todayIrisInline = activeModule === "today" && irisCinemaVisible;
   const mainScrollPad =
     !irisCinemaVisible
@@ -586,6 +636,8 @@ export default function App() {
       active={convo.active}
       waiting={convo.pendingGreeting}
       onActivate={convo.tap}
+      askError={Boolean(convo.error)}
+      kara={hudPrefs.combo135 && hudPrefs.karaOrb}
     />
   );
 
@@ -666,6 +718,10 @@ export default function App() {
           <TeamPanel
             timeZone={settings.timezone}
             onOpenModule={focusModule}
+            hub={hub}
+            updateHub={updateHub}
+            today={today}
+            shopify={shopifyStore}
             onAskSpecialist={(id) => {
               const s = specialistById(id);
               if (!s) return;
@@ -702,6 +758,12 @@ export default function App() {
               // Things that need you sit above the list; everything else goes below it.
               afterGreeting={
                 <>
+                  <TierAPanel
+                    tierA={tierA}
+                    patchTierA={patchTierA}
+                    timeZone={settings.timezone}
+                    onOpenChannels={() => focusModule("channels")}
+                  />
                   {isVantageMode(mode) && (
                     <VantageBriefingPanel
                       lines={vantage.lines}
@@ -719,7 +781,14 @@ export default function App() {
               }
               afterLists={
                 <>
-                  <SparkCard plan={plan} today={today} onToggle={toggleSpark} onShuffle={shuffleSpark} onNote={noteSpark} />
+                  <SparkCard
+                    plan={plan}
+                    today={today}
+                    onToggle={toggleSpark}
+                    onShuffle={shuffleSpark}
+                    onNote={noteSpark}
+                    onOpenWorkshops={openCreativeWorkshops}
+                  />
                   {showWeeklyReview && <WeeklyReview review={weeklyReview} />}
                   <OvernightDeltaBanner delta={overnightDelta} />
                   <InstallAppBanner />
@@ -766,8 +835,8 @@ export default function App() {
       case "plan":
         return (
           <LazyPlanPanel
-            key={isVantageMode(mode) ? "plan-year" : "plan-week"}
-            initialTab={isVantageMode(mode) ? "year" : "week"}
+            key={planInitialTab ? `plan-${planInitialTab}` : isVantageMode(mode) ? "plan-year" : "plan-week"}
+            initialTab={planInitialTab ?? (isVantageMode(mode) ? "year" : "week")}
             plan={plan}
             today={today}
             mode={mode}
@@ -814,6 +883,8 @@ export default function App() {
             stocksLoading={stocksLoading}
             stocksError={stocksError}
             onRefreshStocks={() => void refreshStocks()}
+            shopify={shopifyStore}
+            onOpenModule={focusModule}
           />
         );
       case "meal":
@@ -847,8 +918,38 @@ export default function App() {
     }
   };
 
+  const homeMaxWidth =
+    !activeModule && hudPrefs.combo135 ? "max-w-[1100px]" : activeModule ? "max-w-[1100px]" : "max-w-[560px] md:max-w-[720px]";
+
+  const spark = todaySpark(plan, today);
+  const upNext = (
+    <UpNextPanel
+      todos={pending}
+      onToggle={toggle}
+      spark={spark}
+      sparkDone={sparkDone(plan, today)}
+      onOpenToday={() => focusModule("today")}
+    />
+  );
+
+  const homeCore = (
+    <div className="relative w-full">
+      {hudPrefs.combo135 && hudPrefs.particleViz !== "off" ? (
+        <ParticleCoreBackdrop
+          viz={hudPrefs.particleViz}
+          compact={Boolean(activeModule)}
+          onPick={activeModule ? undefined : (v) => updateHudPrefs({ particleViz: v })}
+        />
+      ) : null}
+      <HudCore gauges={gauges} core={coreRing} onOpen={focusModule} />
+    </div>
+  );
+
   return (
-    <div className="min-h-screen min-h-[100dvh] relative">
+    <div
+      className="min-h-screen min-h-[100dvh] relative"
+      data-hud-skin={hudPrefs.combo135 && hudPrefs.reactorSkin ? "reactor" : undefined}
+    >
       <div className="hud-vignette" aria-hidden />
       <div className="hud-scanline" aria-hidden />
       <HudHeader
@@ -863,29 +964,55 @@ export default function App() {
         onIrisVoiceToggle={activeModule ? toggleIrisVoiceDeck : undefined}
       />
 
-      <main
-        className={`mx-auto px-4 py-4 space-y-4 ${mainScrollPad} ${activeModule ? "max-w-[1100px]" : "max-w-[560px]"}`}
-      >
+      <main className={`mx-auto px-4 py-4 space-y-4 ${mainScrollPad} ${homeMaxWidth}`}>
         {activeModule ? (
           <>
-            <GlassModule id={activeModule} onClose={closeModule} animateEntry={animateModuleEntry}>
+            <GlassModule
+              id={activeModule}
+              systemStatus={systemStatus}
+              onClose={closeModule}
+              animateEntry={animateModuleEntry}
+            >
               <Suspense fallback={<ModuleLoading />} key={activeModule}>
                 {renderModule(activeModule)}
               </Suspense>
             </GlassModule>
           </>
+        ) : hudPrefs.combo135 ? (
+          <>
+            <HudHomeCommandDeck
+              settings={settings}
+              leaveBy={leaveBy}
+              unread={unread}
+              urgent={urgentCount}
+              dayPct={dayPct}
+              woodhouse={woodhouse}
+              core={homeCore}
+              upNext={upNext}
+            />
+            <div className="space-y-4 lg:hidden">
+              {homeCore}
+              {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
+              <UrgentLine items={urgentItems} />
+              {upNext}
+            </div>
+            <div className="hidden lg:block space-y-4">
+              {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
+              <UrgentLine items={urgentItems} />
+            </div>
+            <FamilyPurposeDebriefBanner
+              mode={mode}
+              timeZone={settings.timezone}
+              woodhouse={woodhouse}
+              familyPurposeAppUrl={familyPurposeAppUrl}
+            />
+          </>
         ) : (
           <>
-            <HudCore gauges={gauges} core={coreRing} onOpen={(id) => focusModule(id)} />
+            {homeCore}
             {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
             <UrgentLine items={urgentItems} />
-            <UpNextPanel
-              todos={pending}
-              onToggle={toggle}
-              spark={todaySpark(plan, today)}
-              sparkDone={sparkDone(plan, today)}
-              onOpenToday={() => focusModule("today")}
-            />
+            {upNext}
             <FamilyPurposeDebriefBanner
               mode={mode}
               timeZone={settings.timezone}
@@ -958,6 +1085,8 @@ export default function App() {
         onDisconnectGoogle={() => void disconnect()}
         saving={saving}
         error={error}
+        hudPrefs={hudPrefs}
+        onHudPrefs={updateHudPrefs}
       />
     </div>
   );
