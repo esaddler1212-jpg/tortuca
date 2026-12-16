@@ -1151,7 +1151,6 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
       const vs = scriptInstance(ent, 'vehicle') as { fire?: (e: string, ...args: number[]) => void } | undefined;
       externalDrive.steering = steering;
       externalDrive.throttle = throttle;
-      vs?.fire?.('vehicle:controls', steering, throttle);
       vs?.fire?.('vehicle:nitro', 1);
       player?.lights.setBrake(throttle === 0 && steering === 0);
     }
