@@ -2,7 +2,7 @@
   "version": 1,
   "sprintId": "season-3-completion",
   "sprintGoal": "Gamedev-skills audit: finish family couch on vantagegames1 (CC0 visuals) + close API/content gaps from VANTAGEGAMES_COMPLETION_AUDIT.md",
-  "updatedAt": "2026-11-26T20:00:00.000Z",
+  "updatedAt": "2026-12-16T20:00:00.000Z",
   "tasks": [
     {
       "id": "wh-audit-01",
@@ -101,6 +101,15 @@
       "startedAt": "2026-11-26T20:00:00.000Z",
       "completedAt": "2026-12-02T02:48:00.000Z",
       "note": "PV-4 HTTP green; portrait browser smoke; findings 2026-12-02-couch-vantagegames1.md"
+    },
+    {
+      "id": "gate-s4-ci",
+      "assignee": "gatekeeper",
+      "status": "active",
+      "title": "PR preview regression: vantagegames1 Netlify + root test:os gate",
+      "verify": "npm run gatekeeper:vantagegames1 && npm run test:vantage-production",
+      "doc": "docs/OS_FULL_AUDIT_2026-12.md",
+      "startedAt": "2026-12-16T20:00:00.000Z"
     },
     {
       "id": "lat-s3-wire",
