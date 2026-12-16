@@ -534,6 +534,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     ui.setProgressSummary(progress);
     unlockAudio();
     void unlockMusic();
+    publishHud({ ridingWaymo: false, phase: progress.phase, progress });
   };
 
   const endWaymoRide = () => {

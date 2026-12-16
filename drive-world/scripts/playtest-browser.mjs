@@ -63,7 +63,7 @@ check('prologue skipped', (await hud()).phase !== 'waymo_ride');
 const card = await page.$('.picker-card');
 if (card) {
   await card.click();
-  await sleep(2500);
+  await page.waitForFunction(() => window.__cityNights?.hud?.()?.phase === 'home', { timeout: 15_000 }).catch(() => {});
 }
 check('home phase after car pick', (await hud()).phase === 'home', (await hud()).phase);
 
