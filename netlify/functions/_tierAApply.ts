@@ -41,7 +41,7 @@ const phoneOk = (s: string) => /^\+?[1-9]\d{7,14}$/.test(s.replace(/[\s()-]/g, "
 
 export function applyTierATools(prev: TierAState | undefined, batch: TierAToolBatch): TierAState {
   const now = new Date().toISOString();
-  let tierA = mergeTierA(prev, {});
+  const tierA = mergeTierA(prev, {});
 
   for (const c of batch.commitments) {
     const promise = c.promise?.trim().slice(0, 200);

@@ -8,9 +8,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   CLIENT_FETCHES_REQUIRE_AUTH,
+  KEYED_API_HANDLERS,
   PUBLIC_API_HANDLERS,
   SCHEDULED_HANDLERS,
   SESSION_REQUIRED_HANDLERS,
+  UNSessionED_SENSITIVE_HANDLERS,
   STOCKS_LIVE_REQUIRES_SESSION,
   handlerSourceGuardsLiveStocks,
   handlerSourceRequiresSessionCheck,
@@ -59,6 +61,20 @@ for (const { file, needle, headerFn } of CLIENT_FETCHES_REQUIRE_AUTH) {
 // ── Scheduled jobs present ──────────────────────────────────────────────
 for (const name of SCHEDULED_HANDLERS) {
   ok(`scheduled function: ${name}`, exists(`netlify/functions/${name}.ts`));
+}
+
+// ── Every routed handler appears in policy ──────────────────────────────
+const policyNames = new Set<string>([
+  ...SESSION_REQUIRED_HANDLERS,
+  ...PUBLIC_API_HANDLERS,
+  ...SCHEDULED_HANDLERS,
+  ...KEYED_API_HANDLERS,
+  ...UNSessionED_SENSITIVE_HANDLERS,
+]);
+for (const ent of fs.readdirSync(fnDir, { withFileTypes: true })) {
+  if (!ent.isFile() || !ent.name.endsWith(".ts") || ent.name.startsWith("_")) continue;
+  const base = ent.name.replace(/\.ts$/, "");
+  ok(`handler in thin policy: ${base}`, policyNames.has(base));
 }
 
 // ── Secrets & dangerous patterns (src app shell) ────────────────────────

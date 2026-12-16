@@ -1,7 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { getValidSession, initBlobs, sessionHeader } from "./_shared";
 import { loadUserData, resolveDataKey, saveUserData } from "./_userData";
-import { mergeTierA, newId } from "../../shared/tierAOps";
+import { mergeTierA } from "../../shared/tierAOps";
 
 function json(status: number, body: unknown) {
   return { statusCode: status, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
