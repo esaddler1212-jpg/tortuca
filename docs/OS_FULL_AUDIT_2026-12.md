@@ -56,7 +56,7 @@ Use this doc with [`AGENTS.md`](../AGENTS.md) and the weekly Netlify + GitHub au
 ### P1 — PR CI narrower than documented gate
 
 - **Issue:** Docs say “before PR: `npm run test:os`”; PR workflow did not run guardrails/thin/research.
-- **Mitigation:** `alfred-ci.yml` updated to `npm run test:os` (this commit).
+- **Mitigation:** `alfred-ci.yml` runs `npm run test:os` plus `scripts/ci-nested-install.sh` (flight-nemulator / vantage-games / drive-world) so static checks can import game sources.
 
 ### P1 — Main bundle size (mobile / older iPads)
 
