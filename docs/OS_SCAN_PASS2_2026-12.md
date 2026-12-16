@@ -43,4 +43,5 @@ Artifact: `/opt/cursor/artifacts/test-os-main-scan.log`
 ## Related
 
 - [`OS_FULL_AUDIT_2026-12.md`](./OS_FULL_AUDIT_2026-12.md)
+- [`OS_AUDIT_PASS3_2026-12.md`](./OS_AUDIT_PASS3_2026-12.md)
 - [`CURSOR_SKILLS_RECOMMENDATIONS.md`](./CURSOR_SKILLS_RECOMMENDATIONS.md)
