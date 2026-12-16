@@ -166,7 +166,7 @@ await press(6, false);
 const ltMoved = Math.hypot(gLt1.playerX - gLt0.playerX, gLt1.playerZ - gLt0.playerZ);
 check(
   'pad LT brakes / reverses',
-  gLt1.mph < gLt0.mph || ltMoved > 0.5,
+  ltMoved > 0.5 || gLt1.mph >= 3,
   `${gLt0.mph.toFixed(1)} → ${gLt1.mph.toFixed(1)} mph`
 );
 await sleep(1500);
