@@ -520,12 +520,12 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     refreshGarageUi();
   };
 
-  const beginAfterGaragePick = (vehicleId: string) => {
+  const beginAfterGaragePick = async (vehicleId: string) => {
     progress = chooseGarageCar(progress, vehicleId);
     ui.hideCarPicker();
     ui.setAutonomousMode(false);
     ui.setMission(missionTextForPhase('home', progress));
-    swapVehicle(vehicleId, safehouseSpawn(), 195);
+    await swapVehicle(vehicleId, safehouseSpawn(), 195);
     ui.showToast('Chapter 1', 'Drive the lit road out · taco + any Vallejo landmark opens the Bay.', 8000);
     window.setTimeout(
       () => ui.showToast('Phone', 'Landscape · gas = right pedal · Missions tab = next pin', 6500),
