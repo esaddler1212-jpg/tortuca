@@ -8,7 +8,7 @@ const RENAMED_VEHICLES: Record<string, string> = {
 export function migrateRenamedVehicles(progress: SavedProgress): SavedProgress {
   let unlocked = [...progress.unlockedVehicleIds];
   let active = progress.activeVehicleId;
-  let customizations = { ...progress.customizations };
+  const customizations = { ...progress.customizations };
   let changed = false;
 
   for (const [oldId, newId] of Object.entries(RENAMED_VEHICLES)) {

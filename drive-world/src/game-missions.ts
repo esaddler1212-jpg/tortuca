@@ -1,13 +1,6 @@
 import { tokyoFleetUnlockedCount } from './tokyo-ff-cars';
 import { TOKYO_LANDMARKS, tokyoUnlockStatus } from './tokyo-map';
-import {
-  AUTOPILOT_VEHICLE_ID,
-  BONUS_AERIAL_IDS,
-  BONUS_LEGEND_IDS,
-  BONUS_PARKING_IDS,
-  REGION_VEHICLE_IDS,
-  getVehicleSpec
-} from './vehicle-catalog';
+import { REGION_VEHICLE_IDS, getVehicleSpec } from './vehicle-catalog';
 import { ACTIVITY_VEHICLE_UNLOCKS } from './vehicle-activity-unlocks';
 import { KENNEY_SERVICE_UNLOCKS } from './vehicle-kenney-service-unlocks';
 import { DISTRICT_MEET_UNLOCKS } from './district-meets';
@@ -19,10 +12,9 @@ import { nearestGasStationAnywhere } from './bay-navigation';
 import { DRIFT_PADS, DRAG_STRIPS, TIME_ATTACKS } from './cpm-challenges';
 import { LANDMARK_SPRINTS } from './landmark-sprints';
 import { GHOST_SPRINT_CIRCUIT } from './sprint-circuit-roster';
-import { TAXI_CONTRACTS, nextTaxiContract } from './cpm-taxi';
+import { nextTaxiContract } from './cpm-taxi';
 import { LANDMARK_PARKING, parkingSpotsCleared, parkingSpotCount } from './landmark-parking';
 import {
-  VALLEJO_CHAPTER_STEPS,
   bayRegionsGated,
   districtVisibleInBoard,
   isVallejoChapterComplete,

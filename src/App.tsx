@@ -9,7 +9,6 @@ import { buildDailyBrief, buildVantageBrief } from "./lib/spokenBrief";
 import { usePlan } from "./hooks/usePlan";
 import { SparkCard } from "./components/SparkCard";
 import type { PlanTab } from "./components/PlanPanel";
-import { PulsePanel } from "./components/PulsePanel";
 import { usePulse } from "./hooks/usePulse";
 import { ConversationCaptions } from "./components/ConversationPanel";
 import { useConversation } from "./hooks/useConversation";
@@ -77,7 +76,6 @@ import { shopifyContextForIris } from "../shared/shopify";
 import { specialistById } from "../shared/irisTeam";
 import { useShopifyStore } from "./hooks/useShopifyStore";
 import { useTierA } from "./hooks/useTierA";
-import { TierAPanel } from "./components/TierAPanel";
 import { tierAContextForIris } from "../shared/tierAOps";
 import {
   LazyBusinessResearcherPanel,
@@ -86,6 +84,8 @@ import {
   LazyInboxPanel,
   LazyMealPrepPanel,
   LazyPlanPanel,
+  LazyPulsePanel,
+  LazyTierAPanel,
   LazyTodayCommandCenter,
   ModuleLoading,
   prefetchHudModules,
@@ -665,17 +665,19 @@ export default function App() {
               city={settings.city}
               fitness={fitnessStatus}
             />
-            <PulsePanel
-              pulse={pulse}
-              loading={pulseLoading}
-              error={pulseError}
-              onRetry={() => void reloadPulse()}
-              city={settings.city}
-              lat={settings.latitude}
-              lon={settings.longitude}
-              timeZone={settings.timezone}
-              defaultOpen
-            />
+            <Suspense fallback={<ModuleLoading />}>
+              <LazyPulsePanel
+                pulse={pulse}
+                loading={pulseLoading}
+                error={pulseError}
+                onRetry={() => void reloadPulse()}
+                city={settings.city}
+                lat={settings.latitude}
+                lon={settings.longitude}
+                timeZone={settings.timezone}
+                defaultOpen
+              />
+            </Suspense>
             {isSunday && weather?.week && <WeekWeatherPanel week={weather.week} city={settings.city} />}
           </>
         );
@@ -758,12 +760,14 @@ export default function App() {
               // Things that need you sit above the list; everything else goes below it.
               afterGreeting={
                 <>
-                  <TierAPanel
-                    tierA={tierA}
-                    patchTierA={patchTierA}
-                    timeZone={settings.timezone}
-                    onOpenChannels={() => focusModule("channels")}
-                  />
+                  <Suspense fallback={null}>
+                    <LazyTierAPanel
+                      tierA={tierA}
+                      patchTierA={patchTierA}
+                      timeZone={settings.timezone}
+                      onOpenChannels={() => focusModule("channels")}
+                    />
+                  </Suspense>
                   {isVantageMode(mode) && (
                     <VantageBriefingPanel
                       lines={vantage.lines}

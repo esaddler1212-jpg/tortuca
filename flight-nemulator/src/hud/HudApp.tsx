@@ -699,16 +699,17 @@ function AlmanacList({ heroId }: { heroId: string }) {
 
 function LoadoutPicker({ heroId }: { heroId: string }) {
   const hero = HERO_ROSTER.find((h) => h.id === heroId);
-  if (!hero) return null;
-  const loadouts = listHeroLoadouts(hero);
-  if (loadouts.length <= 1) return null;
+  const loadouts = hero ? listHeroLoadouts(hero) : [];
 
-  const [formId, setFormId] = useState(() => storedFormId(hero));
+  const [formId, setFormId] = useState(() => (hero ? storedFormId(hero) : ""));
 
   useEffect(() => {
     const h = HERO_ROSTER.find((x) => x.id === heroId);
     if (h) setFormId(storedFormId(h));
   }, [heroId]);
+
+  if (!hero) return null;
+  if (loadouts.length <= 1) return null;
 
   const active = loadouts.find((l) => l.id === formId) ?? loadouts[0];
   const full = isFullLoadoutHero(heroId);

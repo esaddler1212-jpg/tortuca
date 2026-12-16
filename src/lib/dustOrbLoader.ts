@@ -1,8 +1,6 @@
 const BASE = "/vendor/dust-orb";
 
-const SCRIPT_IDS = ["dust-orb-three", "dust-orb-motion", "dust-orb-material", "dust-orb-ce"] as const;
-
-const SCRIPTS: { id: (typeof SCRIPT_IDS)[number]; src: string }[] = [
+const SCRIPTS = [
   { id: "dust-orb-three", src: `${BASE}/vendor/three-r180.js` },
   { id: "dust-orb-motion", src: `${BASE}/vendor/motion.js` },
   { id: "dust-orb-material", src: `${BASE}/material.js` },

@@ -97,8 +97,7 @@ import {
 import {
   applyDriveCamera,
   applyGarageInteriorCamera,
-  CAMERA_CYCLE,
-  cameraModeLabel
+  CAMERA_CYCLE
 } from './camera-profiles';
 import { activeSprintLabel, freshSprintRuntime, LANDMARK_SPRINTS, tickLandmarkSprint } from './landmark-sprints';
 import { sprintRivalGhostHud } from './sprint-rival-ghost';
@@ -162,8 +161,7 @@ import {
   createAutopilotCruisePreset,
   cycleAutopilotPreset,
   stepAutopilotCruise,
-  type AutopilotCruise,
-  type AutopilotPreset
+  type AutopilotCruise
 } from './autopilot-cruise';
 import {
   AUTOPILOT_VEHICLE_ID,
@@ -240,7 +238,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
   setMasterVolume(settings.masterVolume);
   let photoMode = false;
   const photo = createPhotoCamera(new Vec3());
-  let lastPos = new Vec3();
+  const lastPos = new Vec3();
   let statsT = 0;
   let cloudSaveT = 0;
   let hubStreamT = 0;
@@ -522,12 +520,12 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     refreshGarageUi();
   };
 
-  const beginAfterGaragePick = (vehicleId: string) => {
+  const beginAfterGaragePick = async (vehicleId: string) => {
     progress = chooseGarageCar(progress, vehicleId);
     ui.hideCarPicker();
     ui.setAutonomousMode(false);
     ui.setMission(missionTextForPhase('home', progress));
-    swapVehicle(vehicleId, safehouseSpawn(), 195);
+    await swapVehicle(vehicleId, safehouseSpawn(), 195);
     ui.showToast('Chapter 1', 'Drive the lit road out · taco + any Vallejo landmark opens the Bay.', 8000);
     window.setTimeout(
       () => ui.showToast('Phone', 'Landscape · gas = right pedal · Missions tab = next pin', 6500),
@@ -536,6 +534,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     ui.setProgressSummary(progress);
     unlockAudio();
     void unlockMusic();
+    publishHud({ ridingWaymo: false, phase: progress.phase, progress });
   };
 
   const endWaymoRide = () => {

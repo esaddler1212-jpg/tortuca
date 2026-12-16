@@ -191,6 +191,10 @@ export function KaraFilamentOrb({
     let smoothEnergy = 0;
 
     const draw = (now: number) => {
+      if (document.hidden) {
+        if (!reduce) raf.current = requestAnimationFrame(draw);
+        return;
+      }
       const { energy, voiceTick: tick, listening: listen, thinking: think, speaking: talk } = stateRef.current;
       if (tick !== lastVoiceTick) {
         lastVoiceTick = tick;

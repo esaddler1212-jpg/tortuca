@@ -185,6 +185,10 @@ export function tickFactionNpcs(
       if (dist < 55) {
         pairBoss.hp -= 8 * dt * 2.4;
       }
+    } else if (n.isHenchman && n.allegiance === 'villain' && role === 'hero') {
+      const dir = new Vec3(playerPos.x - p.x, playerPos.y - p.y, playerPos.z - p.z);
+      if (dir.length() > 0.01) dir.normalize();
+      n.entity.setPosition(p.x + dir.x * n.speed * dt, p.y + dir.y * n.speed * dt, p.z + dir.z * n.speed * dt);
     } else if (n.allegiance === 'villain' && role === 'hero') {
       if (n.isPairBoss) {
         const dir = new Vec3(playerPos.x - p.x, playerPos.y - p.y, playerPos.z - p.z);
@@ -217,10 +221,6 @@ export function tickFactionNpcs(
         }
       }
     } else if (n.allegiance === 'hero' && role === 'villain') {
-      const dir = new Vec3(playerPos.x - p.x, playerPos.y - p.y, playerPos.z - p.z);
-      if (dir.length() > 0.01) dir.normalize();
-      n.entity.setPosition(p.x + dir.x * n.speed * dt, p.y + dir.y * n.speed * dt, p.z + dir.z * n.speed * dt);
-    } else if (n.isHenchman && n.allegiance === 'villain' && role === 'hero') {
       const dir = new Vec3(playerPos.x - p.x, playerPos.y - p.y, playerPos.z - p.z);
       if (dir.length() > 0.01) dir.normalize();
       n.entity.setPosition(p.x + dir.x * n.speed * dt, p.y + dir.y * n.speed * dt, p.z + dir.z * n.speed * dt);
