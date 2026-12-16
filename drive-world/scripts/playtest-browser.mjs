@@ -119,6 +119,11 @@ try {
 check('3D bay terrain present', terrainOk);
 
 await page.evaluate(() => {
+  window.dispatchEvent(new CustomEvent('drive-world:hud-tab', { detail: 'missions' }));
+});
+await sleep(400);
+
+await page.evaluate(() => {
   const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
   const pad = { id: 'playtest-xbox', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons, timestamp: 0 };
   window.__pad = pad;
