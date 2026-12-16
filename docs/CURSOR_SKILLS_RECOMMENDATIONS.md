@@ -4,22 +4,35 @@ Goal: agents **stop improvising** on Netlify auth, Iris guardrails, and Revenue 
 
 ---
 
+## Research notes
+
+See **[`CURSOR_SKILLS_RESEARCH_2026-12.md`](./CURSOR_SKILLS_RESEARCH_2026-12.md)** — Cursor `paths` scoping, third-person descriptions, full skill inventory, plugin matrix, backlog.
+
+---
+
 ## Already in this repo
 
 | Skill | Path | When to use |
 |-------|------|-------------|
 | God's Eye View | `.claude/skills/gods-eye-view/SKILL.md` | Mac mini / Chromebook globe install |
 | Stem split | `.claude/skills/stem-split/SKILL.md` | Audio stems workflow |
+| Tortuca regression | `.claude/skills/tortuca-regression-suite/SKILL.md` | Pre-PR `test:os` |
+| Tortuca gate check | `.claude/skills/tortuca-gate-check/SKILL.md` | Vantage game completion slices |
+| Game finish | `.claude/skills/game-finish/SKILL.md` | Nightshift / Skyring program |
+| Smoke / playtest / perf | `.claude/skills/tortuca-smoke-check/SKILL.md`, `tortuca-playtest-report`, `tortuca-perf-profile` | Evidence and prod smokes |
 
 ---
 
-## Added in this audit (repo-local)
+## Core IRIS / platform (repo-local)
 
 | Skill | Path | When to use |
 |-------|------|-------------|
 | **IRIS guardrails** | `.claude/skills/iris-guardrails/SKILL.md` | Any change to `ask`, `_iris`, memory, delegates |
 | **Revenue OS** | `.claude/skills/revenue-os/SKILL.md` | Shopify, thumbnails, Jan 2027 activation |
 | **Netlify functions (Tortuca)** | `.claude/skills/iris-netlify-functions/SKILL.md` | New `/api/*` routes, Blobs, scheduled jobs |
+| **Thin auditor** | `.claude/skills/tortuca-thin-auditor/SKILL.md` | `thinProgrammingPolicy.ts`, handler buckets (420 checks) |
+| **Scout presets** | `.claude/skills/scout-presets/SKILL.md` | Business Researcher templates and caps |
+| **Cherry-pick OS** | `.claude/skills/cherry-pick-os/SKILL.md` | External repos, MAYA Sentinel, gamedev indexes |
 
 ---
 
@@ -45,12 +58,11 @@ Install path is on the agent VM under the Netlify plugin; **read the skill file 
 
 | Skill name | Trigger phrases | Contents |
 |------------|-----------------|----------|
-| `cherry-pick-os` | “clone repo”, “deep dive github”, “plug in open source” | MAYA Sentinel zip scan → docs only; update `CHERRY_PICK_OPEN_SOURCE.md` |
-| `scout-presets` | “business research”, “market scan” | `shared/businessResearch.ts` templates, `RESEARCH_MIN_QUERY_CHARS`, daily cap |
-| `game-finish-slice` | “nightshift slice”, “game polish” | `GAME_FINISH_PROGRAM.md`, `game-finish:report` CLI |
 | `city-nights-craft` | “craft anything”, “browser research” | `docs/CITY_NIGHTS_CRAFT_ANYTHING.md`, findings → `drive-world/research/` |
 | `thumbnail-polish` | “vice86 polish”, “screenshot loop” | `GAME_POLISH_LOOP.md` + slice ids |
 | `fleet-roles` | “which device”, “iPad ops” | `IRIS_FLEET_AND_GOALS_OPTIMIZATION.md` hardware table |
+| `pulse-egress` | “pulse abuse”, “flight API” | Public `/api/pulse` / `/api/flight` mitigations |
+| `dependency-audit` | “npm audit”, supply chain | Vite / Netlify zip-it uplift procedure |
 
 ---
 
