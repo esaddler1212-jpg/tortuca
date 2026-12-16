@@ -41,7 +41,14 @@ export const PUBLIC_API_HANDLERS = [
   "stocks",
   "twilio-inbound",
   "twilio-voice-twiml",
+  "flight-nemulator-research",
 ] as const;
+
+/** Shared-secret or backup-key gates (not Google session). */
+export const KEYED_API_HANDLERS = ["family-purpose-backup", "weekly-audit-ingest"] as const;
+
+/** Intentionally unauthenticated but may expose ops data — lock down in Netlify (Tailscale / env). */
+export const UNSessionED_SENSITIVE_HANDLERS = ["family-purpose-woodhouse", "woodhouse"] as const;
 
 /**
  * When FINNHUB_API_KEY is set, /api/stocks must require a valid session
@@ -72,6 +79,7 @@ export const SCHEDULED_HANDLERS = [
   "morning-digest",
   "weekly-audit-scheduled",
   "sms-digest-scheduled",
+  "pulse-alerts",
 ] as const;
 
 export function handlerSourceRequiresSessionCheck(source: string): boolean {
