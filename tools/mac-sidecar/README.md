@@ -42,3 +42,9 @@ Use Netlify **`/api/ultron-bridge`** (session-gated) with env:
 Do not expose Ultron credentials to the PWA client.
 
 See [`docs/IRIS_ULTRON_ADDONS.md`](../../docs/IRIS_ULTRON_ADDONS.md).
+
+## isair/jarvis + Woodhouse (J-B3)
+
+Run **[isair/jarvis](https://github.com/isair/jarvis)** on the same Mac for room voice (`npm run jarvis-isair:bootstrap`). Optional MCP can call this node's snapshot URL for git/network audits — no credentials in the PWA.
+
+Memory: local `jarvis.db` stays on the Mac; Iris playbook stays in Netlify Blobs ([`tools/jarvis-isair/README.md`](../jarvis-isair/README.md)).

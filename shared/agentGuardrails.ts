@@ -37,13 +37,30 @@ export const TIER_A_SMS_DAILY_TURNS = 25;
 export const NEVER_STORE_FACT =
   /\b(password|passcode|pin\b|ssn|social security|account number|routing|card number|cvv)\b|\d[\d\s-]{7,}\d/i;
 
+/** Structural secrets (parity with isair/jarvis redact — block persistence, not display scrub). */
+export const NEVER_STORE_SECRET_SHAPE =
+  /\b(?:eyJ[0-9A-Za-z._-]{10,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16})\b|Authorization:\s*(?:Bearer|Basic)\s+\S+/i;
+
+/** World Monitor MCP bridge — per account per local day */
+export const WORLDMONITOR_BRIDGE_DAILY = 12;
+
 export function clampText(input: string, max: number): string {
   return input.trim().slice(0, max);
 }
 
 export function safeFact(fact: string): string | null {
   const f = clampText(fact, IRIS_MAX_REMEMBER_FACT_CHARS).replace(/\s+/g, " ");
-  return f.length >= 4 && !NEVER_STORE_FACT.test(f) ? f : null;
+  if (f.length < 4 || NEVER_STORE_FACT.test(f) || NEVER_STORE_SECRET_SHAPE.test(f)) return null;
+  return f;
+}
+
+export const IRIS_ROOM_CONTEXT_MAX_LINES = 8;
+export const IRIS_ROOM_CONTEXT_MAX_CHARS = 1200;
+
+export function formatRoomContext(lines: string[]): string {
+  const trimmed = lines.map((l) => clampText(l, 280)).filter(Boolean).slice(-IRIS_ROOM_CONTEXT_MAX_LINES);
+  const block = trimmed.join("\n").slice(0, IRIS_ROOM_CONTEXT_MAX_CHARS);
+  return block ? `Room context (opt-in, nearby speech):\n${block}` : "";
 }
 
 /** Facts matching a "forget …" request (shared words, ignoring filler). */

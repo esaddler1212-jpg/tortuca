@@ -157,6 +157,8 @@ export function teamContextForIris(): string {
     `Each IRIS module has a named specialist on the Team roster (${owners}) — they are labels for E, not separate calls you make. ` +
     `Answer vitals, plan, apps, hub, meals, quartermaster, curator, archivist, wire, and sentinel directly from Right now when a short answer suffices. ` +
     `consult_specialist: scout (live business research + Hub memo), scribe (email draft), ledger/courier/navigator (structured Today/Inbox/Plan excerpts), woodhouse (duplicate-delegate check). ` +
+    `Money quotes: use Tortuca stocks/watchlist in Right now first; do not assume World Monitor market tools unless stocks are empty. ` +
+    `When Scout cites geopolitical risk, note Country Instability Index is World Monitor methodology when WM intel was used. ` +
     `When Scout returns, relay who helped in one short phrase, then the spoken summary. ` +
     `When Right now says BLOCK consult_specialist or DUPLICATE BLOCKED, do not call consult_specialist — relay the prior report only. ` +
     `Roster hints (for open_module and phrasing): ${roster}. ` +

@@ -19,6 +19,7 @@ export const SESSION_REQUIRED_HANDLERS = [
   "iris-topic-monitors",
   "iris-usage",
   "ultron-bridge",
+  "worldmonitor-bridge",
   "watch-now",
   "weekly-audit",
   "flight-nemulator-lattice",

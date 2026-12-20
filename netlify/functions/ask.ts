@@ -8,10 +8,13 @@ import {
   clampIrisContext,
   DELEGATE_MAX_REPORT_CHARS,
   DELEGATE_MAX_TASK_CHARS,
+  formatRoomContext,
   IRIS_MAX_MEMORY_FACTS,
   matchesForget,
   normalizeAskTurns,
 } from "../../shared/agentGuardrails";
+import { shouldRecallPlaybookGated } from "../../shared/irisRecallGate";
+import { irisRoutingHint } from "../../shared/irisRoutingHint";
 import { MODEL, runIris } from "./_iris";
 import { consultSpecialist } from "./_irisSpecialists";
 import { lookupFlight } from "./_flight";
@@ -29,8 +32,8 @@ import {
   normalizeMemoryRecords,
   playbookRecallBlock,
   proposePlaybookMemory,
-  shouldRecallPlaybook,
 } from "../../shared/irisPlaybook";
+import { worldMonitorContextForAsk } from "./_worldMonitor";
 
 /**
  * POST /api/ask: Iris's conversation brain (Claude). Signed-in only, capped
@@ -56,7 +59,15 @@ export const handler: Handler = async (event) => {
   const session = sessionId ? await getValidSession(sessionId) : null;
   if (!sessionId || !session) return json(401, { error: "Connect Google first so only you can talk to Iris." });
 
-  let body: { messages?: Turn[]; context?: string; timeZone?: string; lat?: number; lon?: number; delegateHistory?: unknown };
+  let body: {
+    messages?: Turn[];
+    context?: string;
+    timeZone?: string;
+    lat?: number;
+    lon?: number;
+    delegateHistory?: unknown;
+    roomContext?: string[];
+  };
   try {
     body = JSON.parse(event.body ?? "{}");
   } catch {
@@ -92,8 +103,12 @@ export const handler: Handler = async (event) => {
         ? `Proactive brief (${accountData.irisProactiveAt.slice(0, 10)}): ${accountData.irisProactiveLine.trim()}`
         : "";
     const lastUser = [...turns].reverse().find((t) => t.role === "user")?.content ?? "";
-    const playbook =
-      shouldRecallPlaybook(lastUser) ? playbookRecallBlock(memoryRecords, lastUser) : "";
+    const playbook = shouldRecallPlaybookGated(turns, lastUser)
+      ? playbookRecallBlock(memoryRecords, lastUser)
+      : "";
+    const routing = irisRoutingHint(lastUser);
+    const room = formatRoomContext(Array.isArray(body.roomContext) ? body.roomContext : []);
+    const wmBlock = await worldMonitorContextForAsk(lastUser, who, tz);
     const topicLines =
       accountData?.irisTopicMonitorState &&
       Object.entries(accountData.irisTopicMonitorState)
@@ -101,7 +116,7 @@ export const handler: Handler = async (event) => {
         .slice(0, 4)
         .map(([, s]) => `Topic watch: ${s.headline}`)
         .join("\n");
-    const contextExtras = [proactive, playbook, topicLines].filter(Boolean).join("\n");
+    const contextExtras = [proactive, playbook, routing, room, wmBlock, topicLines].filter(Boolean).join("\n");
     const contextBlock = [body.context ?? "", tierAHint, contextExtras].filter(Boolean).join("\n");
     const { reply: text, todos, remember, forget, refused, module, specialist, delegateReport, delegateDeduped, usage, tierA, taskMode, ritualId } = await runIris(
       client,

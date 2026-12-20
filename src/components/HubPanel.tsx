@@ -179,6 +179,14 @@ function FeedTab({ hub, update, googleConnected, onConnectGoogle }: Props) {
           <Pencil className="h-4 w-4" />
         </button>
       </div>
+      <a
+        href="https://www.worldmonitor.app/dashboard?utm_source=tortuca&utm_medium=hub_feed"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs text-cyan-400/75 hover:text-cyan-300"
+      >
+        <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Global OSINT map (World Monitor)
+      </a>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {(["All", ...FEED_TOPICS] as const).map((t) => (
           <button
