@@ -19,7 +19,7 @@ Alfred web app (Netlify) ──GET /api/woodhouse──▶ woodhouse_sync.py ─
    └──────────────── same priorities ◀──────── OpenJarvis "Alfred" (briefing, agents, chat)
 ```
 
-**See also:** [JARVIS-OS-V.2](../jarvis-os-v2/) — separate **Gemini Live** desktop upstream (clone + cherry-pick only; does not replace OpenJarvis Alfred or Iris on Netlify). Compare stacks in [`jarvis-os-v2/CHERRY_PICK.md`](../jarvis-os-v2/CHERRY_PICK.md).
+**See also:** [JARVIS-OS-V.2](../jarvis-os-v2/) — separate **Gemini Live** desktop upstream (clone + cherry-pick only; does not replace OpenJarvis Alfred or Iris on Netlify). Compare stacks in [`jarvis-os-v2/CHERRY_PICK.md`](../jarvis-os-v2/CHERRY_PICK.md). **[isair/jarvis](../tools/jarvis-isair/)** — packaged local room voice on the Mac (`npm run jarvis-isair:bootstrap`); IPC notes in [`tools/jarvis-isair/README.md`](../tools/jarvis-isair/README.md).
 
 ## The hardware reality (iMac 21.5", Late 2012, 8 GB)
 

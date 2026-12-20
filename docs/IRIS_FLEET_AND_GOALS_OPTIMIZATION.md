@@ -83,8 +83,8 @@ Avoid “everything on everything.” **Tailscale** is the glue (start on phone 
 | **iPad (older)** | **Ops console** — landscape command deck | PWA ≥833px: status \| orb \| up next; Hub → Revenue OS prep checkboxes | Client thumbnail **review** (full screen); Family Purpose read-only kiosk (one account) |
 | **Chromebook #1** | **Keyboard + school / network** | Landscape PWA; Plan, Research, Team, Woodhouse | Cursor in browser for agents; `npm run test:thin` only in Linux if dev container |
 | **Chromebook #2** | **Thumbnail factory + Scout** | Research module presets; Hub Money logging | Browser creative tools; game smoke / [`test:devices`](./CROSS_DEVICE_AUDIT.md) QA |
-| **Mac mini** | **Always-on home node** (if on 24/7) | Host **God's Eye** or Tailscale subnet router; **not** Iris server (Netlify is) | `npm run dev` + `netlify dev` for local API debug; backup target |
-| **iMac** | **Heavy station** | Open Jarvis / desktop briefings; **MAYA Sentinel** scans; clone repos to `/tmp` | Cursor Desktop + MCP; [`gods-eye/bootstrap.sh`](../gods-eye/bootstrap.sh); audio2face sidecar (future) |
+| **Mac mini** | **Always-on home node** (if on 24/7) | Host **God's Eye** or Tailscale subnet router; **not** Iris server (Netlify is) | Optional **isair/jarvis** room voice (`npm run jarvis-isair:bootstrap`); Woodhouse sidecar (`tools/mac-sidecar/`) |
+| **iMac** | **Heavy station** | Open Jarvis / desktop briefings; **MAYA Sentinel** scans; clone repos to `/tmp` | **isair/jarvis** for dictation hotkey into other apps; **Iris PWA** for chief-of-staff; see `tools/jarvis-isair/README.md` |
 
 ### Device-specific Iris UX (already in code — use them)
 

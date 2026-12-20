@@ -33,6 +33,7 @@ ready to go when we turn it on.
 | later | **Infisical** | One vault for the server's secrets (n8n, Twenty, GPT Researcher keys) with audit log and rotation. Optional: Coolify's env settings are enough to start | ~1 GB + Postgres/Redis |
 | later | **Paperclip** | Agents that work Claude-ready tasks around the clock (costs Claude credits) | ~1–2 GB + Postgres |
 | later | **God's Eye View** | Full 3D live-data globe (flights, ships, quakes, fires). Private only, over a VPN. Setup playbook: `.claude/skills/gods-eye-view/SKILL.md` | ~1–2 GB |
+| optional | **World Monitor** (self-host) | AGPL global OSINT dashboard + private `/api/mcp` for Iris (`WORLDMONITOR_MCP_URL`). AISstream/relay keys stay on VPS — never Netlify. See [`koala73/worldmonitor` SELF_HOSTING.md](https://github.com/koala73/worldmonitor/blob/main/SELF_HOSTING.md) and `docs/IRIS_JARVIS_WM_ADDONS.md` | ~2–4 GB + Redis |
 
 **Total (first four):** about 5–6 GB in use, so rent **8 GB of memory** for headroom. Adding the "later" apps means moving up to a 16 GB server.
 

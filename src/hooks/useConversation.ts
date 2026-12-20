@@ -48,6 +48,35 @@ const ASK_TIMEOUT_MS = 58_000;
 const RESUME_MS = 10 * 60_000;
 /** Small pause before listening again, so the mic doesn't catch the end of her voice. */
 const RELISTEN_DELAY_MS = 420;
+const ROOM_BUFFER_KEY = "iris-room-buffer";
+
+function readRoomContext(): string[] {
+  try {
+    if (localStorage.getItem("iris-room-context-enabled") !== "1") return [];
+    const raw = localStorage.getItem(ROOM_BUFFER_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((l) => typeof l === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendRoomBuffer(messages: Turn[]) {
+  try {
+    if (localStorage.getItem("iris-room-context-enabled") !== "1") return;
+    const prev = readRoomContext();
+    const lines = messages
+      .filter((m) => !m.brief)
+      .slice(-4)
+      .map((m) => `${m.role === "user" ? "You" : "Iris"}: ${m.content}`)
+      .slice(-8);
+    const next = [...prev, ...lines].slice(-8);
+    localStorage.setItem(ROOM_BUFFER_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 async function askAlfred(
   messages: Turn[],
@@ -73,6 +102,7 @@ async function askAlfred(
       context,
       timeZone,
       delegateHistory: readDelegateHistory(),
+      roomContext: readRoomContext(),
       ...(extra.location ? { lat: extra.location.lat, lon: extra.location.lon } : {}),
     }),
     signal: extra.signal,
@@ -297,6 +327,8 @@ export function useConversation(opts: {
         } else {
           setLastSpecialist(null);
         }
+        const full = [...next, { role: "assistant" as const, content: reply }];
+        appendRoomBuffer(full);
         setTurns((t) => [...t, { role: "assistant", content: reply }]);
         setReplyTick((n) => n + 1);
         voice.speak(reply, {
