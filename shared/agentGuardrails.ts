@@ -39,7 +39,7 @@ export const NEVER_STORE_FACT =
 
 /** Structural secrets (parity with isair/jarvis redact — block persistence, not display scrub). */
 export const NEVER_STORE_SECRET_SHAPE =
-  /\b(?:eyJ[0-9A-Za-z._\-]{10,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_\-]{20,}|AKIA[0-9A-Z]{16})\b|Authorization:\s*(?:Bearer|Basic)\s+\S+/i;
+  /\b(?:eyJ[0-9A-Za-z._-]{10,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}|AKIA[0-9A-Z]{16})\b|Authorization:\s*(?:Bearer|Basic)\s+\S+/i;
 
 /** World Monitor MCP bridge — per account per local day */
 export const WORLDMONITOR_BRIDGE_DAILY = 12;
