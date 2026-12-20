@@ -963,6 +963,7 @@ export default function App() {
         operator={displayName ? displayName.slice(0, 1).toUpperCase() + "." : "E."}
         focusChoice={focus.choice}
         onFocusChoice={focus.choose}
+        irisTaskMode={convo.taskMode}
         moduleOpen={activeModule !== null}
         irisVoiceDeckOpen={irisCinemaVisible}
         onIrisVoiceToggle={activeModule ? toggleIrisVoiceDeck : undefined}

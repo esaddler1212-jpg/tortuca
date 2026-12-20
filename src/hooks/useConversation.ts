@@ -54,7 +54,15 @@ async function askAlfred(
   context: string,
   timeZone: string,
   extra: { signal?: AbortSignal; location?: { lat: number; lon: number } } = {},
-): Promise<{ reply: string; todos: { title: string; due: string }[]; module?: HudModuleId; specialist?: IrisSpecialistId; delegateReport?: string; deduped?: boolean }> {
+): Promise<{
+    reply: string;
+    todos: { title: string; due: string }[];
+    module?: HudModuleId;
+    specialist?: IrisSpecialistId;
+    delegateReport?: string;
+    deduped?: boolean;
+    taskMode?: string;
+  }> {
   await ensureSession();
   const res = await fetch("/api/ask", {
     method: "POST",
@@ -76,6 +84,7 @@ async function askAlfred(
     specialist?: string;
     delegateReport?: string;
     deduped?: boolean;
+    taskMode?: string;
     error?: string;
   };
   if (!res.ok || !data.reply) throw new Error(data.error ?? "Iris couldn't answer. Try again.");
@@ -88,6 +97,7 @@ async function askAlfred(
     specialist,
     delegateReport: data.delegateReport,
     deduped: data.deduped,
+    taskMode: data.taskMode,
   };
 }
 
@@ -131,6 +141,7 @@ export function useConversation(opts: {
   /** Bumps when a reply arrives (the ring bursts). */
   const [replyTick, setReplyTick] = useState(0);
   const [lastSpecialist, setLastSpecialist] = useState<IrisSpecialistId | null>(null);
+  const [taskMode, setTaskMode] = useState<string | null>(null);
   const voice = useVoiceOutput();
   const signal = useVoiceSignal();
 
@@ -262,7 +273,13 @@ export function useConversation(opts: {
       setLastSpecialist(null);
       try {
         const { buildContext, timeZone, today, onAddTodo, onOpenModule, location } = optsRef.current;
-        const { reply, todos, module, specialist, delegateReport, deduped } = await askAlfred(next, buildContext(), timeZone, { signal: ctrl.signal, location });
+        const { reply, todos, module, specialist, delegateReport, deduped, taskMode: mode } = await askAlfred(
+          next,
+          buildContext(),
+          timeZone,
+          { signal: ctrl.signal, location },
+        );
+        setTaskMode(mode && mode !== "IDLE" ? mode : null);
         if (requestRef.current !== id) return; // E moved on
         for (const t of todos) onAddTodo(t.title, t.due === "today" ? today : t.due === "tomorrow" ? addDays(today, 1) : undefined);
         const open =
@@ -433,6 +450,7 @@ export function useConversation(opts: {
     setHandsFree,
     replyTick,
     lastSpecialist,
+    taskMode,
     offerSave,
     pendingGreeting,
     saveTranscript: () => finish(true),

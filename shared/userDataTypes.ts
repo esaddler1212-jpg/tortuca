@@ -88,8 +88,32 @@ export interface AlfredUserData {
   hub?: unknown;
   /** Server-owned watcher results (see shared/hub.ts WatchResult). */
   watchState?: Record<string, unknown>;
-  /** Lasting facts Iris remembers about E (server-owned; see netlify/functions/_iris.ts). */
-  irisMemory?: { id: string; fact: string; at: string }[];
+  /** Lasting facts Iris remembers about E (server-owned; see shared/irisPlaybook.ts). */
+  irisMemory?: Array<{
+    id: string;
+    fact: string;
+    at: string;
+    type?: string;
+    l0?: string;
+    hits?: number;
+  }>;
+  /** One-line proactive brief for Right now (scheduled + revenue rules). */
+  irisProactiveLine?: string;
+  irisProactiveAt?: string;
+  /** Scout / weekly auditor proposed playbook rows awaiting E's OK in the app. */
+  irisPlaybookPending?: Array<{
+    id: string;
+    fact: string;
+    type: string;
+    source: "scout" | "weekly-audit";
+    at: string;
+  }>;
+  /** Topic headline monitors (see shared/irisTopicMonitor.ts). */
+  irisTopicMonitors?: Array<{ id: string; topic: string; createdAt: string }>;
+  irisTopicMonitorState?: Record<
+    string,
+    { headlineHash?: string; headline?: string; checkedAt?: string; source?: string }
+  >;
   /** Bay Area Pulse alert ids already pushed (so each is sent once). */
   pulseSeen?: string[];
   /** Server-owned live drive time to school (see shared/commute.ts). */

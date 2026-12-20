@@ -448,6 +448,79 @@ function WatchTab({ hub, update, googleConnected, onConnectGoogle }: Props) {
       <p className="text-[11px] text-alfred-mist">
         <Bell className="inline h-3 w-3" aria-hidden /> Turn on notifications in Settings to get pinged.
       </p>
+      <TopicMonitorSection googleConnected={googleConnected} onConnectGoogle={onConnectGoogle} />
+    </div>
+  );
+}
+
+function TopicMonitorSection({ googleConnected, onConnectGoogle }: { googleConnected: boolean; onConnectGoogle?: () => void }) {
+  const [topic, setTopic] = useState("");
+  const [monitors, setMonitors] = useState<Array<{ id: string; topic: string }>>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const { authHeaders, ensureSession } = await import("../lib/google");
+        await ensureSession();
+        const res = await fetch("/api/user-data", { headers: authHeaders() });
+        if (!res.ok) return;
+        const data = (await res.json()) as { irisTopicMonitors?: Array<{ id: string; topic: string }> };
+        setMonitors(data.irisTopicMonitors ?? []);
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, []);
+  const add = async () => {
+    setMsg(null);
+    try {
+      const { authHeaders, ensureSession } = await import("../lib/google");
+      await ensureSession();
+      const res = await fetch("/api/iris-topic-monitors", {
+        method: "POST",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic.trim() }),
+      });
+      const data = (await res.json()) as { error?: string; monitors?: Array<{ id: string; topic: string }> };
+      if (!res.ok) {
+        setMsg(data.error ?? "Could not add topic.");
+        return;
+      }
+      setMonitors(data.monitors ?? []);
+      setTopic("");
+    } catch {
+      setMsg("Could not add topic.");
+    }
+  };
+  return (
+    <div className="border-t border-alfred-border/40 pt-3 space-y-2">
+      <p className="hud-label text-[11px]">Topic headlines (daily)</p>
+      <p className="text-[11px] text-alfred-mist">News-style topics from the feed index — no crypto or finance.</p>
+      {!googleConnected && onConnectGoogle ? (
+        <button type="button" className="btn-gold text-xs" onClick={onConnectGoogle}>
+          Connect Google
+        </button>
+      ) : null}
+      <ul className="space-y-1">
+        {monitors.map((m) => (
+          <li key={m.id} className="text-xs text-alfred-cream/90 flex justify-between gap-2">
+            <span>{m.topic}</span>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add();
+        }}
+      >
+        <input className="input-field flex-1" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Bay Area film" aria-label="Topic to monitor" />
+        <button type="submit" className="btn-gold" disabled={!topic.trim()}>
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+      </form>
+      {msg ? <p className="text-xs text-amber-300">{msg}</p> : null}
     </div>
   );
 }

@@ -66,7 +66,10 @@ const m = await runIris(client2, [{ role: "user", content: "remember I meet the 
 server2.close();
 const tools2 = seen2[0].tools.map((t: any) => t.name);
 ok("memory tools offered (remember, forget)", tools2.includes("remember") && tools2.includes("forget"));
-ok("remembered facts reach Iris (uncached block)", /What you remember about E:\n- E likes short briefs/.test(seen2[0].system[3]?.text ?? "") && !seen2[0].system[3]?.cache_control);
+ok(
+  "remembered facts reach Iris (uncached block)",
+  /What you remember about E:\n- \(pref\) E likes short briefs/.test(seen2[0].system[3]?.text ?? "") && !seen2[0].system[3]?.cache_control,
+);
 ok("keeps the lasting fact", JSON.stringify(m.remember) === JSON.stringify(["E meets the $BAY sponsor every other Thursday"]));
 ok("refuses to store a PIN", !m.remember.some((f) => /PIN/.test(f)));
 ok("passes the forget request", m.forget[0] === "the gym schedule");

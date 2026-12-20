@@ -392,6 +392,8 @@ export interface HubState {
   /** null = default sources. */
   feeds: FeedSource[] | null;
   watchers: Watcher[];
+  /** @deprecated use account irisTopicMonitors on AlfredUserData */
+  topicMonitors?: Array<{ id: string; topic: string; createdAt: string }>;
   routine: GymDay[] | null;
   gymLog: GymLog;
   money: MoneyEntry[];
