@@ -19,7 +19,8 @@ import {
   safeFact,
   sanitizeDelegateTask,
 } from "../shared/agentGuardrails.ts";
-import { teamContextForIris } from "../shared/irisTeam.ts";
+import { teamContextForIris, DELEGATABLE_SPECIALIST_IDS } from "../shared/irisTeam.ts";
+import { mergeOrAddMemory, playbookRecallBlock, shouldRecallPlaybook } from "../shared/irisPlaybook.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -40,6 +41,9 @@ ok("normalizeAskTurns drops leading assistant", normalizeAskTurns([{ role: "assi
 ok("clampIrisContext respects cap", clampIrisContext("a".repeat(IRIS_MAX_CONTEXT_CHARS + 500)).length === IRIS_MAX_CONTEXT_CHARS);
 ok("agentGuardrailsPrompt mentions student privacy", agentGuardrailsPrompt().includes("student"));
 ok("teamContext includes guardrails block", teamContextForIris().includes("Agent guardrails"));
+ok("delegatable includes ledger", (DELEGATABLE_SPECIALIST_IDS as readonly string[]).includes("ledger"));
+ok("playbook recall scoring", shouldRecallPlaybook("fix netlify deploy error") && playbookRecallBlock([], "x").length === 0);
+ok("mergeOrAddMemory dedupes", mergeOrAddMemory([], "E likes short briefs").list.length === 1);
 
 // ── Numeric caps (sanity) ───────────────────────────────────────────────
 ok("ASK daily limit reasonable", ASK_DAILY_TURN_LIMIT >= 50 && ASK_DAILY_TURN_LIMIT <= 500);

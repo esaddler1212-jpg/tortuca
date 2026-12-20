@@ -15,7 +15,10 @@ export const SESSION_REQUIRED_HANDLERS = [
   "calendar",
   "feed",
   "iris-memory",
+  "iris-playbook-pending",
+  "iris-topic-monitors",
   "iris-usage",
+  "ultron-bridge",
   "watch-now",
   "weekly-audit",
   "flight-nemulator-lattice",
@@ -68,6 +71,7 @@ export const CLIENT_FETCHES_REQUIRE_AUTH = [
   { file: "src/hooks/useStocks.ts", needle: "/api/stocks", headerFn: "authHeaders" },
   { file: "src/hooks/useSureSummary.ts", needle: "/api/sure-summary", headerFn: "authHeaders" },
   { file: "src/lib/tierAApi.ts", needle: "/api/", headerFn: "authHeaders" },
+  { file: "src/components/hud/TeamPanel.tsx", needle: "/api/iris-playbook-pending", headerFn: "authHeaders" },
 ] as const;
 
 /** Scheduled / background jobs that should exist in netlify/functions. */
@@ -80,6 +84,8 @@ export const SCHEDULED_HANDLERS = [
   "weekly-audit-scheduled",
   "sms-digest-scheduled",
   "pulse-alerts",
+  "topic-watch-scheduled",
+  "proactive-brief-scheduled",
 ] as const;
 
 export function handlerSourceRequiresSessionCheck(source: string): boolean {

@@ -68,7 +68,10 @@ ok("woodhouse owns team module", IRIS_TEAM.find((s) => s.id === "woodhouse")?.mo
 ok("team prompt: duplicate guard", teamContextForIris().includes("DUPLICATE BLOCKED"));
 
 const toolIds = specialistEnumForTool().slice().sort();
-ok("consult_specialist enum is scout + scribe only", toolIds.join(",") === "scout,scribe");
+ok(
+  "consult_specialist enum includes delegate specialists",
+  toolIds.join(",") === "courier,ledger,navigator,scout,scribe,woodhouse",
+);
 const specialistsTs = read("netlify/functions/_irisSpecialists.ts");
 for (const id of IRIS_SPECIALIST_IDS) {
   ok(`consult handler: case ${id}`, new RegExp(`case "${id}"`).test(specialistsTs));
@@ -172,11 +175,11 @@ const dayContext = [
 ].join("\n");
 const consult = (specialist: IrisSpecialistId, task: string, delegateHistory: IrisDelegateLog[] = []) =>
   consultSpecialist(noopClient, { specialist, task, context: dayContext, sessionId: "audit", who: "audit@test", timeZone: "America/Los_Angeles", delegateHistory });
-const courierSkip = await consult("courier", "what is in my inbox");
-ok("courier consult skipped (Iris answers)", courierSkip.summary.includes("no consult needed"));
-const ledgerSkip = await consult("ledger", "what do I have today");
-ok("ledger consult skipped (Iris answers)", ledgerSkip.summary.includes("no consult needed"));
-ok("team context: Iris answers modules directly", teamContextForIris().includes("do not call consult_specialist for ledger"));
+const courierRun = await consult("courier", "what is in my inbox");
+ok("courier consult returns excerpt", courierRun.summary.includes("Courier on Inbox"));
+const ledgerRun = await consult("ledger", "what do I have today");
+ok("ledger consult returns excerpt", ledgerRun.summary.includes("Ledger on Today"));
+ok("team context: delegate roster documented", teamContextForIris().includes("consult_specialist: scout"));
 const excerptTs = read("netlify/functions/_irisSpecialists.ts");
 ok("specialistExcerpt skips registry", excerptTs.includes("REGISTRY_LINE") && excerptTs.includes("specialistExcerpt"));
 

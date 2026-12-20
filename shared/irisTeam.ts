@@ -127,8 +127,8 @@ export const IRIS_TEAM: IrisSpecialistDef[] = [
 
 export const IRIS_SPECIALIST_IDS = IRIS_TEAM.map((s) => s.id);
 
-/** Only these specialists run server work (research API, draft creation). Iris answers the rest from Right now. */
-export const DELEGATABLE_SPECIALIST_IDS = ["scout", "scribe"] as const;
+/** Specialists that may run via consult_specialist (API, drafts, or read-only Right now excerpts). */
+export const DELEGATABLE_SPECIALIST_IDS = ["scout", "scribe", "ledger", "courier", "navigator", "woodhouse"] as const;
 export type DelegatableSpecialistId = (typeof DELEGATABLE_SPECIALIST_IDS)[number];
 
 export function isDelegatableSpecialist(id: string): id is DelegatableSpecialistId {
@@ -155,8 +155,8 @@ export function teamContextForIris(): string {
   const roster = IRIS_TEAM.map((s) => `${s.id} (${s.name}, ${s.module}): ${s.delegateWhen}`).join("; ");
   return (
     `Each IRIS module has a named specialist on the Team roster (${owners}) — they are labels for E, not separate calls you make. ` +
-    `Answer today, inbox, vitals, plan, apps, hub, meals, team efficiency, and ECS log directly from Right now in your own voice; do not call consult_specialist for ledger, courier, sentinel, navigator, wire, curator, quartermaster, archivist, or woodhouse. ` +
-    `consult_specialist is only for scout (live web business research; saves a Hub memo) or scribe (creates a pending email draft in Drafts). ` +
+    `Answer vitals, plan, apps, hub, meals, quartermaster, curator, archivist, wire, and sentinel directly from Right now when a short answer suffices. ` +
+    `consult_specialist: scout (live business research + Hub memo), scribe (email draft), ledger/courier/navigator (structured Today/Inbox/Plan excerpts), woodhouse (duplicate-delegate check). ` +
     `When Scout returns, relay who helped in one short phrase, then the spoken summary. ` +
     `When Right now says BLOCK consult_specialist or DUPLICATE BLOCKED, do not call consult_specialist — relay the prior report only. ` +
     `Roster hints (for open_module and phrasing): ${roster}. ` +
