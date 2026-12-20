@@ -3,7 +3,6 @@ import {
   headlineHash,
   isBlockedTopicMonitor,
   type IrisTopicMonitor,
-  type IrisTopicMonitorState,
 } from "../../shared/irisTopicMonitor";
 import type { AlfredUserData } from "../../shared/userDataTypes";
 import { fetchPublicText } from "./_fetchText";
