@@ -25,11 +25,14 @@ cp .env.example .env.local
 
 Without a key, the wizard still shows setup instructions and a copyable brief for Cursor + Pascal hosted MCP.
 
-## Tests
+## Tests & production build
 
 ```bash
 npm test
+npm run build
 ```
+
+Usability notes, limits, and troubleshooting: [`docs/USABILITY.md`](docs/USABILITY.md).
 
 ## Roadmap
 

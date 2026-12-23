@@ -54,7 +54,9 @@ export default function DreamWizard() {
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
-    anchor.download = `${brief.projectName.replace(/\s+/g, '-').toLowerCase()}-pascal.json`
+    const slug =
+      brief.projectName.trim().replace(/\s+/g, '-').toLowerCase() || 'dream-home'
+    anchor.download = `${slug}-pascal.json`
     anchor.click()
     URL.revokeObjectURL(url)
   }
@@ -63,14 +65,16 @@ export default function DreamWizard() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10">
       <header className="space-y-2 text-center">
         <p className="font-medium text-indigo-600 text-sm tracking-wide uppercase">
-          Pascal Dream Home
+          {step === 'type' ? 'Pascal building wizard' : 'Pascal Dream Home'}
         </p>
         <h1 className="font-semibold text-3xl text-slate-900 tracking-tight sm:text-4xl">
-          {brief.propertyType === 'home'
-            ? 'Shape your dream home'
-            : brief.propertyType === 'warehouse'
-              ? 'Shape your work / live space'
-              : `Shape your dream ${PROPERTY_COPY[brief.propertyType].title.toLowerCase()}`}
+          {step === 'type'
+            ? 'Design your space in Pascal'
+            : brief.propertyType === 'home'
+              ? 'Shape your dream home'
+              : brief.propertyType === 'warehouse'
+                ? 'Shape your work / live space'
+                : `Shape your dream ${PROPERTY_COPY[brief.propertyType].title.toLowerCase()}`}
         </h1>
         <p className="mx-auto max-w-2xl text-slate-600 text-base leading-relaxed">
           Pick a property type, describe what matters, and preview a parametric 3D massing you can
@@ -81,6 +85,7 @@ export default function DreamWizard() {
       {step === 'type' && (
         <PropertyTypePicker
           onChange={(key) => selectType(key)}
+          showSelection={false}
           value={brief.propertyType}
           variant="cards"
         />
@@ -89,7 +94,16 @@ export default function DreamWizard() {
       {step === 'brief' && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-4 space-y-3">
-            <h2 className="font-semibold text-slate-900 text-xl">Your brief</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-semibold text-slate-900 text-xl">Your brief</h2>
+              <button
+                className="text-indigo-600 text-sm hover:underline"
+                onClick={() => setStep('type')}
+                type="button"
+              >
+                Back to property types
+              </button>
+            </div>
             <PropertyTypePicker
               onChange={(key) => changePropertyType(key, true)}
               value={brief.propertyType}
