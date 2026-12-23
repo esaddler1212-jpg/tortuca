@@ -13,6 +13,8 @@ import {
 import { applyPropertyType } from '@/lib/property-type'
 import { ArchitectPanel } from './ArchitectPanel'
 import { DreamPreview } from './DreamPreview'
+import { FlooraPanel } from './FlooraPanel'
+import { OpenPlanHandoffPanel } from './OpenPlanHandoffPanel'
 import { PropertyTypePicker } from './PropertyTypePicker'
 
 const STYLES: { id: DreamStyle; label: string }[] = [
@@ -266,11 +268,15 @@ export default function DreamWizard() {
             </div>
           </div>
           <DreamPreview sceneGraph={sceneGraph} />
+          <FlooraPanel brief={brief} sceneGraph={sceneGraph} />
+          <OpenPlanHandoffPanel brief={brief} sceneGraph={sceneGraph} />
           <ArchitectPanel brief={brief} sceneGraph={sceneGraph} />
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 text-sm leading-relaxed">
-            <strong className="font-medium text-slate-900">Other paths:</strong> download JSON and use{' '}
-            <code className="rounded bg-white px-1 py-0.5 text-xs">Load Build</code> in the Pascal
-            editor, or run Architect above for a hosted handoff.
+            <strong className="font-medium text-slate-900">Other paths:</strong> openPlan3D JSON for
+            the free editor fork, FLOORA DSL when your worker is set, Pascal JSON for{' '}
+            <code className="rounded bg-white px-1 py-0.5 text-xs">Load Build</code>, or optional
+            Architect when <code className="rounded bg-white px-1 py-0.5 text-xs">PASCAL_API_KEY</code>{' '}
+            is configured.
           </div>
         </section>
       )}
@@ -295,8 +301,12 @@ export default function DreamWizard() {
             and clearance checks after generate.
           </li>
           <li>
-            <strong className="font-medium text-slate-800">OpenPlan3D-style exports</strong> — PDF /
-            DXF via Pascal editor handoff.
+            <strong className="font-medium text-slate-800">openPlan3D fork</strong> — handoff JSON on
+            preview; long-term main editor (MIT).
+          </li>
+          <li>
+            <strong className="font-medium text-slate-800">FLOORA DSL → massing</strong> — apply
+            generated layouts back into the wizard scene.
           </li>
           <li>
             <strong className="font-medium text-slate-800">Live-work tuning</strong> — dimension overlays
