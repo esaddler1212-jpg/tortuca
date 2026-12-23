@@ -36,10 +36,11 @@ export const PROPERTY_COPY: Record<
     maxBedrooms: 4,
   },
   warehouse: {
-    title: 'Warehouse',
-    tagline: 'Clear-span work space with optional office nook.',
-    defaultSqFt: 12000,
-    maxBedrooms: 0,
+    title: 'Work / live space',
+    tagline:
+      'Loft or shell with an open studio floor and a private living quarter — shop, office, or maker space, not a distribution warehouse.',
+    defaultSqFt: 3800,
+    maxBedrooms: 3,
   },
 }
 

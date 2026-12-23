@@ -5,7 +5,7 @@ import './globals.css'
 export const metadata = {
   title: 'Pascal Dream Home',
   description:
-    'Design a dream home, apartment, condo, or warehouse with Pascal 3D building models in the browser.',
+    'Design a dream home, apartment, condo, or work/live space with Pascal 3D building models in the browser.',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
