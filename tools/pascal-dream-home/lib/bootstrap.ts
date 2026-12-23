@@ -1,5 +1,5 @@
 import { type AnyNodeDefinition, nodeRegistry, registerNode } from '@pascal-app/core'
-import { builtinPlugin } from '@pascal-app/nodes'
+import { renderPlugin } from '@pascal-app/nodes/render'
 import { configureViewer } from '@pascal-app/viewer'
 
 configureViewer({
@@ -12,12 +12,12 @@ let builtinsLoaded = false
 export function loadBuiltins(): void {
   if (builtinsLoaded) return
   builtinsLoaded = true
-  for (const def of builtinPlugin.nodes ?? []) {
+  for (const def of renderPlugin.nodes ?? []) {
     registerNode(def as AnyNodeDefinition)
   }
   if (typeof console !== 'undefined') {
     const kinds = Array.from(nodeRegistry.entries(), ([k]) => k)
-    console.info(`[dream-home] Pascal registry: ${builtinPlugin.id} (${kinds.length} node kinds)`)
+    console.info(`[dream-home] Pascal registry: ${renderPlugin.id} (${kinds.length} node kinds)`)
   }
 }
 

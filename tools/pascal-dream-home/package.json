@@ -7,9 +7,10 @@
     "dev": "next dev --port 3004",
     "build": "next build",
     "start": "next start --port 3004",
-    "test": "node --import tsx --test lib/generate-dream-scene.test.ts"
+    "test": "node --import tsx --test lib/*.test.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@pascal-app/core": "^1.1.6",
     "@pascal-app/nodes": "^1.1.6",
     "@pascal-app/viewer": "^1.1.6",

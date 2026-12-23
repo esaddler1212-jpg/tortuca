@@ -13,7 +13,7 @@ Tracked ideas borrowed from other tools (see links below). Status is relative to
 | Extra exports (**PDF / DXF**) from Pascal scene | OpenPlan3D, Planimity, TrueDraft | Export menu | Planned (via Pascal editor / CLI) |
 | **Work / live** massing (studio + dwelling), not rack math | WH Planner / Waresify patterns reframed for live-work | `warehouse` property type | Shipped |
 | **Tape-measure** style aisle / clearance readout in preview | [Tutelia](https://tutelia.io/en/layout-magazzino-3d/), FreeRoomPlanner | Studio ↔ living dimension overlay | Planned |
-| **Architect** handoff for generative floor plans | [Pascal Architect](https://editor.pascal.app/docs/developers/mcp) skill | “Deepen with AI” button (hosted MCP) | Planned |
+| **Architect** handoff for generative floor plans | [Pascal Architect](https://editor.pascal.app/docs/developers/mcp) skill | Preview → **Run Architect** (hosted MCP + `PASCAL_API_KEY`) | Partial |
 | Furnishing pass / catalog | Coohom, Homestyler | Out of scope for v0; editor/MCP | Backlog |
 | Production homebuilder rules & options | [Higharc](https://www.higharc.com/product/studio) | Out of scope | Backlog |
 

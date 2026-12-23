@@ -14,6 +14,17 @@ npm run dev
 
 Open [http://localhost:3004](http://localhost:3004).
 
+### Pascal Architect (hosted MCP)
+
+On the preview step, **Run Architect** queues a turn on `https://editor.pascal.app/api/mcp` (create project, optional wizard seed, `ask_architect`). Set a server API key:
+
+```bash
+cp .env.example .env.local
+# add PASCAL_API_KEY from https://editor.pascal.app/settings/developer
+```
+
+Without a key, the wizard still shows setup instructions and a copyable brief for Cursor + Pascal hosted MCP.
+
 ## Tests
 
 ```bash
