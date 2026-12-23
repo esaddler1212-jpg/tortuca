@@ -6,6 +6,7 @@ import {
   runArchitectPipeline,
   type ArchitectEffort,
 } from '@/lib/pascal-mcp'
+import { isPropertyType } from '@/lib/property-type'
 import type { DreamBrief } from '@/lib/types'
 
 export const runtime = 'nodejs'
@@ -14,9 +15,14 @@ function isDreamBrief(value: unknown): value is DreamBrief {
   if (!value || typeof value !== 'object') return false
   const b = value as DreamBrief
   return (
+    isPropertyType(b.propertyType) &&
     typeof b.projectName === 'string' &&
     typeof b.squareFeet === 'number' &&
-    typeof b.mustHaves === 'string'
+    typeof b.mustHaves === 'string' &&
+    typeof b.bedrooms === 'number' &&
+    typeof b.bathrooms === 'number' &&
+    typeof b.stories === 'number' &&
+    typeof b.style === 'string'
   )
 }
 

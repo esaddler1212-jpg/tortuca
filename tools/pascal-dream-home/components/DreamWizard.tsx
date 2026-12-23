@@ -1,6 +1,6 @@
 'use client'
 
-import { Building2, Download, Hammer, Home, Sparkles } from 'lucide-react'
+import { Download, Sparkles } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useMemo, useState } from 'react'
 import { generateDreamScene } from '@/lib/generate-dream-scene'
@@ -11,17 +11,12 @@ import {
   PROPERTY_COPY,
   type PropertyType,
 } from '@/lib/types'
+import { applyPropertyType } from '@/lib/property-type'
 import { ArchitectPanel } from './ArchitectPanel'
+import { PropertyTypePicker } from './PropertyTypePicker'
 import { WebGpuHint } from './WebGpuHint'
 
 const DreamSceneViewer = dynamic(() => import('./DreamSceneViewer'), { ssr: false })
-
-const PROPERTY_ICONS: Record<PropertyType, typeof Home> = {
-  home: Home,
-  apartment: Building2,
-  condo: Building2,
-  warehouse: Hammer,
-}
 
 const STYLES: { id: DreamStyle; label: string }[] = [
   { id: 'modern', label: 'Modern' },
@@ -41,19 +36,12 @@ export default function DreamWizard() {
   const sceneGraph = useMemo(() => generateDreamScene(brief), [brief])
 
   function selectType(propertyType: PropertyType) {
-    const copy = PROPERTY_COPY[propertyType]
-    setBrief((b) => ({
-      ...b,
-      propertyType,
-      squareFeet: copy.defaultSqFt,
-      bedrooms:
-        propertyType === 'warehouse'
-          ? Math.min(b.bedrooms || 1, copy.maxBedrooms)
-          : Math.min(b.bedrooms || 3, copy.maxBedrooms),
-      bathrooms: propertyType === 'warehouse' ? Math.max(1, b.bathrooms) : b.bathrooms,
-      stories: propertyType === 'home' ? b.stories : 1,
-    }))
+    setBrief((b) => applyPropertyType(b, propertyType))
     setStep('brief')
+  }
+
+  function changePropertyType(propertyType: PropertyType, preserveFieldTuning: boolean) {
+    setBrief((b) => applyPropertyType(b, propertyType, { preserveFieldTuning }))
   }
 
   function downloadScene() {
@@ -91,43 +79,22 @@ export default function DreamWizard() {
       </header>
 
       {step === 'type' && (
-        <section className="grid gap-4 sm:grid-cols-2">
-          {(Object.keys(PROPERTY_COPY) as PropertyType[]).map((key) => {
-            const meta = PROPERTY_COPY[key]
-            const Icon = PROPERTY_ICONS[key]
-            return (
-              <button
-                className="group flex flex-col items-start gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:border-indigo-300 hover:shadow-md"
-                key={key}
-                onClick={() => selectType(key)}
-                type="button"
-              >
-                <span className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 transition group-hover:bg-indigo-100">
-                  <Icon className="size-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-lg text-slate-900">{meta.title}</span>
-                  <span className="mt-1 block text-slate-600 text-sm leading-relaxed">
-                    {meta.tagline}
-                  </span>
-                </span>
-              </button>
-            )
-          })}
-        </section>
+        <PropertyTypePicker
+          onChange={(key) => selectType(key)}
+          value={brief.propertyType}
+          variant="cards"
+        />
       )}
 
       {step === 'brief' && (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 space-y-3">
             <h2 className="font-semibold text-slate-900 text-xl">Your brief</h2>
-            <button
-              className="text-indigo-600 text-sm hover:underline"
-              onClick={() => setStep('type')}
-              type="button"
-            >
-              Change property type
-            </button>
+            <PropertyTypePicker
+              onChange={(key) => changePropertyType(key, true)}
+              value={brief.propertyType}
+              variant="compact"
+            />
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5 text-sm">
@@ -258,11 +225,15 @@ export default function DreamWizard() {
       {step === 'preview' && (
         <section className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0 flex-1 space-y-3">
               <h2 className="font-semibold text-slate-900 text-xl">{brief.projectName}</h2>
+              <PropertyTypePicker
+                onChange={(key) => changePropertyType(key, true)}
+                value={brief.propertyType}
+                variant="compact"
+              />
               <p className="text-slate-600 text-sm">
-                {PROPERTY_COPY[brief.propertyType].title} · ~{brief.squareFeet.toLocaleString()} ft²
-                · {brief.style}
+                ~{brief.squareFeet.toLocaleString()} ft² · {brief.style}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

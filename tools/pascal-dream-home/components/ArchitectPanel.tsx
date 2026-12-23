@@ -171,7 +171,8 @@ export function ArchitectPanel({
             Pascal Architect
           </h3>
           <p className="mt-1 max-w-xl text-indigo-900/80 text-sm leading-relaxed">
-            Queue a hosted Architect turn from your brief{seedFromWizard ? ' and wizard massing' : ''}.
+            Queue a hosted Architect turn for any property type (home, apartment, condo, or work /
+            live){seedFromWizard ? ', using your wizard massing as a seed' : ''}.
             Opens an editable project on{' '}
             <a className="underline hover:text-indigo-700" href="https://editor.pascal.app">
               editor.pascal.app
