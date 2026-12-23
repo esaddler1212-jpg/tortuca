@@ -173,8 +173,10 @@ export function ArchitectPanel({
             Pascal Architect
           </h3>
           <p className="mt-1 max-w-xl text-indigo-900/80 text-sm leading-relaxed">
-            Queue a hosted Architect turn for any property type (home, apartment, condo, or work /
-            live){seedFromWizard ? ', using your wizard massing as a seed' : ''}.
+            Optional <strong>paid</strong> Pascal Architect handoff
+            {seedFromWizard ? ' (wizard massing as seed)' : ''}. For a no-cost stack, use procedural
+            layout + the WebGL preview tab — see <code className="rounded bg-white/80 px-1 text-xs">docs/OSS_FREE_STACK.md</code>{' '}
+            (FLOORA / openPlan3D).
             Opens an editable project on{' '}
             <a className="underline hover:text-indigo-700" href="https://editor.pascal.app">
               editor.pascal.app

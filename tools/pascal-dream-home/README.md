@@ -25,6 +25,8 @@ cp .env.example .env.local
 
 Without a key, the wizard still shows setup instructions and a copyable brief for Cursor + Pascal hosted MCP.
 
+**Free tier (no API keys):** procedural massing, **WebGL** 3D preview tab, and JSON download. See [`docs/OSS_FREE_STACK.md`](docs/OSS_FREE_STACK.md) for open-source clones (openPlan3D, Areaform) and models (FLOORA).
+
 ## Tests & production build
 
 ```bash

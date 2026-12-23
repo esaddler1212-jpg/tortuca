@@ -1,7 +1,6 @@
 'use client'
 
 import { Download, Sparkles } from 'lucide-react'
-import dynamic from 'next/dynamic'
 import { useMemo, useState } from 'react'
 import { generateDreamScene } from '@/lib/generate-dream-scene'
 import {
@@ -13,10 +12,8 @@ import {
 } from '@/lib/types'
 import { applyPropertyType } from '@/lib/property-type'
 import { ArchitectPanel } from './ArchitectPanel'
+import { DreamPreview } from './DreamPreview'
 import { PropertyTypePicker } from './PropertyTypePicker'
-import { WebGpuHint } from './WebGpuHint'
-
-const DreamSceneViewer = dynamic(() => import('./DreamSceneViewer'), { ssr: false })
 
 const STYLES: { id: DreamStyle; label: string }[] = [
   { id: 'modern', label: 'Modern' },
@@ -268,8 +265,7 @@ export default function DreamWizard() {
               </button>
             </div>
           </div>
-          <WebGpuHint />
-          <DreamSceneViewer sceneGraph={sceneGraph} />
+          <DreamPreview sceneGraph={sceneGraph} />
           <ArchitectPanel brief={brief} sceneGraph={sceneGraph} />
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 text-sm leading-relaxed">
             <strong className="font-medium text-slate-900">Other paths:</strong> download JSON and use{' '}
