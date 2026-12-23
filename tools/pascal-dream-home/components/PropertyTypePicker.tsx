@@ -14,24 +14,28 @@ export function PropertyTypePicker({
   onChange,
   variant = 'compact',
   disabled,
+  showSelection = true,
 }: {
   value: PropertyType
   onChange: (type: PropertyType) => void
   variant?: 'compact' | 'cards'
   disabled?: boolean
+  /** When false (property-type step), no card appears pre-selected. */
+  showSelection?: boolean
 }) {
+  const selected = showSelection ? value : null
   if (variant === 'cards') {
     return (
       <section className="grid gap-4 sm:grid-cols-2">
         {PROPERTY_TYPES.map((key) => {
           const meta = PROPERTY_COPY[key]
           const Icon = ICONS[key]
-          const selected = value === key
+          const isSelected = selected === key
           return (
             <button
               className={[
                 'group flex flex-col items-start gap-3 rounded-2xl border p-6 text-left shadow-sm transition',
-                selected
+                isSelected
                   ? 'border-indigo-500 bg-indigo-50/50 ring-2 ring-indigo-200'
                   : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md',
                 disabled ? 'pointer-events-none opacity-60' : '',
@@ -43,7 +47,7 @@ export function PropertyTypePicker({
               <span
                 className={[
                   'flex size-11 items-center justify-center rounded-xl transition',
-                  selected
+                  isSelected
                     ? 'bg-indigo-100 text-indigo-800'
                     : 'bg-indigo-50 text-indigo-700 group-hover:bg-indigo-100',
                 ].join(' ')}
@@ -68,12 +72,12 @@ export function PropertyTypePicker({
       {PROPERTY_TYPES.map((key) => {
         const meta = PROPERTY_COPY[key]
         const Icon = ICONS[key]
-        const selected = value === key
+        const isSelected = selected === key
         return (
           <button
             className={[
               'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition',
-              selected
+              isSelected
                 ? 'border-indigo-600 bg-indigo-50 font-medium text-indigo-800'
                 : 'border-slate-200 text-slate-600 hover:border-slate-300',
               disabled ? 'pointer-events-none opacity-60' : '',

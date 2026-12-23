@@ -3,7 +3,7 @@ import { ClientBootstrap } from './client-bootstrap'
 import './globals.css'
 
 export const metadata = {
-  title: 'Pascal Dream Home',
+  title: 'Pascal Dream Home — design & preview',
   description:
     'Design a dream home, apartment, condo, or work/live space with Pascal 3D building models in the browser.',
 }

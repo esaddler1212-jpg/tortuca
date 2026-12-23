@@ -61,44 +61,46 @@ export function ArchitectPanel({
     (id: string) => {
       stopPolling()
       setPhase('polling')
-      pollRef.current = setInterval(() => {
-        void (async () => {
-          try {
-            const res = await fetch(`/api/architect/turn?id=${encodeURIComponent(id)}`)
-            const data = (await res.json()) as Record<string, unknown>
-            if (!res.ok) {
-              stopPolling()
-              setPhase('failed')
-              setError(String(data.message ?? 'Poll failed'))
-              setErrorCode(typeof data.code === 'string' ? data.code : null)
-              return
-            }
-            const status = String(data.status ?? '')
-            const url =
-              typeof data.editorUrl === 'string'
-                ? data.editorUrl
-                : typeof data.editor_url === 'string'
-                  ? data.editor_url
-                  : null
-            if (url) setEditorUrl(url)
-            if (status === 'done') {
-              stopPolling()
-              setPhase('done')
-            } else if (status === 'failed') {
-              stopPolling()
-              setPhase('failed')
-              setError(String(data.error ?? data.message ?? 'Architect turn failed'))
-            } else if (status === 'cancelled') {
-              stopPolling()
-              setPhase('cancelled')
-            }
-          } catch {
+
+      const tick = async () => {
+        try {
+          const res = await fetch(`/api/architect/turn?id=${encodeURIComponent(id)}`)
+          const data = (await res.json()) as Record<string, unknown>
+          if (!res.ok) {
             stopPolling()
             setPhase('failed')
-            setError('Lost connection while waiting for Architect.')
+            setError(String(data.message ?? 'Poll failed'))
+            setErrorCode(typeof data.code === 'string' ? data.code : null)
+            return
           }
-        })()
-      }, POLL_MS)
+          const status = String(data.status ?? '')
+          const url =
+            typeof data.editorUrl === 'string'
+              ? data.editorUrl
+              : typeof data.editor_url === 'string'
+                ? data.editor_url
+                : null
+          if (url) setEditorUrl(url)
+          if (status === 'done') {
+            stopPolling()
+            setPhase('done')
+          } else if (status === 'failed') {
+            stopPolling()
+            setPhase('failed')
+            setError(String(data.error ?? data.message ?? 'Architect turn failed'))
+          } else if (status === 'cancelled') {
+            stopPolling()
+            setPhase('cancelled')
+          }
+        } catch {
+          stopPolling()
+          setPhase('failed')
+          setError('Lost connection while waiting for Architect.')
+        }
+      }
+
+      void tick()
+      pollRef.current = setInterval(() => void tick(), POLL_MS)
     },
     [stopPolling],
   )
@@ -224,6 +226,11 @@ export function ArchitectPanel({
           className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 font-medium text-sm text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
           disabled={busy || availability?.configured === false}
           onClick={() => void runArchitect()}
+          title={
+            availability?.configured === false
+              ? 'Add PASCAL_API_KEY to tools/pascal-dream-home/.env.local and restart the dev server'
+              : undefined
+          }
           type="button"
         >
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
