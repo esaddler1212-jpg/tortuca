@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ code: 'bad_request', message: 'Invalid JSON body.' }, { status: 400 })
   }
 
-  let prompt =
+  const prompt =
     typeof body.prompt === 'string' && body.prompt.trim()
       ? body.prompt.trim()
       : isDreamBrief(body.brief)
