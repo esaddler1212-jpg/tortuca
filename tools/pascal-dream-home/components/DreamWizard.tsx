@@ -11,6 +11,7 @@ import {
   PROPERTY_COPY,
   type PropertyType,
 } from '@/lib/types'
+import { ArchitectPanel } from './ArchitectPanel'
 import { WebGpuHint } from './WebGpuHint'
 
 const DreamSceneViewer = dynamic(() => import('./DreamSceneViewer'), { ssr: false })
@@ -284,11 +285,11 @@ export default function DreamWizard() {
           </div>
           <WebGpuHint />
           <DreamSceneViewer sceneGraph={sceneGraph} />
+          <ArchitectPanel brief={brief} sceneGraph={sceneGraph} />
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-700 text-sm leading-relaxed">
-            <strong className="font-medium text-slate-900">Next steps:</strong> Open{' '}
-            <code className="rounded bg-white px-1 py-0.5 text-xs">npx @pascal-app/cli editor</code>
-            , use <em>Load Build</em> with the JSON export, or connect the Pascal MCP plugin so an
-            agent can refine walls, finishes, and furniture from your must-haves.
+            <strong className="font-medium text-slate-900">Other paths:</strong> download JSON and use{' '}
+            <code className="rounded bg-white px-1 py-0.5 text-xs">Load Build</code> in the Pascal
+            editor, or run Architect above for a hosted handoff.
           </div>
         </section>
       )}
@@ -301,8 +302,12 @@ export default function DreamWizard() {
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5">
           <li>
+            <strong className="font-medium text-slate-800">Pascal Architect</strong> — hosted generative
+            handoff from the preview step (needs <code className="rounded bg-slate-100 px-1 text-xs">PASCAL_API_KEY</code>).
+          </li>
+          <li>
             <strong className="font-medium text-slate-800">Plancio-style chat brief</strong> — describe
-            the space in plain language (optional Architect MCP).
+            the space in plain language in-wizard.
           </li>
           <li>
             <strong className="font-medium text-slate-800">Luw.ai-style validation</strong> — door-swing
