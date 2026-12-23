@@ -93,10 +93,10 @@ Use when you have ML ops; FLOORA is the pragmatic first server model.
 
 ## Suggested sequencing (Tortuca)
 
-1. **Now:** WebGL massing tab + document this file; keep Architect as optional paid handoff.  
-2. **Next PR:** Spike `tools/openplan3d` or submodule link — wizard exports interchange JSON openable in OpenPlan3D.  
-3. **Backend:** Docker + FLOORA 0.6B on Render/Fly free tier or Mac mini; `POST /api/floora/plan` behind rate limit.  
-4. **Product:** Hide Architect unless `PASCAL_API_KEY` set; show “Free AI layout” when FLOORA URL configured.
+1. **Shipped:** WebGL massing tab; **openPlan3D handoff v1** export on preview (`lib/to-openplan-handoff.ts`); **FLOORA proxy** `POST /api/floora/generate` + preview **Generate layout** when `FLOORA_INFERENCE_URL` is set (`docker/floora/README.md`).  
+2. **Next:** Fork `laanlabs/openPlan3D` into `tools/openplan3d` and deploy as standalone Netlify site (wizard = thin entry).  
+3. **Next:** Map FLOORA DSL → walls/zones (refresh massing after generate).  
+4. **Product:** Standalone public Netlify deploy for `tools/pascal-dream-home`; Architect stays optional when `PASCAL_API_KEY` is set.
 
 ## Licensing checklist for “free service”
 
