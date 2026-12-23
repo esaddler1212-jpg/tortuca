@@ -1,6 +1,6 @@
 'use client'
 
-import { Building2, Download, Factory, Home, Sparkles } from 'lucide-react'
+import { Building2, Download, Hammer, Home, Sparkles } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useMemo, useState } from 'react'
 import { generateDreamScene } from '@/lib/generate-dream-scene'
@@ -19,7 +19,7 @@ const PROPERTY_ICONS: Record<PropertyType, typeof Home> = {
   home: Home,
   apartment: Building2,
   condo: Building2,
-  warehouse: Factory,
+  warehouse: Hammer,
 }
 
 const STYLES: { id: DreamStyle; label: string }[] = [
@@ -45,8 +45,11 @@ export default function DreamWizard() {
       ...b,
       propertyType,
       squareFeet: copy.defaultSqFt,
-      bedrooms: propertyType === 'warehouse' ? 0 : Math.min(b.bedrooms || 3, copy.maxBedrooms),
-      bathrooms: propertyType === 'warehouse' ? 1 : b.bathrooms,
+      bedrooms:
+        propertyType === 'warehouse'
+          ? Math.min(b.bedrooms || 1, copy.maxBedrooms)
+          : Math.min(b.bedrooms || 3, copy.maxBedrooms),
+      bathrooms: propertyType === 'warehouse' ? Math.max(1, b.bathrooms) : b.bathrooms,
       stories: propertyType === 'home' ? b.stories : 1,
     }))
     setStep('brief')
@@ -76,7 +79,9 @@ export default function DreamWizard() {
         <h1 className="font-semibold text-3xl text-slate-900 tracking-tight sm:text-4xl">
           {brief.propertyType === 'home'
             ? 'Shape your dream home'
-            : `Shape your dream ${PROPERTY_COPY[brief.propertyType].title.toLowerCase()}`}
+            : brief.propertyType === 'warehouse'
+              ? 'Shape your work / live space'
+              : `Shape your dream ${PROPERTY_COPY[brief.propertyType].title.toLowerCase()}`}
         </h1>
         <p className="mx-auto max-w-2xl text-slate-600 text-base leading-relaxed">
           Pick a property type, describe what matters, and preview a parametric 3D massing you can
@@ -136,7 +141,7 @@ export default function DreamWizard() {
               <span className="font-medium text-slate-700">Approx. square feet</span>
               <input
                 className="rounded-lg border border-slate-200 px-3 py-2"
-                min={brief.propertyType === 'warehouse' ? 2000 : 400}
+                min={brief.propertyType === 'warehouse' ? 1200 : 400}
                 onChange={(e) =>
                   setBrief((b) => ({
                     ...b,
@@ -148,10 +153,12 @@ export default function DreamWizard() {
                 value={brief.squareFeet}
               />
             </label>
-            {brief.propertyType !== 'warehouse' && (
+            {(brief.propertyType !== 'warehouse' || PROPERTY_COPY.warehouse.maxBedrooms > 0) && (
               <>
                 <label className="flex flex-col gap-1.5 text-sm">
-                  <span className="font-medium text-slate-700">Bedrooms</span>
+                  <span className="font-medium text-slate-700">
+                    {brief.propertyType === 'warehouse' ? 'Bedrooms (living quarter)' : 'Bedrooms'}
+                  </span>
                   <input
                     className="rounded-lg border border-slate-200 px-3 py-2"
                     max={PROPERTY_COPY[brief.propertyType].maxBedrooms}
@@ -225,7 +232,11 @@ export default function DreamWizard() {
               <textarea
                 className="min-h-[88px] rounded-lg border border-slate-200 px-3 py-2"
                 onChange={(e) => setBrief((b) => ({ ...b, mustHaves: e.target.value }))}
-                placeholder="e.g. walk-in closet, double-height entry, loading dock…"
+                placeholder={
+                  brief.propertyType === 'warehouse'
+                    ? 'e.g. 12 ft roll-up to yard, mezzanine later, kiln vent, ADA bath…'
+                    : 'e.g. walk-in closet, double-height entry, south-facing studio…'
+                }
                 value={brief.mustHaves}
               />
             </label>
@@ -281,6 +292,32 @@ export default function DreamWizard() {
           </div>
         </section>
       )}
+
+      <section className="rounded-2xl border border-slate-200 bg-white/80 px-5 py-4 text-sm text-slate-700 leading-relaxed shadow-sm">
+        <h2 className="font-semibold text-slate-900">What we are borrowing next</h2>
+        <p className="mt-1 text-slate-600">
+          Short list from other tools we are tracking in{' '}
+          <code className="rounded bg-slate-100 px-1 text-xs">docs/ROADMAP.md</code>.
+        </p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong className="font-medium text-slate-800">Plancio-style chat brief</strong> — describe
+            the space in plain language (optional Architect MCP).
+          </li>
+          <li>
+            <strong className="font-medium text-slate-800">Luw.ai-style validation</strong> — door-swing
+            and clearance checks after generate.
+          </li>
+          <li>
+            <strong className="font-medium text-slate-800">OpenPlan3D-style exports</strong> — PDF /
+            DXF via Pascal editor handoff.
+          </li>
+          <li>
+            <strong className="font-medium text-slate-800">Live-work tuning</strong> — dimension overlays
+            between studio and living quarter (not rack or inventory math).
+          </li>
+        </ul>
+      </section>
     </div>
   )
 }

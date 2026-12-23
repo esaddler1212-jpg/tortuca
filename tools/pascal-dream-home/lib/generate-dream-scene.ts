@@ -42,7 +42,7 @@ function footprintMeters(brief: DreamBrief): { width: number; depth: number; hei
     home: 1.35,
     apartment: 1.55,
     condo: 1.45,
-    warehouse: 2.4,
+    warehouse: 1.85,
   }
   const ratio = aspect[brief.propertyType]
   const width = Math.sqrt(areaM2 * ratio)
@@ -51,7 +51,7 @@ function footprintMeters(brief: DreamBrief): { width: number; depth: number; hei
     home: brief.stories > 1 ? 5.5 : 3,
     apartment: 2.75,
     condo: 3,
-    warehouse: 7.5,
+    warehouse: 5.5,
   }
   return { width, depth, height: heightByType[brief.propertyType] }
 }
@@ -62,14 +62,7 @@ function interiorWalls(
   depth: number,
 ): { start: Vec2; end: Vec2; label?: string }[] {
   if (brief.propertyType === 'warehouse') {
-    const officeW = Math.min(8, width * 0.28)
-    const officeD = Math.min(7, depth * 0.32)
-    const x0 = -width / 2 + 0.4
-    const z0 = -depth / 2 + 0.4
-    return [
-      { start: [x0 + officeW, z0], end: [x0 + officeW, z0 + officeD], label: 'office wall' },
-      { start: [x0, z0 + officeD], end: [x0 + officeW, z0 + officeD], label: 'office wall' },
-    ]
+    return workLiveDividers(brief, width, depth)
   }
 
   const dividers: { start: Vec2; end: Vec2; label?: string }[] = []
@@ -119,6 +112,42 @@ function interiorWalls(
   return dividers
 }
 
+/** Enclosed living quarter in a front corner; studio stays open behind it. */
+function workLiveCorner(width: number, depth: number) {
+  const x0 = -width / 2 + 0.35
+  const z0 = -depth / 2 + 0.35
+  const liveW = Math.min(Math.max(10, width * 0.36), width * 0.45)
+  const liveD = Math.min(Math.max(9, depth * 0.34), depth * 0.42)
+  return { x0, z0, x1: x0 + liveW, z1: z0 + liveD, liveW, liveD }
+}
+
+function workLiveDividers(
+  brief: DreamBrief,
+  width: number,
+  depth: number,
+): { start: Vec2; end: Vec2; label?: string }[] {
+  const corner = workLiveCorner(width, depth)
+  const dividers: { start: Vec2; end: Vec2; label?: string }[] = [
+    { start: [corner.x1, corner.z0], end: [corner.x1, corner.z1], label: 'living shell' },
+    { start: [corner.x0, corner.z1], end: [corner.x1, corner.z1], label: 'living shell' },
+  ]
+
+  const beds = Math.max(0, Math.min(brief.bedrooms, 2))
+  if (beds >= 1) {
+    const bedSplitX = corner.x0 + corner.liveW * 0.55
+    dividers.push({
+      start: [bedSplitX, corner.z0],
+      end: [bedSplitX, corner.z1 - corner.liveD * 0.38],
+      label: 'bedroom',
+    })
+  }
+  if (brief.bathrooms > 0) {
+    const bathZ = corner.z0 + corner.liveD * 0.58
+    dividers.push({ start: [corner.x0, bathZ], end: [corner.x1, bathZ], label: 'bath' })
+  }
+  return dividers
+}
+
 function roomZones(brief: DreamBrief, width: number, depth: number, levelId: string): ZoneNode[] {
   const zones: ZoneNode[] = []
   const x0 = -width / 2
@@ -128,30 +157,80 @@ function roomZones(brief: DreamBrief, width: number, depth: number, levelId: str
   const hallwayZ = z0 + depth * 0.38
 
   if (brief.propertyType === 'warehouse') {
+    const corner = workLiveCorner(width, depth)
     zones.push(
       ZoneNode.parse({
-        id: 'zone_dream_main',
+        id: 'zone_dream_studio',
         parentId: levelId,
-        name: 'Work floor',
+        name: 'Studio / shop',
         spaceRole: 'room',
         enclosureStatus: 'enclosed',
-        polygon: ring(x0 + 0.2, z0 + 0.2, x1 - 0.2, z1 - 0.2),
+        polygon: ring(corner.x1 + 0.15, z0 + 0.2, x1 - 0.2, z1 - 0.2),
         floor: { elevation: 0 },
       }),
     )
-    const officeW = Math.min(8, width * 0.28)
-    const officeD = Math.min(7, depth * 0.32)
     zones.push(
       ZoneNode.parse({
-        id: 'zone_dream_office',
+        id: 'zone_dream_living',
         parentId: levelId,
-        name: 'Office nook',
+        name: 'Living',
         spaceRole: 'room',
         enclosureStatus: 'enclosed',
-        polygon: ring(x0 + 0.3, z0 + 0.3, x0 + officeW, z0 + officeD),
+        polygon: ring(corner.x0 + 0.1, corner.z0 + 0.1, corner.x1 - 0.1, corner.z1 - 0.1),
         floor: { elevation: 0 },
       }),
     )
+    if (brief.bedrooms > 0) {
+      const bedSplitX = corner.x0 + corner.liveW * 0.55
+      zones.push(
+        ZoneNode.parse({
+          id: 'zone_dream_bed',
+          parentId: levelId,
+          name: brief.bedrooms > 1 ? 'Bedrooms' : 'Bedroom',
+          spaceRole: 'room',
+          enclosureStatus: 'enclosed',
+          polygon: ring(bedSplitX + 0.08, corner.z0 + 0.15, corner.x1 - 0.12, corner.z1 - 0.12),
+          floor: { elevation: 0 },
+        }),
+      )
+      zones.push(
+        ZoneNode.parse({
+          id: 'zone_dream_kitchen',
+          parentId: levelId,
+          name: 'Kitchen / lounge',
+          spaceRole: 'room',
+          enclosureStatus: 'enclosed',
+          polygon: ring(corner.x0 + 0.12, corner.z0 + 0.15, bedSplitX - 0.05, corner.z1 - 0.12),
+          floor: { elevation: 0 },
+        }),
+      )
+    } else {
+      zones.push(
+        ZoneNode.parse({
+          id: 'zone_dream_kitchen',
+          parentId: levelId,
+          name: 'Kitchen / lounge',
+          spaceRole: 'room',
+          enclosureStatus: 'enclosed',
+          polygon: ring(corner.x0 + 0.12, corner.z0 + 0.15, corner.x1 - 0.12, corner.z1 - 0.12),
+          floor: { elevation: 0 },
+        }),
+      )
+    }
+    if (brief.bathrooms > 0) {
+      const bathZ = corner.z0 + corner.liveD * 0.58
+      zones.push(
+        ZoneNode.parse({
+          id: 'zone_dream_bath',
+          parentId: levelId,
+          name: 'Bath',
+          spaceRole: 'room',
+          enclosureStatus: 'enclosed',
+          polygon: ring(corner.x0 + 0.12, corner.z0 + 0.15, corner.x1 - 0.12, bathZ - 0.05),
+          floor: { elevation: 0 },
+        }),
+      )
+    }
     return zones
   }
 
@@ -263,15 +342,16 @@ export function generateDreamScene(brief: DreamBrief): DreamSceneGraph {
   )
 
   const southWall = exteriorWalls[0]!
+  const isWorkLive = brief.propertyType === 'warehouse'
   const entryDoor = DoorNode.parse({
     id: 'door_dream_entry',
     parentId: southWall.id,
     wallId: southWall.id,
-    width: brief.propertyType === 'warehouse' ? 3.5 : 1.05,
-    height: brief.propertyType === 'warehouse' ? 3.2 : 2.1,
-    position: [0, brief.propertyType === 'warehouse' ? 1.6 : 1.05, 0],
-    doorCategory: brief.propertyType === 'warehouse' ? 'garage' : 'interior',
-    doorType: brief.propertyType === 'warehouse' ? 'garage-rollup' : 'hinged',
+    width: isWorkLive ? 1.2 : 1.05,
+    height: 2.1,
+    position: [isWorkLive ? -width * 0.22 : 0, 1.05, 0],
+    doorCategory: isWorkLive ? 'interior' : 'interior',
+    doorType: 'hinged',
     swingDirection: 'inward',
   })
   southWall.children = [...(southWall.children ?? []), entryDoor.id]
