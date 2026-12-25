@@ -210,6 +210,7 @@ import {
 } from './tokyo-map';
 import { TOKYO_FF_GARAGE_LABEL, tokyoVehicleForLandmark } from './tokyo-ff-cars';
 import { FLIGHT_LEG1_SEC, FLIGHT_TOTAL_SEC, TOKYO_FOG, createFlightPlane, flightPose, type FlightRun } from './tokyo-flight';
+import { applyDayNightCycle, tickDayNightCycle, type DayNightCycle } from './day-night-cycle';
 import { NIGHT_FOG } from './night-palette';
 
 export type GameSession = {
@@ -221,7 +222,7 @@ function scriptInstance(ent: Entity, name: string): unknown {
   return (ent.script as unknown as Record<string, unknown> | undefined)?.[name];
 }
 
-export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSession {
+export function startGameSession(app: AppBase, speedEl: HTMLElement, dayNight: DayNightCycle): GameSession {
   const ui = wireGameUi();
   let progress = loadProgress();
   let player: PlayerVehicle | null = null;
@@ -247,6 +248,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
   let playerBaseEngineForce = 5200;
   let exhaustGain = 1;
   let worldTime = 0;
+  let dayNightExposure = 0.55;
   let cpmRuntime = freshCpmRuntime();
   let sprintRuntime = freshSprintRuntime();
   let taxiRuntime = freshTaxiRuntime();
@@ -1088,6 +1090,10 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     if (!ent) return;
 
     worldTime += dt;
+    if (!inTokyo) {
+      tickDayNightCycle(dayNight, dt);
+      dayNightExposure = applyDayNightCycle(dayNight).exposure;
+    }
     updateAmbientTraffic(dt, settings.showTraffic);
     updateFreewayTrafficDrones(dt, settings.showTraffic);
     updateHubStreetTraffic(dt, settings.showTraffic);
@@ -1114,12 +1120,13 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     app.scene.fogStart = rainFx.fogStart;
     app.scene.fogEnd = rainFx.fogEnd;
     const tunnelD = Math.hypot(posTrack.x - CALDECOTT.x, posTrack.z - CALDECOTT.z);
+    const weatherExposure = rainFx.exposure * (dayNightExposure / 0.55);
     if (tunnelD < 100) {
       const tunnelT = 1 - tunnelD / 100;
       app.scene.fogEnd = rainFx.fogEnd * (1 - tunnelT * 0.5);
-      app.scene.exposure = rainFx.exposure - tunnelT * 0.24;
+      app.scene.exposure = weatherExposure - tunnelT * 0.24;
     } else {
-      app.scene.exposure = rainFx.exposure;
+      app.scene.exposure = weatherExposure;
     }
 
     const aerial = progress.activeVehicleId ? isAerialVehicle(progress.activeVehicleId) : false;
@@ -1684,6 +1691,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
       vistaName: vistaNear?.vista.name ?? null,
       vistaPulse: waterT,
       district: district ?? undefined,
+      timeOfDay: inTokyo ? undefined : dayNight.timeOfDay,
       atSafehouse: Boolean(nearSh),
       homeSafehouseName: resolveHomeSafehouse(progress).name,
       serviceSafehouseName: serviceHouse?.name,

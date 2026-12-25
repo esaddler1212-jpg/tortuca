@@ -39,6 +39,8 @@ export type HudSnapshot = {
   vistaPulse?: number;
   nearGarageReplay?: boolean;
   district?: DistrictId;
+  /** 0–1 day-night clock (midnight → sunrise → noon → sunset). */
+  timeOfDay?: number;
   atSafehouse?: boolean;
   homeSafehouseName?: string;
   serviceSafehouseName?: string;
