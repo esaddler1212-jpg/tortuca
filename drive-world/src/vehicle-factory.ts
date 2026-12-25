@@ -10,6 +10,7 @@ import { CRAFT_VEHICLE_IDS, getVehicleSpec } from './vehicle-catalog';
 import { attachCraftVehicleMesh } from './craft-vehicle-mesh';
 import { appliedTuning, mergeCustomization, type VehicleCustomization } from './vehicle-customization';
 import { attachVehicleLights, type VehicleLights } from './vehicle-lights';
+import { applyAutomotiveClearCoat } from './vehicle-clear-coat';
 import { attachVehicleGltf, hasGltfForVehicle } from './vehicle-gltf';
 
 const wheelDefs = [
@@ -26,7 +27,7 @@ function chassisMaterial(tuning: ReturnType<typeof appliedTuning>): StandardMate
   paint.emissiveIntensity = tuning.emissiveIntensity;
   paint.metalness = 0.4;
   paint.gloss = 0.6;
-  paint.update();
+  applyAutomotiveClearCoat(paint);
   return paint;
 }
 
@@ -267,7 +268,10 @@ export function createPlayerVehicle(
         radius: 0.38 * Math.sqrt(scaleWheel) * tuning.wheelScale,
         width: 0.32,
         frictionSlip: tuning.frictionSlip,
-        suspensionStiffness: 12
+        suspensionStiffness: 18,
+        suspensionDamping: 2.7,
+        suspensionCompression: 5.1,
+        suspensionRestLength: 0.36
       }
     });
     const wy = def.pos.y - tuning.rideDrop;
@@ -297,6 +301,9 @@ export function createPlayerVehicle(
   vehicle.setLocalPosition(position.x, position.y, position.z);
   vehicle.setEulerAngles(0, yawDeg, 0);
 
+  const bodyShell = new Entity('body-shell');
+  vehicle.addChild(bodyShell);
+
   const cx = spec.chassis.x;
   const cy = spec.chassis.y;
   const cz = spec.chassis.z;
@@ -317,9 +324,9 @@ export function createPlayerVehicle(
   }
 
   if (useGltfBody) {
-    attachVehicleGltf(vehicle, vehicleId, tuning);
+    attachVehicleGltf(bodyShell, vehicleId, tuning);
   } else if (useCraftBody) {
-    attachCraftVehicleMesh(vehicle, vehicleId, custom);
+    attachCraftVehicleMesh(bodyShell, vehicleId, custom);
   }
 
   if (tuning.underglowIntensity > 0.05) {
@@ -339,7 +346,7 @@ export function createPlayerVehicle(
       range: 6,
       castShadows: false
     });
-    vehicle.addChild(glow);
+    bodyShell.addChild(glow);
   }
 
   if (tuning.spoilerScale > 0.42) {
@@ -347,7 +354,7 @@ export function createPlayerVehicle(
     spoiler.setLocalScale(cx * tuning.spoilerScale, 0.05 + tuning.spoilerScale * 0.04, 0.28 + tuning.spoilerScale * 0.2);
     spoiler.setLocalPosition(0, cy * 2.05 - tuning.rideDrop, -cz * 0.78);
     spoiler.addComponent('render', { type: 'box', material: paint });
-    vehicle.addChild(spoiler);
+    bodyShell.addChild(spoiler);
   }
   if (tuning.stripeIntensity > 0.08) {
     const stripeMat = paint.clone() as StandardMaterial;
@@ -362,7 +369,7 @@ export function createPlayerVehicle(
     stripe.setLocalScale(cx * 1.02, 0.035, 0.05);
     stripe.setLocalPosition(0, cy * 1.6 - tuning.rideDrop, cz * 0.05);
     stripe.addComponent('render', { type: 'box', material: stripeMat });
-    vehicle.addChild(stripe);
+    bodyShell.addChild(stripe);
   }
 
   if (!useGltfBody) {
@@ -371,19 +378,19 @@ export function createPlayerVehicle(
       wing.setLocalScale(0.15, 0.08, 1.6);
       wing.setLocalPosition(0, 0.75 - tuning.rideDrop, 0);
       wing.addComponent('render', { type: 'box', material: paint });
-      vehicle.addChild(wing);
+      bodyShell.addChild(wing);
     } else if (vehicleId.startsWith('region-vallejo') || vehicleId.includes('ute')) {
       const rack = new Entity('bed-rack');
       rack.setLocalScale(0.9, 0.12, 0.55);
       rack.setLocalPosition(0, 1.05 - tuning.rideDrop, -cz * 0.45);
       rack.addComponent('render', { type: 'box', material: paint });
-      vehicle.addChild(rack);
+      bodyShell.addChild(rack);
     } else if (vehicleId.startsWith('region-')) {
       const spoiler = new Entity('spoiler');
       spoiler.setLocalScale(cx * 1.1, 0.06, 0.35);
       spoiler.setLocalPosition(0, cy * 2.2 - tuning.rideDrop, -cz * 0.72);
       spoiler.addComponent('render', { type: 'box', material: paint });
-      vehicle.addChild(spoiler);
+      bodyShell.addChild(spoiler);
     }
   }
 
@@ -397,16 +404,16 @@ export function createPlayerVehicle(
       w.addChild(rim);
     }
   });
-  vehicle.addChild(chassis);
-  vehicle.addChild(cabin);
+  bodyShell.addChild(chassis);
+  bodyShell.addChild(cabin);
   if (
     vehicleId === 'bonus-gotham-knight' ||
     vehicleId === 'bonus-scarlet-five' ||
     vehicleId.startsWith('legend-')
   ) {
-    attachLegendAccents(vehicle, vehicleId, paint, cx, cz, tuning.rideDrop);
+    attachLegendAccents(bodyShell, vehicleId, paint, cx, cz, tuning.rideDrop);
   }
-  const lights = attachVehicleLights(vehicle);
+  const lights = attachVehicleLights(bodyShell);
   app.root.addChild(vehicle);
   return { entity: vehicle, lights };
 }

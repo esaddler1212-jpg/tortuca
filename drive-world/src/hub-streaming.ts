@@ -1,9 +1,11 @@
-import { Color, Entity, StandardMaterial, type AppBase } from 'playcanvas';
+import { Entity, type AppBase } from 'playcanvas';
 
 import { CITY_HUBS, pointInCityHub, type CityHub } from './city-map-registry';
 import { getDistrictMaterials } from './build-districts';
 import { startHubChunkBuild, tickHubChunkBuild, hubChunkBuildActive } from './build-hub-chunked';
 import { hillOffsetM } from './bay-terrain';
+import { accentFromColor, attachModularFacadeKit } from './modular-facade-kit';
+import { BAY_WINDOW_LIGHTS, hash2 } from './night-palette';
 import { DISTRICTS } from './world-config';
 
 /** Hubs along the opening Waymo path + home base. */
@@ -12,15 +14,6 @@ const BOOTSTRAP_HUB_IDS = new Set(['peninsula-sfo', 'peninsula-mid', 'sf-downtow
 const builtHubIds = new Set<string>();
 const pendingBuildIds = new Set<string>();
 const shellRoots = new Map<string, Entity>();
-
-const SHELL_MAT = (() => {
-  const m = new StandardMaterial();
-  m.diffuse = new Color(0.05, 0.06, 0.09);
-  m.emissive = new Color(0.12, 0.22, 0.42);
-  m.emissiveIntensity = 0.35;
-  m.update();
-  return m;
-})();
 
 function hubDistance(px: number, pz: number, hub: CityHub): number {
   return Math.hypot(px - hub.centerX, pz - hub.centerZ);
@@ -42,10 +35,22 @@ function ensureHubShell(app: AppBase, hub: CityHub): void {
   for (let i = 0; i < 10; i++) {
     const ang = (i / 10) * Math.PI * 2;
     const h = 28 + (i % 3) * 14;
+    const sx = hub.centerX + Math.sin(ang) * ring;
+    const sz = hub.centerZ + Math.cos(ang) * ring;
     const block = new Entity('shell-tower');
-    block.setLocalScale(10, h, 10);
+    const footprint = 10;
+    block.setLocalScale(footprint, h, footprint);
     block.setLocalPosition(Math.sin(ang) * ring, h * 0.5, Math.cos(ang) * ring);
-    block.addComponent('render', { type: 'box', material: SHELL_MAT });
+    const matIndex = Math.floor(hash2(sx, sz) * BAY_WINDOW_LIGHTS.length);
+    attachModularFacadeKit(app, block, {
+      seedX: sx,
+      seedZ: sz,
+      width: footprint,
+      height: h,
+      depth: footprint,
+      accent: accentFromColor(BAY_WINDOW_LIGHTS[matIndex]!),
+      detail: 'shell'
+    });
     root.addChild(block);
   }
   app.root.addChild(root);

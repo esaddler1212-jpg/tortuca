@@ -1,14 +1,5 @@
-import {
-  BLEND_NORMAL,
-  CULLFACE_BACK,
-  Color,
-  Entity,
-  Mesh,
-  MeshInstance,
-  StandardMaterial,
-  Vec3,
-  type AppBase
-} from 'playcanvas';
+import { Color, Entity, Mesh, MeshInstance, StandardMaterial, Vec3, type AppBase } from 'playcanvas';
+import { attachModularFacadeKit } from '../../drive-world/src/modular-facade-kit';
 import { DISTRICTS, WORLD_HALF_M, type DistrictSpec } from './districts';
 import { isGlobeMode } from './globe-coords';
 import type { QualityTier } from './quality-tier';
@@ -102,25 +93,36 @@ function skipChance(tier: QualityTier): number {
   return 0.36;
 }
 
-function stylizeSkylineMaterial(
-  mat: StandardMaterial,
+function placeSkylineBlock(
+  app: AppBase,
+  root: Entity,
+  x: number,
+  z: number,
+  yBase: number,
+  mul: number,
   accent: [number, number, number],
-  seed: number
+  entitySuffix: string
 ): void {
-  const shade = 0.82 + (seed % 17) * 0.01;
-  mat.diffuse = new Color(accent[0] * shade, accent[1] * shade, accent[2] * shade);
-  const lit = seed > 0.35 && seed < 0.92;
-  mat.emissive = new Color(
-    accent[0] * (lit ? 0.55 : 0.18),
-    accent[1] * (lit ? 0.62 : 0.2),
-    accent[2] * (lit ? 0.85 : 0.28)
-  );
-  mat.emissiveIntensity = lit ? 0.75 : 0.28;
-  mat.metalness = 0.1;
-  mat.gloss = lit ? 0.48 : 0.32;
-  mat.cull = CULLFACE_BACK;
-  mat.blendType = BLEND_NORMAL;
-  mat.update();
+  const r = hash2(x, z);
+  const w = 18 + r * 22;
+  const h = (14 + hash2(z, x) * 90) * mul;
+  const depth = 16 + hash2(x + z, x - z) * 20;
+  const shade = 0.85 + hash2(x * 2, z * 2) * 0.15;
+  const ent = new Entity(`bld-${entitySuffix}-${x}-${z}`);
+  ent.setLocalPosition(x, yBase + h / 2, z);
+  ent.setLocalScale(w, h, depth);
+  attachModularFacadeKit(app, ent, {
+    seedX: x,
+    seedZ: z,
+    width: w,
+    height: h,
+    depth,
+    accent: [accent[0] * shade, accent[1] * shade, accent[2] * shade],
+    bounceProfile: 'battleworld'
+  });
+  root.addChild(ent);
+  const cost = Math.round((w * h * depth) / 80 + 50_000);
+  destructibles.push({ entity: ent, costUsd: cost, intact: true, w, h, d: depth });
 }
 
 function buildDistrictSkylinePatch(
@@ -136,22 +138,9 @@ function buildDistrictSkylinePatch(
       if (ox * ox + oz * oz > d.radiusM * d.radiusM) continue;
       const x = d.center.x + ox;
       const z = d.center.z + oz;
-      const mul = d.skylineMul;
       const r = hash2(x, z);
       if (r < skipBelow) continue;
-      const w = 18 + r * 22;
-      const h = (14 + hash2(z, x) * 90) * mul;
-      const depth = 16 + hash2(x + z, x - z) * 20;
-      const ent = new Entity(`bld-${d.id}-${x}-${z}`);
-      ent.setLocalPosition(x, yBase + h / 2, z);
-      ent.setLocalScale(w, h, depth);
-      const mat = new StandardMaterial();
-      stylizeSkylineMaterial(mat, d.accent, r);
-      const mesh = makeBoxMesh(app, 1, 1, 1);
-      ent.addComponent('render', { meshInstances: [new MeshInstance(mesh, mat)] });
-      root.addChild(ent);
-      const cost = Math.round((w * h * depth) / 80 + 50_000);
-      destructibles.push({ entity: ent, costUsd: cost, intact: true, w, h, d: depth });
+      placeSkylineBlock(app, root, x, z, yBase, d.skylineMul, d.accent, d.id);
     }
   }
 }
@@ -179,20 +168,8 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
         const r = hash2(x, z);
         if (!dist && r < 0.68) continue;
         if (dist && r < skipBelow) continue;
-        const w = 18 + r * 22;
-        const h = (14 + hash2(z, x) * 90) * mul;
-        const depth = 16 + hash2(x + z, x - z) * 20;
-        const ent = new Entity(`bld-${x}-${z}`);
-        ent.setLocalPosition(x, h / 2, z);
-        ent.setLocalScale(w, h, depth);
-        const mat = new StandardMaterial();
         const accent = dist?.accent ?? [0.25, 0.28, 0.32];
-        stylizeSkylineMaterial(mat, accent, r);
-        const mesh = makeBoxMesh(app, 1, 1, 1);
-        ent.addComponent('render', { meshInstances: [new MeshInstance(mesh, mat)] });
-        root.addChild(ent);
-        const cost = Math.round((w * h * depth) / 80 + 50_000);
-        destructibles.push({ entity: ent, costUsd: cost, intact: true, w, h, d: depth });
+        placeSkylineBlock(app, root, x, z, 0, mul, accent, 'flat');
       }
     }
   } else {
@@ -205,14 +182,18 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
     const yBase = isGlobeMode() ? d.center.y : 0;
     const home = new Entity(`home-${d.id}`);
     const towerH = 120 * d.skylineMul;
+    const homeFoot = 40;
     home.setLocalPosition(d.center.x, yBase + towerH / 2, d.center.z);
-    home.setLocalScale(40, towerH, 40);
-    const hm = new StandardMaterial();
-    hm.emissive = new Color(d.accent[0] * 0.55, d.accent[1] * 0.55, d.accent[2] * 0.55);
-    hm.diffuse = new Color(d.accent[0], d.accent[1], d.accent[2]);
-    hm.update();
-    const mesh = makeBoxMesh(app, 1, 1, 1);
-    home.addComponent('render', { meshInstances: [new MeshInstance(mesh, hm)] });
+    home.setLocalScale(homeFoot, towerH, homeFoot);
+    attachModularFacadeKit(app, home, {
+      seedX: d.center.x + 17,
+      seedZ: d.center.z + 23,
+      width: homeFoot,
+      height: towerH,
+      depth: homeFoot,
+      accent: [d.accent[0], d.accent[1], d.accent[2]],
+      bounceProfile: 'battleworld'
+    });
     root.addChild(home);
 
     const pad = new Entity(`pad-${d.id}`);

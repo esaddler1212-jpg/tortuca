@@ -101,6 +101,13 @@ Vehicle.prototype.initialize = function () {
 
     this.nitroMul = 1;
     this.brakingVisual = false;
+    this.bodyShell = this.entity.findByName('body-shell');
+    this.bodyHeave = 0;
+    this.bodyHeaveVel = 0;
+    this.bodyRoll = 0;
+    this.bodyRollVel = 0;
+    this.bodyPitch = 0;
+    this.bodyPitchVel = 0;
 
     this.on('vehicle:controls', function (steering, throttle) {
         this.steering = pc.math.lerp(this.steering, steering * this.maxSteering, 0.3);
@@ -160,10 +167,72 @@ Vehicle.prototype.update = function (dt) {
       wheel.setPosition(p.x(), p.y(), p.z());
       wheel.setRotation(q.x(), q.y(), q.z(), q.w());
     }
+
+    this.updateBodyShellMotion(dt, vehicle, numWheels);
   } catch (e) {
     this.engineForce = 0;
     this.brakingForce = this.maxBrakingForce;
   }
+};
+
+Vehicle.prototype.springChannel = function (current, vel, target, dt, stiffness, damping) {
+  var err = target - current;
+  vel += (err * stiffness - vel * damping) * dt;
+  current += vel * dt;
+  return { current: current, vel: vel };
+};
+
+/** Visual body lean / dive / heave — wheels stay on the raycast suspension. */
+Vehicle.prototype.updateBodyShellMotion = function (dt, vehicle, numWheels) {
+  var shell = this.bodyShell;
+  if (!shell) return;
+
+  var compressSum = 0;
+  var compressN = 0;
+  for (var w = 0; w < numWheels; w++) {
+    var wi = vehicle.getWheelInfo(w);
+    if (!wi) continue;
+    var ray = wi.get_m_raycastInfo();
+    if (!ray || !ray.get_m_isInContact()) continue;
+    var rest = wi.get_m_suspensionRestLength();
+    var len = ray.get_m_suspensionLength();
+    compressSum += (rest - len) / Math.max(0.08, rest);
+    compressN++;
+  }
+  var compress = compressN > 0 ? compressSum / compressN : 0;
+  var heaveTarget = pc.math.clamp(compress * 0.14, -0.06, 0.12);
+  var heaveSpring = this.springChannel(this.bodyHeave, this.bodyHeaveVel, heaveTarget, dt, 38, 9);
+  this.bodyHeave = heaveSpring.current;
+  this.bodyHeaveVel = heaveSpring.vel;
+
+  var rb = this.entity.rigidbody;
+  var lateral = 0;
+  if (rb) {
+    var vel = rb.linearVelocity;
+    var right = this.entity.right;
+    lateral = vel.x * right.x + vel.y * right.y + vel.z * right.z;
+  }
+  var rollTarget =
+    this.steering * 0.11 + pc.math.clamp(lateral * 0.014, -0.085, 0.085);
+  var pitchTarget = 0;
+  if (this.brakingVisual) {
+    pitchTarget = 0.052;
+  } else if (this.engineForce < -50) {
+    pitchTarget = -0.022;
+  } else if (this.engineForce > 50 && this.speed > 8) {
+    pitchTarget = -0.012;
+  }
+
+  var rollSpring = this.springChannel(this.bodyRoll, this.bodyRollVel, rollTarget, dt, 32, 7.5);
+  this.bodyRoll = rollSpring.current;
+  this.bodyRollVel = rollSpring.vel;
+  var pitchStiff = this.brakingVisual ? 48 : 28;
+  var pitchSpring = this.springChannel(this.bodyPitch, this.bodyPitchVel, pitchTarget, dt, pitchStiff, 8);
+  this.bodyPitch = pitchSpring.current;
+  this.bodyPitchVel = pitchSpring.vel;
+
+  shell.setLocalPosition(0, this.bodyHeave, 0);
+  shell.setLocalEulerAngles(this.bodyPitch * pc.math.RAD_TO_DEG, 0, -this.bodyRoll * pc.math.RAD_TO_DEG);
 };
 
 
