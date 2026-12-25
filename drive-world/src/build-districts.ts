@@ -2,6 +2,7 @@ import { Color, Entity, StandardMaterial, Vec3, type AppBase } from 'playcanvas'
 
 import { CITY_HUBS, pointInCityHub, type CityHub } from './city-map-registry';
 import { hillOffsetM } from './bay-terrain';
+import { registerShopSignEmissive, registerWindowEmissive, windowOccupancyFromHash } from './night-emissive';
 import { BAY_WINDOW_LIGHTS, hash2 } from './night-palette';
 import { nearHubStreetGrid, tooCloseToFreeway } from './street-utils';
 import { DISTRICTS, FREEWAY_ROUTES, FREEWAY_WIDTH_M, type DistrictId, type DistrictSpec } from './world-config';
@@ -79,11 +80,13 @@ function buildHubDistrict(app: AppBase, hub: CityHub, spec: DistrictSpec, materi
         const height =
           (spec.heightMin + hash2(z, x) * (spec.heightMax - spec.heightMin)) * spec.heightMul;
         const matIndex = Math.floor(hash2(x + height, z) * BAY_WINDOW_LIGHTS.length);
+        const windowMat = materials[matIndex]!.clone() as StandardMaterial;
+        registerWindowEmissive(windowMat, 0.75, windowOccupancyFromHash(x, z));
 
         const tower = new Entity(`${hub.id}-${Math.round(x)}-${Math.round(z)}`);
         tower.setLocalScale(footprint, height, footprint);
         tower.setPosition(x, groundY + height * 0.5, z);
-        tower.addComponent('render', { type: 'box', material: materials[matIndex] });
+        tower.addComponent('render', { type: 'box', material: windowMat });
         tower.addComponent('collision', {
           type: 'box',
           halfExtents: new Vec3(footprint / 2, height / 2, footprint / 2)
@@ -101,8 +104,7 @@ function addDistrictSign(app: AppBase, spec: DistrictSpec, x: number, z: number)
   pole.setPosition(x, 8, z);
   const signMat = new StandardMaterial();
   signMat.emissive = new Color(0.2, 0.55, 0.95);
-  signMat.emissiveIntensity = 0.9;
-  signMat.update();
+  registerShopSignEmissive(signMat, 0.9);
   pole.addComponent('render', { type: 'box', material: signMat });
   app.root.addChild(pole);
 }

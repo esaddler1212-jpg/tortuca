@@ -13,6 +13,7 @@ import { loadSettings } from './game-settings';
 import { LANDMARKS } from './landmark-registry';
 import { crossingForHub } from './street-name-registry';
 import { NAMED_STREETS } from './street-registry';
+import { registerRoadDeckMaterial } from './wet-road-reflections';
 import {
   ARTERIAL_STREET_WIDTH_M,
   GRID_STREET_WIDTH_M,
@@ -58,6 +59,8 @@ function streetMaterials(): StreetMaterials {
   plaza.emissiveIntensity = 0.15;
   plaza.update();
 
+  registerRoadDeckMaterial(asphalt);
+  registerRoadDeckMaterial(arterial);
   return { asphalt, line, arterial, plaza };
 }
 

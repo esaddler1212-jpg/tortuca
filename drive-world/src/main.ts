@@ -49,6 +49,9 @@ import { setMasterVolume, setSfxVolume } from './game-audio';
 import { tryMergeCloudOnBoot } from './game-cloud-save';
 import { preloadAllVehicleModels, preloadBootVehicleModels, preloadGarageStarterModels } from './vehicle-gltf';
 import { mountReactHud } from './hud/mount';
+import { applyDayNightCycle, createDayNightCycle } from './day-night-cycle';
+import { applyNightEmissive } from './night-emissive';
+import { installWetRoadReflections } from './wet-road-reflections';
 import { NIGHT_AMBIENT, NIGHT_SKY } from './night-palette';
 import { WORLD_HALF_M } from './world-config';
 
@@ -159,17 +162,18 @@ void placeFreewayRoadProps(app);
 void placeSuburbanKenneyProps(app);
 void placeOsmLandmarkMarkers(app);
 
-const moon = new Entity('moon');
-moon.addComponent('light', {
+const baseShadowDistance = isIOS() ? 80 : 140;
+const sunLight = new Entity('sun-light');
+sunLight.addComponent('light', {
   type: 'directional',
   color: new Color(0.45, 0.5, 0.75),
   intensity: 0.22,
   castShadows: !isIOS(),
-  shadowDistance: isIOS() ? 80 : 140,
+  shadowDistance: baseShadowDistance,
   shadowResolution: isIOS() ? 512 : 1024
 });
-moon.setEulerAngles(55, 30, 0);
-app.root.addChild(moon);
+sunLight.setEulerAngles(55, 30, 0);
+app.root.addChild(sunLight);
 
 const camera = new Entity('camera');
 camera.addComponent('camera', {
@@ -179,7 +183,11 @@ camera.addComponent('camera', {
 });
 app.root.addChild(camera);
 
-startGameSession(app, speedEl);
+const dayNight = createDayNightCycle(app, sunLight, camera, baseShadowDistance);
+applyDayNightCycle(dayNight);
+applyNightEmissive(dayNight.timeOfDay);
+const wetRoad = installWetRoadReflections(app, camera, bootSettings.bayQualityPreset, bootSettings.coastalWeatherEnabled !== false);
+startGameSession(app, speedEl, dayNight, wetRoad);
 
 if (new URLSearchParams(location.search).has('cnDebug')) {
   let renders = 0;

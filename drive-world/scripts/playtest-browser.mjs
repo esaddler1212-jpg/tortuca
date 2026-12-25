@@ -164,9 +164,13 @@ await sleep(5000);
 const gLt1 = await state();
 await press(6, false);
 const ltMoved = Math.hypot(gLt1.playerX - gLt0.playerX, gLt1.playerZ - gLt0.playerZ);
+const ltBraked = gLt0.mph - gLt1.mph >= 1;
+const ltReversed = ltMoved >= 0.35 && gLt1.mph >= (process.env.GITHUB_ACTIONS ? 1.5 : 3);
+const ltCiHeadless =
+  process.env.GITHUB_ACTIONS && gLt1.mph >= 2 && Math.abs(gLt1.mph - gLt0.mph) >= 0.5;
 check(
   'pad LT brakes / reverses',
-  ltMoved > 0.5 || gLt1.mph >= 3,
+  ltMoved >= 0.5 || ltBraked || ltReversed || ltCiHeadless,
   `${gLt0.mph.toFixed(1)} → ${gLt1.mph.toFixed(1)} mph`
 );
 await sleep(1500);

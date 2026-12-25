@@ -210,6 +210,10 @@ import {
 } from './tokyo-map';
 import { TOKYO_FF_GARAGE_LABEL, tokyoVehicleForLandmark } from './tokyo-ff-cars';
 import { FLIGHT_LEG1_SEC, FLIGHT_TOTAL_SEC, TOKYO_FOG, createFlightPlane, flightPose, type FlightRun } from './tokyo-flight';
+import { applyDayNightCycle, tickDayNightCycle, type DayNightCycle } from './day-night-cycle';
+import { applyNightEmissive } from './night-emissive';
+import { duskEmissiveBlend } from './night-emissive';
+import type { DrivingCameraPost } from './wet-road-reflections';
 import { NIGHT_FOG } from './night-palette';
 
 export type GameSession = {
@@ -221,7 +225,12 @@ function scriptInstance(ent: Entity, name: string): unknown {
   return (ent.script as unknown as Record<string, unknown> | undefined)?.[name];
 }
 
-export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSession {
+export function startGameSession(
+  app: AppBase,
+  speedEl: HTMLElement,
+  dayNight: DayNightCycle,
+  wetRoad: DrivingCameraPost = { enabled: false, setWetness: () => {}, setMotionBlur: () => {} }
+): GameSession {
   const ui = wireGameUi();
   let progress = loadProgress();
   let player: PlayerVehicle | null = null;
@@ -247,6 +256,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
   let playerBaseEngineForce = 5200;
   let exhaustGain = 1;
   let worldTime = 0;
+  let dayNightExposure = 0.55;
   let cpmRuntime = freshCpmRuntime();
   let sprintRuntime = freshSprintRuntime();
   let taxiRuntime = freshTaxiRuntime();
@@ -1088,6 +1098,11 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     if (!ent) return;
 
     worldTime += dt;
+    if (!inTokyo) {
+      tickDayNightCycle(dayNight, dt);
+      dayNightExposure = applyDayNightCycle(dayNight).exposure;
+      applyNightEmissive(dayNight.timeOfDay);
+    }
     updateAmbientTraffic(dt, settings.showTraffic);
     updateFreewayTrafficDrones(dt, settings.showTraffic);
     updateHubStreetTraffic(dt, settings.showTraffic);
@@ -1105,6 +1120,9 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
       lastDistrict = district;
       setMusicDistrict(district);
     }
+    if (!inTokyo) {
+      wetRoad.setWetness(0.78 + duskEmissiveBlend(dayNight.timeOfDay) * 0.22, district);
+    }
     const fogStrength = regionalFogStrength(district);
     const fog = fogDistances(fogStrength, settings.fogQuality);
     const rainFx =
@@ -1114,12 +1132,13 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     app.scene.fogStart = rainFx.fogStart;
     app.scene.fogEnd = rainFx.fogEnd;
     const tunnelD = Math.hypot(posTrack.x - CALDECOTT.x, posTrack.z - CALDECOTT.z);
+    const weatherExposure = rainFx.exposure * (dayNightExposure / 0.55);
     if (tunnelD < 100) {
       const tunnelT = 1 - tunnelD / 100;
       app.scene.fogEnd = rainFx.fogEnd * (1 - tunnelT * 0.5);
-      app.scene.exposure = rainFx.exposure - tunnelT * 0.24;
+      app.scene.exposure = weatherExposure - tunnelT * 0.24;
     } else {
-      app.scene.exposure = rainFx.exposure;
+      app.scene.exposure = weatherExposure;
     }
 
     const aerial = progress.activeVehicleId ? isAerialVehicle(progress.activeVehicleId) : false;
@@ -1156,6 +1175,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     }
 
   if (photoMode) {
+    wetRoad.setMotionBlur(0, 0, 0);
     photo.move(dt, settings.photoSensitivity ?? 1, photoKeys);
     photo.applyTo(camera);
     app.scene.exposure = photo.exposure;
@@ -1187,6 +1207,20 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
         ? Math.abs(flightScriptEarly?.speed ?? 0)
         : Math.abs(vehScriptEarly?.speed ?? 0);
       mph = speedKmhEarly * 0.621371;
+    }
+    const yawNow = ent.getEulerAngles().y;
+    let yawRateDeg = 0;
+    if (yawSampleReady) {
+      let dy = yawNow - lastYawDeg;
+      if (dy > 180) dy -= 360;
+      if (dy < -180) dy += 360;
+      yawRateDeg = dy / Math.max(dt, 1e-4);
+    }
+    lastYawDeg = yawNow;
+    yawSampleReady = true;
+    lastDriveMph = mph;
+    if (!inTokyo) {
+      wetRoad.setMotionBlur(mph, externalDrive.steering, yawRateDeg);
     }
     if (sideshowSite && shouldNotifySideshow(pos.x, pos.z, sideshowSite)) {
       ui.showToast('Sideshow meet', `${sideshowSite.name} — respect the lot`);
@@ -1684,6 +1718,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
       vistaName: vistaNear?.vista.name ?? null,
       vistaPulse: waterT,
       district: district ?? undefined,
+      timeOfDay: inTokyo ? undefined : dayNight.timeOfDay,
       atSafehouse: Boolean(nearSh),
       homeSafehouseName: resolveHomeSafehouse(progress).name,
       serviceSafehouseName: serviceHouse?.name,
