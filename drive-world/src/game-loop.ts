@@ -213,7 +213,7 @@ import { FLIGHT_LEG1_SEC, FLIGHT_TOTAL_SEC, TOKYO_FOG, createFlightPlane, flight
 import { applyDayNightCycle, tickDayNightCycle, type DayNightCycle } from './day-night-cycle';
 import { applyNightEmissive } from './night-emissive';
 import { duskEmissiveBlend } from './night-emissive';
-import type { WetRoadController } from './wet-road-reflections';
+import type { DrivingCameraPost } from './wet-road-reflections';
 import { NIGHT_FOG } from './night-palette';
 
 export type GameSession = {
@@ -229,7 +229,7 @@ export function startGameSession(
   app: AppBase,
   speedEl: HTMLElement,
   dayNight: DayNightCycle,
-  wetRoad: WetRoadController = { enabled: false, setWetness: () => {} }
+  wetRoad: DrivingCameraPost = { enabled: false, setWetness: () => {}, setMotionBlur: () => {} }
 ): GameSession {
   const ui = wireGameUi();
   let progress = loadProgress();
@@ -1175,6 +1175,7 @@ export function startGameSession(
     }
 
   if (photoMode) {
+    wetRoad.setMotionBlur(0, 0, 0);
     photo.move(dt, settings.photoSensitivity ?? 1, photoKeys);
     photo.applyTo(camera);
     app.scene.exposure = photo.exposure;
@@ -1206,6 +1207,20 @@ export function startGameSession(
         ? Math.abs(flightScriptEarly?.speed ?? 0)
         : Math.abs(vehScriptEarly?.speed ?? 0);
       mph = speedKmhEarly * 0.621371;
+    }
+    const yawNow = ent.getEulerAngles().y;
+    let yawRateDeg = 0;
+    if (yawSampleReady) {
+      let dy = yawNow - lastYawDeg;
+      if (dy > 180) dy -= 360;
+      if (dy < -180) dy += 360;
+      yawRateDeg = dy / Math.max(dt, 1e-4);
+    }
+    lastYawDeg = yawNow;
+    yawSampleReady = true;
+    lastDriveMph = mph;
+    if (!inTokyo) {
+      wetRoad.setMotionBlur(mph, externalDrive.steering, yawRateDeg);
     }
     if (sideshowSite && shouldNotifySideshow(pos.x, pos.z, sideshowSite)) {
       ui.showToast('Sideshow meet', `${sideshowSite.name} — respect the lot`);

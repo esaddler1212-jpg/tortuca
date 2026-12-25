@@ -3,12 +3,16 @@ import type { AppBase, Entity, StandardMaterial } from 'playcanvas';
 import type { BayQualityPreset } from './bay-quality';
 import type { DistrictId } from './world-config';
 import { coastalRainDistrict } from './regional-weather';
+import { DrivingMotionBlurEffect, screenMotionVector } from './driving-motion-blur-effect';
 import { WetRoadSsrEffect } from './wet-road-ssr-effect';
 
-export type WetRoadController = {
+export type DrivingCameraPost = {
   setWetness: (strength: number, district: DistrictId | null) => void;
+  setMotionBlur: (mph: number, steer: number, yawRateDegPerSec: number) => void;
   enabled: boolean;
 };
+
+/** @deprecated */ export type WetRoadController = DrivingCameraPost;
 
 let roadDeckMaterials: StandardMaterial[] = [];
 
@@ -34,33 +38,47 @@ export function wetRoadStrengthForDistrict(
   return base;
 }
 
-export function installWetRoadReflections(
+export function installDrivingCameraPost(
   app: AppBase,
   camera: Entity,
   preset: BayQualityPreset,
   coastalWeatherEnabled: boolean
-): WetRoadController {
+): DrivingCameraPost {
   const cam = camera.camera;
   if (!cam) {
-    return { enabled: false, setWetness: () => {} };
+    return { enabled: false, setWetness: () => {}, setMotionBlur: () => {} };
   }
 
   if (preset === 'chromebook') {
     applyRoadWetnessMaterial(0.7);
-    return { enabled: false, setWetness: (s) => applyRoadWetnessMaterial(s) };
+    return {
+      enabled: false,
+      setWetness: (s) => applyRoadWetnessMaterial(s),
+      setMotionBlur: () => {}
+    };
   }
 
   cam.requestSceneColorMap(true);
-  const effect = new WetRoadSsrEffect(app.graphicsDevice);
-  effect.wetStrength = coastalWeatherEnabled ? 0.88 : 0.75;
-  cam.postEffects.addEffect(effect);
+  const wet = new WetRoadSsrEffect(app.graphicsDevice);
+  wet.wetStrength = coastalWeatherEnabled ? 0.88 : 0.75;
+  const motion = new DrivingMotionBlurEffect(app.graphicsDevice);
+  cam.postEffects.addEffect(wet);
+  cam.postEffects.addEffect(motion);
 
   return {
     enabled: true,
     setWetness(strength, district) {
       const s = wetRoadStrengthForDistrict(district, coastalWeatherEnabled) * strength;
-      effect.wetStrength = Math.max(0, Math.min(1, s));
+      wet.wetStrength = Math.max(0, Math.min(1, s));
       applyRoadWetnessMaterial(s);
+    },
+    setMotionBlur(mph, steer, yawRateDegPerSec) {
+      const { x, y, strength } = screenMotionVector(mph, steer, yawRateDegPerSec);
+      motion.velocityX = x;
+      motion.velocityY = y;
+      motion.strength = strength;
     }
   };
 }
+
+export const installWetRoadReflections = installDrivingCameraPost;
