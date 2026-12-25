@@ -1,14 +1,5 @@
-import {
-  BLEND_NORMAL,
-  CULLFACE_BACK,
-  Color,
-  Entity,
-  Mesh,
-  MeshInstance,
-  StandardMaterial,
-  Vec3,
-  type AppBase
-} from 'playcanvas';
+import { Color, Entity, Mesh, MeshInstance, StandardMaterial, Vec3, type AppBase } from 'playcanvas';
+import { attachModularFacadeKit } from '../../drive-world/src/modular-facade-kit';
 import { DISTRICTS, WORLD_HALF_M, type DistrictSpec } from './districts';
 import type { QualityTier } from './quality-tier';
 
@@ -127,15 +118,16 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
       const ent = new Entity(`bld-${x}-${z}`);
       ent.setLocalPosition(x, h / 2, z);
       ent.setLocalScale(w, h, d);
-      const mat = new StandardMaterial();
       const accent = dist?.accent ?? [0.25, 0.28, 0.32];
       const shade = 0.85 + hash2(x * 2, z * 2) * 0.15;
-      mat.diffuse = new Color(accent[0] * shade, accent[1] * shade, accent[2] * shade);
-      mat.cull = CULLFACE_BACK;
-      mat.blendType = BLEND_NORMAL;
-      mat.update();
-      const mesh = makeBoxMesh(app, 1, 1, 1);
-      ent.addComponent('render', { meshInstances: [new MeshInstance(mesh, mat)] });
+      attachModularFacadeKit(app, ent, {
+        seedX: x,
+        seedZ: z,
+        width: w,
+        height: h,
+        depth: d,
+        accent: [accent[0] * shade, accent[1] * shade, accent[2] * shade]
+      });
       root.addChild(ent);
       const cost = Math.round((w * h * d) / 80 + 50_000);
       destructibles.push({ entity: ent, costUsd: cost, intact: true, w, h, d });
@@ -146,13 +138,16 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
     const home = new Entity(`home-${d.id}`);
     const towerH = 120 * d.skylineMul;
     home.setLocalPosition(d.center.x, towerH / 2, d.center.z);
-    home.setLocalScale(40, towerH, 40);
-    const hm = new StandardMaterial();
-    hm.emissive = new Color(d.accent[0] * 0.55, d.accent[1] * 0.55, d.accent[2] * 0.55);
-    hm.diffuse = new Color(d.accent[0], d.accent[1], d.accent[2]);
-    hm.update();
-    const mesh = makeBoxMesh(app, 1, 1, 1);
-    home.addComponent('render', { meshInstances: [new MeshInstance(mesh, hm)] });
+    const homeFoot = 40;
+    home.setLocalScale(homeFoot, towerH, homeFoot);
+    attachModularFacadeKit(app, home, {
+      seedX: d.center.x + 17,
+      seedZ: d.center.z + 23,
+      width: homeFoot,
+      height: towerH,
+      depth: homeFoot,
+      accent: [d.accent[0], d.accent[1], d.accent[2]]
+    });
     root.addChild(home);
 
     const pad = new Entity(`pad-${d.id}`);

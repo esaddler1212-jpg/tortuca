@@ -4,6 +4,7 @@ import { CITY_HUBS, pointInCityHub, type CityHub } from './city-map-registry';
 import { hillOffsetM } from './bay-terrain';
 import { BAY_WINDOW_LIGHTS, hash2 } from './night-palette';
 import { nearHubStreetGrid, tooCloseToFreeway } from './street-utils';
+import { accentFromColor, attachModularFacadeKit } from './modular-facade-kit';
 import { DISTRICTS, FREEWAY_ROUTES, FREEWAY_WIDTH_M, type DistrictId, type DistrictSpec } from './world-config';
 
 const BUILDING_BASE = new Color(0.07, 0.075, 0.1);
@@ -83,12 +84,19 @@ function buildHubDistrict(app: AppBase, hub: CityHub, spec: DistrictSpec, materi
         const tower = new Entity(`${hub.id}-${Math.round(x)}-${Math.round(z)}`);
         tower.setLocalScale(footprint, height, footprint);
         tower.setPosition(x, groundY + height * 0.5, z);
-        tower.addComponent('render', { type: 'box', material: materials[matIndex] });
         tower.addComponent('collision', {
           type: 'box',
           halfExtents: new Vec3(footprint / 2, height / 2, footprint / 2)
         });
         tower.addComponent('rigidbody', { type: 'static' });
+        attachModularFacadeKit(app, tower, {
+          seedX: x,
+          seedZ: z,
+          width: footprint,
+          height,
+          depth: footprint,
+          accent: accentFromColor(BAY_WINDOW_LIGHTS[matIndex]!)
+        });
         app.root.addChild(tower);
       }
     }

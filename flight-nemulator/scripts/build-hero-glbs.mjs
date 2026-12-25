@@ -2,12 +2,25 @@
  * Procedural homage hero GLBs (Blockbench-style, CC0 first-party).
  * Run: node scripts/build-hero-glbs.mjs
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const heroesDir = join(root, '..', 'public', 'models', 'heroes');
+const REAL_GLB_BYTES = 6000;
+
+function writeGlbUnlessCc0(outPath, ...args) {
+  if (
+    existsSync(outPath) &&
+    statSync(outPath).size >= REAL_GLB_BYTES &&
+    process.env.FORCE_REGEN_HERO_GLB !== '1'
+  ) {
+    console.log(`skip ${outPath} (keeping CC0 mesh ${statSync(outPath).size} bytes)`);
+    return;
+  }
+  writeGlb(outPath, ...args);
+}
 
 function boxIndices(base) {
   return [
@@ -79,7 +92,7 @@ function writeGlb(outPath, nodeName, positions, indices, posMin, posMax) {
     -0.16, 1.46, 0.16, 0.16, 1.46, 0.16, 0.16, 1.78, 0.16, -0.16, 1.78, 0.16
   ]);
   const indices = new Uint16Array([...boxIndices(0), ...boxIndices(8)]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'tin-aviator.glb'),
     'tin-aviator',
     positions,
@@ -104,7 +117,7 @@ function writeGlb(outPath, nodeName, positions, indices, posMin, posMax) {
     ...boxIndices(8),
     ...boxIndices(16)
   ]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'solar-apex.glb'),
     'solar-apex',
     positions,
@@ -133,7 +146,7 @@ function writeGlb(outPath, nodeName, positions, indices, posMin, posMax) {
     ...boxIndices(24),
     ...boxIndices(32)
   ]);
-  writeGlb(
+  writeGlbUnlessCc0(
     join(heroesDir, 'wall-crawler.glb'),
     'wall-crawler',
     positions,
