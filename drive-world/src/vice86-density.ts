@@ -1,6 +1,6 @@
 import type { BayQualityPreset } from './bay-quality';
 
-import { FREEWAY_DRONE_BUDGET } from './freeway-traffic-drones';
+import { FREEWAY_DRONE_BUDGET } from './freeway-lane-traffic-budget';
 
 /** Tier 6 — Vice ’86 “lived-in” read without new GLBs (neon + freeway silhouettes). */
 export function freewayDroneBudget(

@@ -4,7 +4,6 @@ import type { BayQualityPreset } from './bay-quality';
 import { hillOffsetM } from './bay-terrain';
 import { CRUISE_VISTAS } from './cruise-vistas';
 import { COLLECTIBLES } from './world-extras';
-import { FREEWAY_101, FREEWAY_880, FREEWAY_I80 } from './world-config';
 
 /** Switchback blocks — Lombard-inspired. */
 export function buildLombardStreet(app: AppBase): void {
@@ -46,90 +45,12 @@ export function buildCollectibles(app: AppBase): void {
   }
 }
 
-type TrafficCar = { root: Entity; path: { x: number; z: number }[]; seg: number; t: number; speed: number };
+/** Legacy hook — freeway/hub convoys use spline lane traffic (`freeway-lane-traffic`, `hub-street-traffic`). */
+export function spawnAmbientTraffic(_app: AppBase, _preset: BayQualityPreset = 'balanced'): void {}
 
-const traffic: TrafficCar[] = [];
+export function forEachAmbientTrafficPosition(_fn: (x: number, z: number, key: string) => void): void {}
 
-type TrafficLoop = { path: { x: number; z: number }[]; cars: number; speed: number };
-
-function pathFromFreeway(waypoints: { x: number; z: number }[], start: number, end: number) {
-  return waypoints.slice(start, end).map((p) => ({ x: p.x, z: p.z }));
-}
-
-export function spawnAmbientTraffic(app: AppBase, preset: BayQualityPreset = 'balanced'): void {
-  for (const car of traffic) car.root.destroy();
-  traffic.length = 0;
-
-  const loops: TrafficLoop[] =
-    preset === 'chromebook'
-      ? [
-          { path: pathFromFreeway(FREEWAY_I80, 5, 9), cars: 2, speed: 0.11 },
-          { path: pathFromFreeway(FREEWAY_880, 4, 8), cars: 2, speed: 0.1 }
-        ]
-      : preset === 'lush'
-      ? [
-          { path: pathFromFreeway(FREEWAY_I80, 3, 12), cars: 5, speed: 0.15 },
-          { path: pathFromFreeway(FREEWAY_880, 2, 10), cars: 4, speed: 0.12 },
-          { path: pathFromFreeway(FREEWAY_101, 1, 9), cars: 3, speed: 0.11 }
-        ]
-      : [
-          { path: pathFromFreeway(FREEWAY_I80, 4, 10), cars: 4, speed: 0.13 },
-          { path: pathFromFreeway(FREEWAY_880, 3, 9), cars: 3, speed: 0.11 },
-          { path: pathFromFreeway(FREEWAY_101, 2, 8), cars: 2, speed: 0.1 }
-        ];
-
-  const mat = new StandardMaterial();
-  mat.diffuse = new Color(0.5, 0.52, 0.55);
-  mat.emissive = new Color(0.2, 0.5, 0.65);
-  mat.emissiveIntensity = 0.2;
-  mat.update();
-
-  let idx = 0;
-  for (const loop of loops) {
-    if (loop.path.length < 2) continue;
-    for (let i = 0; i < loop.cars; i++) {
-      const root = new Entity(`traffic-${idx++}`);
-      root.setLocalScale(1.6, 0.55, 2.2);
-      root.addComponent('render', { type: 'box', material: mat });
-      app.root.addChild(root);
-      traffic.push({
-        root,
-        path: loop.path,
-        seg: i % Math.max(1, loop.path.length - 1),
-        t: i * 0.18,
-        speed: loop.speed + i * 0.01
-      });
-    }
-  }
-}
-
-export function forEachAmbientTrafficPosition(fn: (x: number, z: number, key: string) => void): void {
-  for (const car of traffic) {
-    const p = car.root.getPosition();
-    fn(p.x, p.z, car.root.name);
-  }
-}
-
-export function updateAmbientTraffic(dt: number, enabled: boolean): void {
-  if (!enabled) return;
-  for (const car of traffic) {
-    if (car.path.length < 2) continue;
-    car.t += car.speed * dt;
-    if (car.t >= 1) {
-      car.t = 0;
-      car.seg = (car.seg + 1) % (car.path.length - 1);
-    }
-    const a = car.path[car.seg];
-    const b = car.path[car.seg + 1];
-    const x = a.x + (b.x - a.x) * car.t;
-    const z = a.z + (b.z - a.z) * car.t;
-    const y = hillOffsetM(x, z) + 1.5;
-    car.root.setPosition(x, y, z);
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    car.root.setEulerAngles(0, (Math.atan2(dx, dz) * 180) / Math.PI, 0);
-  }
-}
+export function updateAmbientTraffic(_dt: number, _enabled: boolean): void {}
 
 export function buildCruiseVistas(app: AppBase): void {
   const rail = new StandardMaterial();
