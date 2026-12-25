@@ -228,6 +228,7 @@ import { placeDistrictKenneyModular, placeDistrictKenneySkyline, placeKenneyLand
 import { buildDistrictRimLights } from './build-district-rim-lights';
 import { placeWorldGachaTowns } from './build-city-worldgacha';
 import { UNIVERSE_LABEL, UNIVERSE_RIM_RGB, universeForDistrict } from './battleworld-districts';
+import { applyGlobalBounceScene } from '../../drive-world/src/global-illumination-bounce';
 import {
   applyBattleworldUniverseFog,
   applyBattleworldUniverseSky,
@@ -372,6 +373,7 @@ export async function startGame(app: AppBase): Promise<void> {
   app.root.addChild(root);
 
   await applySkyEnvironment(app, tier);
+  applyGlobalBounceScene(app, 'battleworld');
   const weatherMood = await fetchBayWeatherMood();
   applyWeatherMood(app, weatherMood);
 

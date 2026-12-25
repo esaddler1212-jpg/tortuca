@@ -126,7 +126,8 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
         width: w,
         height: h,
         depth: d,
-        accent: [accent[0] * shade, accent[1] * shade, accent[2] * shade]
+        accent: [accent[0] * shade, accent[1] * shade, accent[2] * shade],
+        bounceProfile: 'battleworld'
       });
       root.addChild(ent);
       const cost = Math.round((w * h * d) / 80 + 50_000);
@@ -146,7 +147,8 @@ export function buildMetropolis(app: AppBase, root: Entity, opts: BuildCityOptio
       width: homeFoot,
       height: towerH,
       depth: homeFoot,
-      accent: [d.accent[0], d.accent[1], d.accent[2]]
+      accent: [d.accent[0], d.accent[1], d.accent[2]],
+      bounceProfile: 'battleworld'
     });
     root.addChild(home);
 

@@ -48,6 +48,7 @@ import { setMasterVolume, setSfxVolume } from './game-audio';
 import { tryMergeCloudOnBoot } from './game-cloud-save';
 import { preloadAllVehicleModels, preloadBootVehicleModels, preloadGarageStarterModels } from './vehicle-gltf';
 import { mountReactHud } from './hud/mount';
+import { applyGlobalBounceScene } from './global-illumination-bounce';
 import { NIGHT_AMBIENT, NIGHT_SKY } from './night-palette';
 import { WORLD_HALF_M } from './world-config';
 
@@ -126,6 +127,7 @@ window.addEventListener('drive-world:settings', (ev) => {
 });
 
 app.scene.ambientLight = NIGHT_AMBIENT.clone();
+applyGlobalBounceScene(app, 'city-nights');
 app.scene.exposure = 0.55;
 app.scene.fogStart = 60;
 app.scene.fogEnd = Math.min(2200, WORLD_HALF_M * 0.85);
