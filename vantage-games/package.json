@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "build:with-console": "node scripts/bundle-console.mjs && npm run build",
     "bundle-console": "node scripts/bundle-console.mjs",
+    "console:analyze": "npm run vantage:console-analyze --prefix ..",
     "preview": "vite preview"
   },
   "dependencies": {

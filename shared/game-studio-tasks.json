@@ -1,69 +1,123 @@
 {
   "version": 1,
-  "sprintId": "season-3-kickoff",
-  "sprintGoal": "First season-3 pass: ghost leaderboards, live room-goal smoke, tier-2 art audit, couch QA on preview.",
-  "updatedAt": "2026-11-26T05:12:00.000Z",
+  "sprintId": "season-3-completion",
+  "sprintGoal": "Gamedev-skills audit: finish family couch on vantagegames1 (CC0 visuals) + close API/content gaps from VANTAGEGAMES_COMPLETION_AUDIT.md",
+  "updatedAt": "2026-12-16T20:00:00.000Z",
   "tasks": [
     {
-      "id": "wh-s3-01",
+      "id": "wh-audit-01",
       "assignee": "woodhouse",
       "status": "active",
-      "title": "Hold season-3 standup: one Paperclip status report per developer",
-      "verify": "Each role has active task; block duplicate Cloud agents on same task",
-      "doc": "docs/PAPERCLIP_VANTAGEGAME_STUDIO.md",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "Paperclip: file completion-audit issues; dedupe agents per task id",
+      "verify": "tools/paperclip/completion-audit-issues.md mirrored in Paperclip",
+      "doc": "docs/VANTAGEGAMES_COMPLETION_AUDIT.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
     },
     {
       "id": "cn-s3-ghost",
       "assignee": "nightshift",
+      "status": "done",
+      "title": "Local ghost sprint top-3 boards (localStorage save)",
+      "verify": "npm run test:landmark-sprint-board",
+      "doc": "docs/VANTAGEGAMES_COMPLETION_AUDIT.md",
+      "completedAt": "2026-11-26T20:00:00.000Z",
+      "note": "landmarkSprintTop3 + minimap roster suffix"
+    },
+    {
+      "id": "trust-s3-01",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "Trustfund MVP spec only (no gameplay code)",
+      "verify": "drive-world/research/findings/2026-11-26-trustfund-mvp.md",
+      "completedAt": "2026-11-26T20:00:00.000Z"
+    },
+    {
+      "id": "cn-p2-oracle",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "CN-P2-01: Nudge Chase Center vs Oracle Park overlap",
+      "verify": "npm run test:city-nights-complete",
+      "doc": "docs/CITY_NIGHTS_COMPLETE.md",
+      "completedAt": "2026-11-26T21:00:00.000Z"
+    },
+    {
+      "id": "cn-complete-gate",
+      "assignee": "nightshift",
+      "status": "done",
+      "title": "City Nights completion gate + GAME_STUDIOS skills",
+      "verify": "npm run test:city-nights-complete",
+      "doc": "docs/CITY_NIGHTS_COMPLETE.md",
+      "completedAt": "2026-11-26T21:00:00.000Z"
+    },
+    {
+      "id": "cn-s4-trust-code",
+      "assignee": "nightshift",
       "status": "active",
-      "title": "Async ghost sprint leaderboards (local top-3 per circuit)",
-      "verify": "cd drive-world && npm run test:wiring; new check or playtest asserts HUD board",
-      "doc": "docs/CITY_NIGHTS_PEER_COMPARISON.md",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "Trustfund: no code until owner asks (spec only)",
+      "verify": "2026-11-26-trustfund-mvp.md unchanged scope",
+      "doc": "drive-world/research/findings/2026-11-26-trustfund-mvp.md"
     },
     {
       "id": "bw-s3-room",
       "assignee": "skyring",
       "status": "active",
-      "title": "Room-goal live POST smoke (Netlify preview URL)",
-      "verify": "scripts/smoke-battleworld-room-goal.mjs against DEPLOY_PRIME_URL",
-      "doc": "docs/BROWSER_VISUAL_DEPLOY.md",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "BW-V2-02: Room-goal live POST smoke on alfred2",
+      "verify": "npm run smoke:room-goal",
+      "doc": "docs/VANTAGE_GAMES_DEPLOY.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
     },
     {
-      "id": "kiln-s3-tier2",
+      "id": "bw-audit-glb",
+      "assignee": "skyring",
+      "status": "pending",
+      "title": "BW-V2-01: Hero GLB backlog plan (CC0 / procedural only)",
+      "verify": "flight-nemulator/public/models/CREDITS.md section",
+      "doc": "docs/FLIGHT_NEMULATOR.md"
+    },
+    {
+      "id": "kiln-s3-cc0",
       "assignee": "kiln",
       "status": "active",
-      "title": "Tier-2 visual gap audit (City Nights + Battleworld)",
-      "verify": "drive-world/research/findings/*-tier2-visual.md committed",
+      "title": "CC0 hero/minis install + vantagegames1 visual findings",
+      "verify": "bash tools/gamedev-resources/install-free-packs.sh --hero-minis",
       "doc": "docs/VISUAL_UPGRADE_TIERS.md",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "startedAt": "2026-11-26T20:00:00.000Z"
     },
     {
-      "id": "mix-s3-loud",
+      "id": "mix-cn-p2-music",
       "assignee": "mixdown",
       "status": "active",
-      "title": "ACE + Tokyo flight bed loudness audit (targets in doc)",
-      "verify": "docs/CITY_NIGHTS_CONSOLE_FEEL.md music section updated",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "CN-P2-02: CC0 night loops + family loudness in console-feel",
+      "verify": "docs/CITY_NIGHTS_CONSOLE_FEEL.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
     },
     {
       "id": "gate-s3-couch",
       "assignee": "gatekeeper",
+      "status": "done",
+      "title": "Couch pass vantagegames1 + audit checklist rows",
+      "verify": "npm run gatekeeper:vantagegames1",
+      "doc": "docs/GATEKEEPER_VANTAGEGAMES1.md",
+      "startedAt": "2026-11-26T20:00:00.000Z",
+      "completedAt": "2026-12-02T02:48:00.000Z",
+      "note": "PV-4 HTTP green; portrait browser smoke; findings 2026-12-02-couch-vantagegames1.md"
+    },
+    {
+      "id": "gate-s4-ci",
+      "assignee": "gatekeeper",
       "status": "active",
-      "title": "Couch pass on main Netlify preview (City Nights + Battleworld hub)",
-      "verify": "drive-world/research/findings/*-couch-season3.md",
-      "doc": "docs/COUCH_PASS_VISUAL.md",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "PR preview regression: vantagegames1 Netlify + root test:os gate",
+      "verify": "npm run gatekeeper:vantagegames1 && npm run test:vantage-production",
+      "doc": "docs/OS_FULL_AUDIT_2026-12.md",
+      "startedAt": "2026-12-16T20:00:00.000Z"
     },
     {
       "id": "lat-s3-wire",
       "assignee": "lattice",
       "status": "active",
-      "title": "Document preview env vars for room-goal + lattice POST smoke",
-      "verify": "docs/BROWSER_VISUAL_DEPLOY.md env table + npm run test:vantage-production",
-      "startedAt": "2026-11-26T05:12:00.000Z"
+      "title": "Two-site deploy doc + gamedev-skills bootstrap in UPSTREAM doc",
+      "verify": "docs/UPSTREAM_GAME_TOOLCHAIN.md",
+      "startedAt": "2026-11-26T20:00:00.000Z"
     }
   ]
 }

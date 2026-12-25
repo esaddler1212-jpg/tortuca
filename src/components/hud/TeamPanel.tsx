@@ -26,14 +26,22 @@ import {
 } from "../../../shared/gameStudioDevelopers";
 import { activeTaskFor } from "../../../shared/gameStudioTasks";
 import { gameStudioTasks } from "../../lib/gameFinishContext";
+import type { HubState } from "../../../shared/hub";
+import type { ShopifyStoreSnapshot } from "../../../shared/shopify";
+import { RevenueOsPanel } from "../RevenueOsPanel";
+import { authHeaders, ensureSession } from "../../lib/google";
 
 interface Props {
   timeZone: string;
   onOpenModule: (id: HudModuleId) => void;
   onAskSpecialist?: (id: IrisSpecialistId) => void;
+  hub?: HubState;
+  updateHub?: (fn: (h: HubState) => HubState) => void;
+  today?: string;
+  shopify?: ShopifyStoreSnapshot | null;
 }
 
-export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
+export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist, hub, updateHub, today, shopify }: Props) {
   const [last, setLast] = useState<IrisDelegateLog | null>(() => readLastDelegate());
   const [recent, setRecent] = useState<IrisDelegateLog[]>(() => readDelegateHistory().slice(0, 8));
   const [ops, setOps] = useState(() => teamEfficiencySummary(readDelegateHistory()));
@@ -79,7 +87,7 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         >
           <p className="font-mono text-[10px] uppercase tracking-widest text-cyan-400/70">{IRIS_CAPTAIN.title}</p>
           <p className="font-display text-lg text-cyan-100">{IRIS_CAPTAIN.name}</p>
-          <p className="text-[11px] text-cyan-100/60 mt-1">Iris answers most modules · Scout &amp; Scribe on delegate</p>
+          <p className="text-[11px] text-cyan-100/60 mt-1">Scout, Scribe, Ledger, Courier, Navigator &amp; Woodhouse on delegate</p>
         </div>
         <div className="relative mt-2 w-full max-w-md">
           <div className="absolute left-1/2 top-0 h-px w-[72%] -translate-x-1/2 bg-cyan-400/25" aria-hidden />
@@ -94,6 +102,10 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         </div>
       </div>
 
+      {hub && updateHub && today ? (
+        <RevenueOsPanel hub={hub} update={updateHub} today={today} shopify={shopify} compact onOpenModule={onOpenModule} />
+      ) : null}
+
       {ops && !ops.includes("no specialist delegates") ? (
         <div className="rounded-md border border-indigo-400/25 bg-indigo-950/20 px-3 py-2">
           <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-300/70">Woodhouse · duplicate guard</p>
@@ -105,6 +117,12 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
 
       <GameStudioCard />
 
+      <PlaybookPendingCard />
+
+      <JarvisFleetCard />
+
+      <OperatorShortcutsCard />
+
       {last ? (
         <div className="rounded-md border border-cyan-400/25 bg-black/35 px-3 py-2">
           <p className="font-mono text-[10px] uppercase tracking-wider text-cyan-400/60">Last delegate</p>
@@ -114,6 +132,9 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
             <span className="text-cyan-400/70">{formatDelegateAgo(last.at, timeZone)}</span>
           </p>
           {last.task ? <p className="text-xs text-alfred-mist mt-1 line-clamp-2">&ldquo;{last.task}&rdquo;</p> : null}
+          {last.report ? (
+            <p className="text-xs text-cyan-100/80 mt-2 line-clamp-3 border-t border-cyan-400/10 pt-2">{last.report}</p>
+          ) : null}
         </div>
       ) : (
         <p className="text-xs text-alfred-mist font-mono">No delegates yet — try &ldquo;Iris, have Scout research…&rdquo;</p>
@@ -130,6 +151,7 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
                 </span>
                 <span className="text-cyan-400/50"> · {formatDelegateAgo(e.at, timeZone)}</span>
                 {e.task ? <p className="text-alfred-mist line-clamp-1 mt-0.5">&ldquo;{e.task}&rdquo;</p> : null}
+                {e.report ? <p className="text-cyan-100/70 line-clamp-2 mt-0.5">{e.report}</p> : null}
               </li>
             ))}
           </ul>
@@ -148,6 +170,104 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist }: Props) {
         </ul>
       </div>
     </section>
+  );
+}
+
+function JarvisFleetCard() {
+  return (
+    <div className="rounded-md border border-amber-400/20 bg-amber-950/15 px-3 py-2 text-xs text-alfred-mist leading-relaxed">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300/70 mb-1">Three JARVIS stacks</p>
+      <ul className="list-disc pl-4 space-y-0.5">
+        <li>
+          <strong className="text-cyan-100/90">Iris PWA</strong> — chief of staff (this app)
+        </li>
+        <li>
+          <a href="https://github.com/isair/jarvis" className="text-cyan-400/80 hover:underline" target="_blank" rel="noopener noreferrer">
+            isair/jarvis
+          </a>{" "}
+          — Mac room voice (`npm run jarvis-isair:bootstrap`)
+        </li>
+        <li>
+          <code className="text-cyan-400/55">jarvis-os-v2</code> — Gemini desktop experiment
+        </li>
+        <li>
+          <code className="text-cyan-400/55">alfred-jarvis</code> — OpenJarvis on the iMac
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function OperatorShortcutsCard() {
+  return (
+    <div className="rounded-md border border-slate-400/25 bg-slate-950/25 px-3 py-2 text-xs text-alfred-mist">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-300/70">Operator shortcuts (Mac / VPS)</p>
+      <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-cyan-100/85">
+        <li>
+          <code>npx worldmonitor</code> — terminal situational dashboard
+        </li>
+        <li>
+          <code>npm run jarvis-isair:bootstrap</code> — local voice Jarvis
+        </li>
+        <li>
+          Self-host WM: <code>docs/SERVER_PLAN.md</code> · private <code>WORLDMONITOR_MCP_URL</code>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+function PlaybookPendingCard() {
+  const [pending, setPending] = useState<Array<{ id: string; fact: string; source: string }>>([]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        await ensureSession();
+        const res = await fetch("/api/user-data", { headers: authHeaders() });
+        if (!res.ok) return;
+        const data = (await res.json()) as { irisPlaybookPending?: Array<{ id: string; fact: string; source: string }> };
+        if (!cancelled) setPending(data.irisPlaybookPending ?? []);
+      } catch {
+        /* ignore */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const act = async (id: string, action: "accept" | "dismiss") => {
+    await ensureSession();
+    const res = await fetch("/api/iris-playbook-pending", {
+      method: "POST",
+      headers: { ...authHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action }),
+    });
+    if (res.ok) setPending((p) => p.filter((x) => x.id !== id));
+  };
+
+  if (!pending.length) return null;
+  return (
+    <div className="rounded-md border border-amber-400/30 bg-amber-950/20 px-3 py-2 space-y-2">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300/80">Playbook proposals</p>
+      <ul className="space-y-2">
+        {pending.map((p) => (
+          <li key={p.id} className="text-xs text-amber-50/90">
+            <p className="line-clamp-3">{p.fact}</p>
+            <p className="text-[10px] text-amber-200/50 mt-0.5">{p.source}</p>
+            <div className="flex gap-2 mt-1.5">
+              <button type="button" className="btn-ghost text-[10px] px-2 py-0.5" onClick={() => void act(p.id, "accept")}>
+                Remember
+              </button>
+              <button type="button" className="btn-ghost text-[10px] px-2 py-0.5" onClick={() => void act(p.id, "dismiss")}>
+                Dismiss
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

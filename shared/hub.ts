@@ -6,6 +6,9 @@
  */
 import type { Area } from "./planData";
 import { addDays, weekdayOfDay } from "./timezone";
+import type { VantageDebrief } from "./vantageDebrief";
+export type { VantageDebrief } from "./vantageDebrief";
+import type { RevenueOsState } from "./revenueOs";
 
 // ── The Feed ─────────────────────────────────────────────────────────────
 
@@ -311,8 +314,17 @@ export function lastWeight(log: GymLog, exerciseId: string, before: string): num
 
 // ── Money ────────────────────────────────────────────────────────────────
 
-export type MoneyCategory = Area | "Bills" | "Food" | "Gas" | "Gear" | "Other";
-export const INCOME_CATEGORIES: MoneyCategory[] = ["ECS", "Easy Supply", "2EASY", "Tortuga", "North Star", "Personal", "Other"];
+export type MoneyCategory = Area | "Bills" | "Food" | "Gas" | "Gear" | "Thumbnails" | "Other";
+export const INCOME_CATEGORIES: MoneyCategory[] = [
+  "ECS",
+  "Easy Supply",
+  "Thumbnails",
+  "2EASY",
+  "Tortuga",
+  "North Star",
+  "Personal",
+  "Other",
+];
 export const EXPENSE_CATEGORIES: MoneyCategory[] = ["Bills", "Food", "Gas", "Gear", "ECS", "Easy Supply", "2EASY", "Tortuga", "North Star", "Other"];
 const ECS_AREAS = new Set<MoneyCategory>(["ECS", "Easy Supply", "2EASY", "Tortuga", "North Star"]);
 
@@ -380,11 +392,17 @@ export interface HubState {
   /** null = default sources. */
   feeds: FeedSource[] | null;
   watchers: Watcher[];
+  /** @deprecated use account irisTopicMonitors on AlfredUserData */
+  topicMonitors?: Array<{ id: string; topic: string; createdAt: string }>;
   routine: GymDay[] | null;
   gymLog: GymLog;
   money: MoneyEntry[];
   revenueGoal: number;
+  /** Shopify launch checklist + thumbnail package prefs (see shared/revenueOs.ts). */
+  revenueOs?: RevenueOsState;
   memos: Memo[];
+  /** Latest Claude / Vantage Point daily debrief (paste or file). */
+  vantageDebrief?: VantageDebrief | null;
   links: { booking?: string; notes?: string };
   updatedAt: string;
 }
@@ -395,7 +413,7 @@ export const EMPTY_HUB: HubState = {
   routine: null,
   gymLog: {},
   money: [],
-  revenueGoal: REVENUE_LADDER[0],
+  revenueGoal: 2_000,
   memos: [],
   links: {},
   updatedAt: new Date(0).toISOString(),

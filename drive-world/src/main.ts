@@ -39,7 +39,8 @@ import { placeSuburbanKenneyProps } from './build-kenney-suburban';
 import { placeOsmLandmarkMarkers } from './build-osm-landmarks';
 import { startGameSession } from './game-loop';
 import { installOpenworldDevCommands } from './openworldjs/dev-commands';
-import { getHudSnapshot } from './game-bridge';
+import { getHudSnapshot, requestSkipWaymo } from './game-bridge';
+import { runCityNightsSelfTests } from './cn-self-tests';
 import { installMobileShell } from './install-mobile-shell';
 import { isIOS, recommendedPixelRatio } from './mobile-platform';
 import { applyFrameCap, applyResolutionScale, installRenderCap } from './console-graphics';
@@ -128,7 +129,9 @@ window.addEventListener('drive-world:settings', (ev) => {
 
 app.scene.ambientLight = NIGHT_AMBIENT.clone();
 applyGlobalBounceScene(app, 'city-nights');
-app.scene.exposure = 0.55;
+const lushRead =
+  bootSettings.bayQualityPreset === 'lush' || bootSettings.bayQualityPreset === 'console';
+app.scene.exposure = lushRead ? 0.62 : 0.55;
 app.scene.fogStart = 60;
 app.scene.fogEnd = Math.min(2200, WORLD_HALF_M * 0.85);
 
@@ -148,7 +151,7 @@ void preloadAllVehicleModels(app).catch(() => {
 });
 
 await preloadDeckPbr(app);
-void preloadBuildingPbr(app);
+await preloadBuildingPbr(app);
 await applyCityNightsSky(app, bootSettings);
 buildDrivingWorld(app);
 void placeDistrictKenneyProps(app);
@@ -162,7 +165,7 @@ const moon = new Entity('moon');
 moon.addComponent('light', {
   type: 'directional',
   color: new Color(0.45, 0.5, 0.75),
-  intensity: 0.22,
+  intensity: 0.27,
   castShadows: !isIOS(),
   shadowDistance: isIOS() ? 80 : 140,
   shadowResolution: isIOS() ? 512 : 1024
@@ -193,6 +196,8 @@ if (new URLSearchParams(location.search).has('cnDebug')) {
     app,
     renders: () => renders,
     ticks: () => ticks,
-    hud: getHudSnapshot
+    hud: getHudSnapshot,
+    runSelfTests: runCityNightsSelfTests,
+    skipCinematic: requestSkipWaymo
   };
 }

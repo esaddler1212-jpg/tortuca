@@ -8,10 +8,13 @@ import {
   clampIrisContext,
   DELEGATE_MAX_REPORT_CHARS,
   DELEGATE_MAX_TASK_CHARS,
+  formatRoomContext,
   IRIS_MAX_MEMORY_FACTS,
   matchesForget,
   normalizeAskTurns,
 } from "../../shared/agentGuardrails";
+import { shouldRecallPlaybookGated } from "../../shared/irisRecallGate";
+import { irisRoutingHint } from "../../shared/irisRoutingHint";
 import { MODEL, runIris } from "./_iris";
 import { consultSpecialist } from "./_irisSpecialists";
 import { lookupFlight } from "./_flight";
@@ -24,6 +27,13 @@ import { parseDelegateHistory, mergeDelegateHistories, toSyncedDelegateLog } fro
 import { loadUserData, resolveDataKey, saveUserData } from "./_userData";
 import { applyTierATools, tierABatchEmpty } from "./_tierAApply";
 import { tierAContextForIris } from "../../shared/tierAOps";
+import {
+  mergeOrAddMemory,
+  normalizeMemoryRecords,
+  playbookRecallBlock,
+  proposePlaybookMemory,
+} from "../../shared/irisPlaybook";
+import { worldMonitorContextForAsk } from "./_worldMonitor";
 
 /**
  * POST /api/ask: Iris's conversation brain (Claude). Signed-in only, capped
@@ -49,7 +59,15 @@ export const handler: Handler = async (event) => {
   const session = sessionId ? await getValidSession(sessionId) : null;
   if (!sessionId || !session) return json(401, { error: "Connect Google first so only you can talk to Iris." });
 
-  let body: { messages?: Turn[]; context?: string; timeZone?: string; lat?: number; lon?: number; delegateHistory?: unknown };
+  let body: {
+    messages?: Turn[];
+    context?: string;
+    timeZone?: string;
+    lat?: number;
+    lon?: number;
+    delegateHistory?: unknown;
+    roomContext?: string[];
+  };
   try {
     body = JSON.parse(event.body ?? "{}");
   } catch {
@@ -76,16 +94,35 @@ export const handler: Handler = async (event) => {
     // Iris's memory lives with the account's data (shared by phone and computer).
     const key = await resolveDataKey(sessionId);
     const accountData = await loadUserData(key);
-    const memory = (accountData?.irisMemory ?? []).map((m) => m.fact);
+    const memoryRecords = normalizeMemoryRecords(accountData?.irisMemory);
     const here = coords({ lat: String(body.lat ?? ""), lon: String(body.lon ?? "") });
     const delegateHistory = mergeDelegateHistories(accountData?.irisDelegateHistory, parseDelegateHistory(body.delegateHistory));
     const tierAHint = tierAContextForIris(accountData?.tierA);
-    const contextBlock = tierAHint ? `${body.context ?? ""}\n${tierAHint}` : body.context ?? "";
-    const { reply: text, todos, remember, forget, refused, module, specialist, delegateReport, delegateDeduped, usage, tierA } = await runIris(
+    const proactive =
+      accountData?.irisProactiveLine?.trim() && accountData.irisProactiveAt
+        ? `Proactive brief (${accountData.irisProactiveAt.slice(0, 10)}): ${accountData.irisProactiveLine.trim()}`
+        : "";
+    const lastUser = [...turns].reverse().find((t) => t.role === "user")?.content ?? "";
+    const playbook = shouldRecallPlaybookGated(turns, lastUser)
+      ? playbookRecallBlock(memoryRecords, lastUser)
+      : "";
+    const routing = irisRoutingHint(lastUser);
+    const room = formatRoomContext(Array.isArray(body.roomContext) ? body.roomContext : []);
+    const wmBlock = await worldMonitorContextForAsk(lastUser, who, tz);
+    const topicLines =
+      accountData?.irisTopicMonitorState &&
+      Object.entries(accountData.irisTopicMonitorState)
+        .filter(([, s]) => s.headline)
+        .slice(0, 4)
+        .map(([, s]) => `Topic watch: ${s.headline}`)
+        .join("\n");
+    const contextExtras = [proactive, playbook, routing, room, wmBlock, topicLines].filter(Boolean).join("\n");
+    const contextBlock = [body.context ?? "", tierAHint, contextExtras].filter(Boolean).join("\n");
+    const { reply: text, todos, remember, forget, refused, module, specialist, delegateReport, delegateDeduped, usage, tierA, taskMode, ritualId } = await runIris(
       client,
       turns,
       clampIrisContext(contextBlock),
-      memory,
+      memoryRecords,
       {
         trackFlight: async (flight) => (await lookupFlight(flight, tz, here.lat, here.lon)).spoken,
         consultSpecialist: async (input) => {
@@ -108,14 +145,21 @@ export const handler: Handler = async (event) => {
     if (refused) return json(200, { reply: "I can't help with that one, boss. Ask me something else?", todos: [] });
     if (remember.length || forget.length) {
       const latest = (await loadUserData(key)) ?? { updatedAt: new Date().toISOString() };
-      let facts = (latest.irisMemory ?? []).filter((m) => !forget.some((f) => matchesForget(m.fact, f)));
+      let records = normalizeMemoryRecords(latest.irisMemory).filter((m) => !forget.some((f) => matchesForget(m.fact, f)));
       for (const fact of remember) {
-        if (!facts.some((m) => m.fact.toLowerCase() === fact.toLowerCase())) {
-          facts.push({ id: `mem-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, fact, at: new Date().toISOString() });
-        }
+        const { list } = mergeOrAddMemory(records, fact);
+        records = list;
       }
-      facts = facts.slice(-IRIS_MAX_MEMORY_FACTS);
-      await saveUserData(key, { ...latest, irisMemory: facts });
+      records = records.slice(-IRIS_MAX_MEMORY_FACTS);
+      await saveUserData(key, { ...latest, irisMemory: records });
+    }
+    if (specialist === "scout" && delegateReport && !delegateDeduped) {
+      const latest = (await loadUserData(key)) ?? { updatedAt: new Date().toISOString() };
+      const snippet = delegateReport.slice(0, 180).replace(/\s+/g, " ").trim();
+      if (snippet.length > 40) {
+        const pending = proposePlaybookMemory(latest.irisPlaybookPending, `Scout brief takeaway: ${snippet}`, "scout");
+        await saveUserData(key, { ...latest, irisPlaybookPending: pending });
+      }
     }
     if (specialist && !delegateDeduped && isIrisSpecialistId(specialist)) {
       const latest = (await loadUserData(key)) ?? { updatedAt: new Date().toISOString() };
@@ -150,6 +194,8 @@ export const handler: Handler = async (event) => {
       specialist: specialist && typeof specialist === "string" ? specialist : undefined,
       delegateReport: delegateReport && !delegateDeduped ? delegateReport : undefined,
       deduped: delegateDeduped || undefined,
+      taskMode: taskMode !== "IDLE" ? taskMode : undefined,
+      ritualId: ritualId ?? undefined,
     });
   } catch (error) {
     await log(

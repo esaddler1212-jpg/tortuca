@@ -3,6 +3,7 @@ import { Color, Entity, StandardMaterial } from 'playcanvas';
 import type { VehicleCustomization } from './vehicle-customization';
 import { DEFAULT_CUSTOMIZATION, appliedTuning } from './vehicle-customization';
 import { getVehicleSpec } from './vehicle-catalog';
+import { applyAutomotiveClearCoat } from './vehicle-clear-coat';
 
 function mat(rgb: [number, number, number], em: [number, number, number], ei: number): StandardMaterial {
   const m = new StandardMaterial();
@@ -11,7 +12,7 @@ function mat(rgb: [number, number, number], em: [number, number, number], ei: nu
   m.emissiveIntensity = ei;
   m.metalness = 0.55;
   m.gloss = 0.45;
-  m.update();
+  applyAutomotiveClearCoat(m);
   return m;
 }
 

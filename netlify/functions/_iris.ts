@@ -9,6 +9,14 @@ import {
   IRIS_MAX_TODO_TITLE_CHARS,
   safeFact,
 } from "../../shared/agentGuardrails";
+import {
+  type IrisMemoryRecord,
+  memoryFactsForPrompt,
+  normalizeMemoryRecords,
+  taskModeFromTools,
+  type IrisTaskMode,
+} from "../../shared/irisPlaybook";
+import { ritualById, ritualIdsForTool } from "../../shared/workspaceRituals";
 import type { TierAToolBatch } from "./_tierAApply";
 import { emptyTierABatch } from "./_tierAApply";
 import type { CalendarProposalKind } from "../../shared/tierAOps";
@@ -72,7 +80,7 @@ export const TRACK_FLIGHT = {
 export const CONSULT_SPECIALIST = {
   name: "consult_specialist",
   description:
-    "Rare delegation only. Scout: live web business research (saves Hub memo). Scribe: create a pending email draft in Drafts. Do not use for inbox, today, vitals, plan, hub, meals, apps, or team — answer those from Right now yourself.",
+    "Delegate when needed. Scout: live business research (Hub memo). Scribe: email draft. Ledger/Courier/Navigator: structured excerpts from Right now. Woodhouse: duplicate-delegate check.",
   strict: true,
   input_schema: {
     type: "object" as const,
@@ -80,7 +88,7 @@ export const CONSULT_SPECIALIST = {
       specialist: {
         type: "string",
         enum: specialistEnumForTool(),
-        description: "scout or scribe only.",
+        description: "scout, scribe, ledger, courier, navigator, or woodhouse.",
       },
       task: { type: "string", description: "What you need them to do." },
       query: { type: "string", description: "Scout only: research question (defaults to task)." },
@@ -198,6 +206,43 @@ const FACT_TOOL = (name: "remember" | "forget", description: string, field: "fac
     additionalProperties: false,
   },
 });
+export const RECALL_PLAYBOOK = {
+  name: "recall_playbook",
+  description: "Fetch full text for playbook memory ids from the L0 recall list before acting on technical or ops tasks.",
+  strict: true,
+  input_schema: {
+    type: "object" as const,
+    properties: {
+      memory_ids: {
+        type: "array",
+        items: { type: "string" },
+        description: "Ids from Playbook recall lines, e.g. mem-abc.",
+      },
+    },
+    required: ["memory_ids"],
+    additionalProperties: false,
+  },
+};
+
+export const START_WORKSPACE_RITUAL = {
+  name: "start_workspace_ritual",
+  description:
+    "Start a workspace ritual: spoken checklist plus opening the first IRIS module. Use when E asks for coding mode, revenue hour, game studio, research block, or audit mode.",
+  strict: true,
+  input_schema: {
+    type: "object" as const,
+    properties: {
+      ritual: {
+        type: "string",
+        enum: ritualIdsForTool(),
+        description: "Ritual preset id.",
+      },
+    },
+    required: ["ritual"],
+    additionalProperties: false,
+  },
+};
+
 export const MEMORY_TOOLS = [
   FACT_TOOL("remember", "Save one lasting fact or preference about E for future conversations.", "fact"),
   FACT_TOOL("forget", "Forget remembered facts about something E asks you to forget.", "about"),
@@ -252,7 +297,7 @@ export async function runIris(
   client: Anthropic,
   turns: IrisTurn[],
   context: string,
-  memory: string[] = [],
+  memory: IrisMemoryRecord[] | string[] = [],
   tools: {
     trackFlight?: (flight: string) => Promise<string>;
     consultSpecialist?: (input: {
@@ -275,7 +320,16 @@ export async function runIris(
   delegateDeduped: boolean;
   usage: IrisTurnUsage;
   tierA: TierAToolBatch;
+  taskMode: IrisTaskMode;
+  ritualId: string | null;
+  rememberTypes: Array<{ fact: string; type?: string }>;
 }> {
+  const memoryRecords: IrisMemoryRecord[] =
+    memory.length && typeof memory[0] === "string"
+      ? normalizeMemoryRecords(
+          (memory as string[]).map((fact, i) => ({ id: `legacy-${i}`, fact, at: new Date().toISOString() })),
+        )
+      : (memory as IrisMemoryRecord[]);
   const messages: Anthropic.Beta.BetaMessageParam[] = turns.map((t) => ({ role: t.role, content: t.content }));
   const texts: string[] = [];
   const todos: IrisTodo[] = [];
@@ -287,6 +341,8 @@ export async function runIris(
   let specialist: IrisSpecialistId | null = null;
   let delegateReport: string | null = null;
   let delegateDeduped = false;
+  let ritualId: string | null = null;
+  const rememberTypes: Array<{ fact: string; type?: string }> = [];
   const usage: IrisTurnUsage = { model: MODEL, inTok: 0, outTok: 0, cacheRead: 0, cacheWrite: 0, searches: 0, fetches: 0, tools: [], hops: 0 };
   for (let hop = 0; hop < IRIS_MAX_HOPS; hop++) {
     const response = await client.beta.messages.create({
@@ -299,7 +355,14 @@ export async function runIris(
         { type: "text", text: PERSONA, cache_control: { type: "ephemeral" } },
         { type: "text", text: teamContextForIris(), cache_control: { type: "ephemeral" } },
         { type: "text", text: `Right now:\n${context.slice(0, IRIS_MAX_CONTEXT_CHARS)}` },
-        ...(memory.length ? [{ type: "text" as const, text: `What you remember about E:\n${memory.map((m) => `- ${m}`).join("\n")}` }] : []),
+        ...(memoryRecords.length
+          ? [
+              {
+                type: "text" as const,
+                text: `What you remember about E:\n${memoryFactsForPrompt(memoryRecords).map((m) => `- ${m}`).join("\n")}`,
+              },
+            ]
+          : []),
       ],
       tools: [
         ADD_TODO,
@@ -308,6 +371,8 @@ export async function runIris(
         PROPOSE_CALENDAR_CHANGE,
         PROPOSE_VOICE_CALL,
         OPEN_MODULE,
+        RECALL_PLAYBOOK,
+        START_WORKSPACE_RITUAL,
         ...(tools.trackFlight ? [TRACK_FLIGHT] : []),
         ...(tools.consultSpecialist ? [CONSULT_SPECIALIST] : []),
         ...MEMORY_TOOLS,
@@ -327,7 +392,23 @@ export async function runIris(
     usage.fetches += u?.server_tool_use?.web_fetch_requests ?? 0;
     for (const b of response.content) if (b.type === "tool_use") usage.tools.push(b.name);
     if (response.stop_reason === "refusal") {
-      return { reply: "", todos: [], remember: [], forget: [], searched, refused: true, module: null, specialist: null, delegateReport: null, delegateDeduped: false, usage, tierA: emptyTierABatch() };
+      return {
+        reply: "",
+        todos: [],
+        remember: [],
+        forget: [],
+        searched,
+        refused: true,
+        module: null,
+        specialist: null,
+        delegateReport: null,
+        delegateDeduped: false,
+        usage,
+        tierA: emptyTierABatch(),
+        taskMode: "IDLE",
+        ritualId: null,
+        rememberTypes: [],
+      };
     }
     for (const b of response.content) {
       if (b.type === "text") texts.push(b.text);
@@ -346,6 +427,15 @@ export async function runIris(
       } else if (b.type === "tool_use" && b.name === "open_module") {
         const id = String((b.input as { module?: unknown }).module ?? "").trim();
         if (HUD_MODULE_IDS.includes(id as (typeof HUD_MODULE_IDS)[number])) module = id;
+      } else if (b.type === "tool_use" && b.name === "start_workspace_ritual") {
+        const rid = String((b.input as { ritual?: unknown }).ritual ?? "").trim();
+        const ritual = ritualById(rid);
+        if (ritual) {
+          ritualId = ritual.id;
+          if (ritual.modules[0]) module = ritual.modules[0];
+        }
+      } else if (b.type === "tool_use" && b.name === "recall_playbook") {
+        /* result injected on tool_use round below */
       } else if (b.type === "tool_use" && b.name === "add_commitment") {
         const i = b.input as { promise?: unknown; owed_to?: unknown; due?: unknown };
         tierA.commitments.push({
@@ -407,7 +497,8 @@ export async function runIris(
     const needsClientRun = toolUses.some(
       (b) =>
         (b.name === "track_flight" && tools.trackFlight) ||
-        (b.name === "consult_specialist" && tools.consultSpecialist),
+        (b.name === "consult_specialist" && tools.consultSpecialist) ||
+        b.name === "recall_playbook",
     );
     if (response.stop_reason === "tool_use" && needsClientRun) {
       messages.push({ role: "assistant", content: response.content as Anthropic.Beta.BetaContentBlockParam[] });
@@ -420,6 +511,13 @@ export async function runIris(
           } catch {
             content = "The flight tracker isn't answering right now.";
           }
+        } else if (b.name === "recall_playbook") {
+          const ids = (b.input as { memory_ids?: unknown }).memory_ids;
+          const want = Array.isArray(ids) ? ids.map(String) : [];
+          const rows = memoryRecords.filter((m) => want.includes(m.id));
+          content = rows.length
+            ? rows.map((m) => `[${m.id}] (${m.type}) ${m.fact}`).join("\n")
+            : "No matching playbook entries.";
         } else if (b.name === "consult_specialist" && tools.consultSpecialist) {
           const i = b.input as { specialist?: unknown; task?: unknown; query?: unknown; area?: unknown };
           const id = String(i.specialist ?? "").trim();
@@ -456,5 +554,21 @@ export async function runIris(
     // Long search: hand the partial turn back so Claude picks up where it left off.
     messages.push({ role: "assistant", content: response.content as Anthropic.Beta.BetaContentBlockParam[] });
   }
-  return { reply: forVoice(texts.join(" ")), todos, remember, forget, searched, refused: false, module, specialist, delegateReport, delegateDeduped, usage, tierA };
+  return {
+    reply: forVoice(texts.join(" ")),
+    todos,
+    remember,
+    forget,
+    searched,
+    refused: false,
+    module,
+    specialist,
+    delegateReport,
+    delegateDeduped,
+    usage,
+    tierA,
+    taskMode: taskModeFromTools(usage.tools),
+    ritualId,
+    rememberTypes,
+  };
 }

@@ -36,8 +36,12 @@ function tintMeshes(root: Entity, color: [number, number, number]): void {
         const src = mi.material;
         if (!(src instanceof StandardMaterial)) continue;
         const m = src.clone() as StandardMaterial;
-        m.diffuse = new Color(color[0], color[1], color[2]);
-        m.emissive = new Color(color[0] * 0.2, color[1] * 0.2, color[2] * 0.2);
+        m.diffuse = new Color(
+          Math.min(1, color[0] * 0.55 + m.diffuse.r * 0.45),
+          Math.min(1, color[1] * 0.55 + m.diffuse.g * 0.45),
+          Math.min(1, color[2] * 0.55 + m.diffuse.b * 0.45)
+        );
+        m.emissive = new Color(color[0] * 0.12, color[1] * 0.12, color[2] * 0.12);
         m.update();
         mi.material = m;
       }
@@ -52,25 +56,21 @@ export async function attachHeroGltf(
   parent: Entity,
   heroId: string,
   color: [number, number, number]
-): Promise<Entity | null> {
+): Promise<boolean> {
   const url = glbPathForHero(heroId);
   const asset = await loadUrl(app, url);
-  if (!asset?.resource) return null;
+  if (!asset?.resource) return false;
 
   const resource = asset.resource as {
     instantiateRenderEntity?: (o?: object) => Entity;
   };
   const visual = resource.instantiateRenderEntity?.({ castShadows: true, receiveShadows: true });
-  if (!visual) return null;
+  if (!visual) return false;
 
   visual.name = 'hero-gltf';
-  visual.setLocalScale(1.35, 1.35, 1.35);
-  visual.setLocalPosition(0, -0.9, 0);
+  visual.setLocalScale(1.05, 1.05, 1.05);
+  visual.setLocalPosition(0, 0, 0);
   parent.addChild(visual);
   tintMeshes(visual, color);
-
-  const boxRender = parent.render;
-  if (boxRender) parent.removeComponent('render');
-
-  return visual;
+  return true;
 }

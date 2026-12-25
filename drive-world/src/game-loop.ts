@@ -97,8 +97,7 @@ import {
 import {
   applyDriveCamera,
   applyGarageInteriorCamera,
-  CAMERA_CYCLE,
-  cameraModeLabel
+  CAMERA_CYCLE
 } from './camera-profiles';
 import { activeSprintLabel, freshSprintRuntime, LANDMARK_SPRINTS, tickLandmarkSprint } from './landmark-sprints';
 import { sprintRivalGhostHud } from './sprint-rival-ghost';
@@ -162,8 +161,7 @@ import {
   createAutopilotCruisePreset,
   cycleAutopilotPreset,
   stepAutopilotCruise,
-  type AutopilotCruise,
-  type AutopilotPreset
+  type AutopilotCruise
 } from './autopilot-cruise';
 import {
   AUTOPILOT_VEHICLE_ID,
@@ -183,6 +181,8 @@ import {
   heatDecay,
   heatFromSpeedTrap
 } from './game-heat';
+import { createNearMissState, scanNearMiss } from './near-miss-boost';
+import { gatherTrafficTargets } from './traffic-targets';
 import { createPlayerVehicle, destroyPlayerVehicle, type PlayerVehicle } from './vehicle-factory';
 import { ensureVehicleModelLoaded, ensureVehicleModelsLoaded } from './vehicle-gltf';
 import type { GameSettings } from './game-settings';
@@ -238,7 +238,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
   setMasterVolume(settings.masterVolume);
   let photoMode = false;
   const photo = createPhotoCamera(new Vec3());
-  let lastPos = new Vec3();
+  const lastPos = new Vec3();
   let statsT = 0;
   let cloudSaveT = 0;
   let hubStreamT = 0;
@@ -256,6 +256,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
   let nitroCharge = 1;
   let nitroBoosting = false;
   let wasNitroBoosting = false;
+  let nearMissState = createNearMissState();
   let wasHeatHunted = false;
   let wasCopBoxChase = false;
   let wheelsOffGroundT = 0;
@@ -519,16 +520,21 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     refreshGarageUi();
   };
 
-  const beginAfterGaragePick = (vehicleId: string) => {
+  const beginAfterGaragePick = async (vehicleId: string) => {
     progress = chooseGarageCar(progress, vehicleId);
     ui.hideCarPicker();
     ui.setAutonomousMode(false);
     ui.setMission(missionTextForPhase('home', progress));
-    swapVehicle(vehicleId, safehouseSpawn(), 195);
-    ui.showToast('Chapter 1', 'Find the Vallejo taco truck + any Vallejo landmark to open the Bay.');
+    await swapVehicle(vehicleId, safehouseSpawn(), 195);
+    ui.showToast('Chapter 1', 'Drive the lit road out · taco + any Vallejo landmark opens the Bay.', 8000);
+    window.setTimeout(
+      () => ui.showToast('Phone', 'Landscape · gas = right pedal · Missions tab = next pin', 6500),
+      2200
+    );
     ui.setProgressSummary(progress);
     unlockAudio();
     void unlockMusic();
+    publishHud({ ridingWaymo: false, phase: progress.phase, progress });
   };
 
   const endWaymoRide = () => {
@@ -1242,10 +1248,20 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
         if (nitroBoosting) nitroCharge = Math.max(0, nitroCharge - dt * 0.44);
         else {
           const driftGain = driftNitroGain(drive.steering, mph, cpmRuntime.driftPadId != null);
-          const cruiseGain = mph > 28 ? 0.2 : 0.11;
+          const cruiseGain = mph > 28 ? 0.26 : 0.14;
           nitroCharge = Math.min(1, nitroCharge + dt * (driftGain > 0 ? driftGain : cruiseGain));
         }
-        if (nitroBoosting && !wasNitroBoosting) hapticNitro();
+        if (nitroBoosting && !wasNitroBoosting) {
+          hapticNitro();
+          try {
+            if (!localStorage.getItem('cn-wow-nitro-toast')) {
+              localStorage.setItem('cn-wow-nitro-toast', '1');
+              ui.showToast('Freeway nitro', 'MC moment — hold boost on the highway.', 6000);
+            }
+          } catch {
+            /* */
+          }
+        }
         wasNitroBoosting = nitroBoosting;
         applyNitroZoneFeel(
           app,
@@ -1264,6 +1280,23 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
         nitroCharge = Math.min(1, nitroCharge + dt * 0.14);
       }
       wasNitroBoosting = nitroBoosting;
+      if (
+        !aerial &&
+        !onAutopilot &&
+        settings.showTraffic &&
+        progress.phase === 'home' &&
+        !ridingWaymo &&
+        !photoMode &&
+        !inTokyo
+      ) {
+        const nm = scanNearMiss(pos.x, pos.z, mph, gatherTrafficTargets(), nearMissState, worldTime, dt);
+        nearMissState = nm.state;
+        if (nm.event) {
+          nitroCharge = Math.min(1, nitroCharge + nm.event.nitroGain);
+          ui.showToast('Near miss', nm.event.body, nm.event.chain > 2 ? 3600 : 2600);
+          if (nm.event.chain > 1) hapticNitro();
+        }
+      }
       if (!aerial && progress.phase === 'home' && !ridingWaymo && !photoMode && !inTokyo) {
         const wheels = countWheelsOnGround(ent);
         if (wheels === 0 && mph < 5) wheelsOffGroundT += dt;
@@ -1672,6 +1705,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
       storefrontStripLabel: strip ? `${strip.label} — ${strip.shops[0] ?? 'shops'}` : null,
       nitroPercent: Math.round(nitroCharge * 100),
       nitroBoosting,
+      nearMissChain: nearMissState.chain,
       nitroZoneActive: nitroZoneActive(settings.bayQualityPreset ?? 'balanced', nitroBoosting),
       driftScore: progress.phase === 'home' ? cpmRuntime.driftScore : 0,
       driftGoal,

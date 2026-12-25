@@ -60,9 +60,8 @@ export function HudHomeCommandDeck({
           <ul className="space-y-1 text-xs text-cyan-100/90 font-mono">
             <li>Iris · live</li>
             <li>Alfred · sidecar</li>
-            <li>
-              JARVIS-OS · {jarvis?.ok ? "online" : "off"}
-            </li>
+            <li>JARVIS-OS · {jarvis?.ok ? "online" : "off"}</li>
+            <li>isair Jarvis · Mac sidecar (local)</li>
           </ul>
         </div>
       </section>

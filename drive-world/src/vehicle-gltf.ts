@@ -1,5 +1,6 @@
 import { Color, StandardMaterial, type AppBase, type Asset, type Entity } from 'playcanvas';
 
+import { applyAutomotiveClearCoat } from './vehicle-clear-coat';
 import { appliedTuning } from './vehicle-customization';
 import { GARAGE_STARTER_IDS } from './vehicle-catalog';
 import { glbPathForVehicle as pathForId, VEHICLE_GLB } from './vehicle-gltf-paths';
@@ -130,7 +131,7 @@ function applyGltfPaint(root: Entity, tuning: VehicleTuning): void {
         m.emissive = new Color(tuning.emissive[0], tuning.emissive[1], tuning.emissive[2]);
         m.emissiveIntensity = Math.max(tuning.emissiveIntensity * 0.55, tuning.rimGlow * 0.4);
         m.metalness = Math.min(0.85, 0.35 + tuning.rimGlow * 0.3);
-        m.update();
+        applyAutomotiveClearCoat(m);
         mi.material = m;
       }
     }

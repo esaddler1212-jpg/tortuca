@@ -40,13 +40,24 @@ export function applyNitroZoneFeel(
   cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 7.5);
   pulseVehicleUnderglow(vehicle, boosting);
 
-  const zonePostFx = preset === 'lush' && boosting;
-  if (preset === 'lush') {
-    const targetExp = zonePostFx ? ZONE_EXPOSURE : IDLE_EXPOSURE;
+  const zonePostFx = boosting && preset !== 'chromebook';
+  const lushGrade = preset === 'lush';
+  if (zonePostFx || preset === 'lush') {
+    const targetExp = zonePostFx
+      ? lushGrade
+        ? ZONE_EXPOSURE
+        : IDLE_EXPOSURE + 0.07
+      : IDLE_EXPOSURE;
     app.scene.exposure += (targetExp - app.scene.exposure) * Math.min(1, dt * 6);
     const el = canvasEl();
     if (el) {
-      el.style.filter = zonePostFx ? 'brightness(1.08) contrast(1.06) saturate(1.18)' : '';
+      if (!zonePostFx) {
+        el.style.filter = '';
+      } else if (lushGrade) {
+        el.style.filter = 'brightness(1.08) contrast(1.06) saturate(1.18)';
+      } else {
+        el.style.filter = 'brightness(1.05) contrast(1.04) saturate(1.1)';
+      }
     }
   }
 }

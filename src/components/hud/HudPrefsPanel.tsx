@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import type { HudPrefs, ParticleViz } from "../../lib/hudPrefs";
 import type { VoicePersonaPref } from "../../lib/voicePersona";
+
+const ROOM_CTX_KEY = "iris-room-context-enabled";
 
 const VOICE: { id: VoicePersonaPref; label: string }[] = [
   { id: "auto", label: "Auto (Friday when voice is live)" },
@@ -9,6 +12,14 @@ const VOICE: { id: VoicePersonaPref; label: string }[] = [
 
 export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: (patch: Partial<HudPrefs>) => void }) {
   const viz: ParticleViz[] = ["off", "orbits", "cortex", "strata"];
+  const [roomCtx, setRoomCtx] = useState(false);
+  useEffect(() => {
+    try {
+      setRoomCtx(localStorage.getItem(ROOM_CTX_KEY) === "1");
+    } catch {
+      setRoomCtx(false);
+    }
+  }, []);
   return (
     <div className="space-y-3">
       <label className="flex items-center gap-2 text-sm text-alfred-mist">
@@ -52,6 +63,23 @@ export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: 
           </option>
         ))}
       </select>
+      <label className="flex items-center gap-2 text-sm text-alfred-mist">
+        <input
+          type="checkbox"
+          checked={roomCtx}
+          onChange={(e) => {
+            const on = e.target.checked;
+            setRoomCtx(on);
+            try {
+              localStorage.setItem(ROOM_CTX_KEY, on ? "1" : "0");
+              if (!on) localStorage.removeItem("iris-room-buffer");
+            } catch {
+              /* storage unavailable */
+            }
+          }}
+        />
+        Share recent transcript lines with Iris (opt-in room context)
+      </label>
       <p className="text-xs text-alfred-mist/80">
         Ultron-style brackets appear only when system status is degraded or offline. Lantern daily ritual:{" "}
         <code className="text-alfred-cream/90">gods-eye/LANTERN_RITUAL.md</code>

@@ -80,6 +80,7 @@ export async function preloadKenneySamples(): Promise<void> {
 export function bootAudioFromGesture(): void {
   void ac().resume();
   void preloadKenneySamples();
+  void import('./game-music').then((m) => m.unlockFlightMusic());
 }
 
 export function playWhoosh(): void {

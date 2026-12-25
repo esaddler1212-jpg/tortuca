@@ -1,0 +1,52 @@
+{
+  "catalogVersion": 1,
+  "updatedAt": "2026-12-02",
+  "note": "Local-only upstream clones. PlayCanvas runtime stays in repo; cherry-pick algorithms and asset pipelines here.",
+  "repos": [
+    {
+      "id": "jolt-physics",
+      "url": "https://github.com/jrouwe/JoltPhysics.git",
+      "cloneDir": "jolt-physics",
+      "license": "MIT",
+      "primaryUse": "Reference rigid-body / vehicle physics (City Nights Ammo today)",
+      "tortucaTarget": ["drive-world"],
+      "cherryPick": ["Vehicle constraint patterns", "Collision layers doc", "Performance tuning notes"]
+    },
+    {
+      "id": "terrain3d",
+      "url": "https://github.com/TokisanGames/Terrain3D.git",
+      "cloneDir": "terrain3d",
+      "license": "MIT",
+      "primaryUse": "GPU terrain + grass (Godot 4)",
+      "tortucaTarget": ["drive-world"],
+      "cherryPick": ["Height blend ideas", "Region LOD", "Map drive-world openworldjs ground-snap"]
+    },
+    {
+      "id": "effekseer",
+      "url": "https://github.com/effekseer/Effekseer.git",
+      "cloneDir": "effekseer",
+      "license": "MIT (check Effekseer runtime)",
+      "primaryUse": "Particle/VFX authoring",
+      "tortucaTarget": ["drive-world", "flight-nemulator"],
+      "cherryPick": ["Export to textures/sprites", "Burst templates for nitro / super"]
+    },
+    {
+      "id": "voxeltools",
+      "url": "https://github.com/arendvw/voxeltools.git",
+      "cloneDir": "voxeltools",
+      "license": "See upstream",
+      "primaryUse": "Voxel mesh / world authoring",
+      "tortucaTarget": ["flight-nemulator", "drive-world"],
+      "cherryPick": ["Procedural city blockouts before Kenney GLB pass"]
+    },
+    {
+      "id": "recastnavigation",
+      "url": "https://github.com/recastnavigation/recastnavigation.git",
+      "cloneDir": "recastnavigation",
+      "license": "Zlib",
+      "primaryUse": "Navmesh + crowd",
+      "tortucaTarget": ["drive-world"],
+      "cherryPick": ["AI traffic / cop chase paths", "Hub maze walkable hints"]
+    }
+  ]
+}

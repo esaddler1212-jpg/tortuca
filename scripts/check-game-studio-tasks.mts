@@ -22,7 +22,9 @@ for (const d of VANTAGEGAMES_DEVELOPER_GROUP) {
   const t = activeTaskFor(d.id, file);
   ok(`${d.id} has active task`, Boolean(t?.title && t.verify));
 }
-ok("season-3 ghost task for nightshift", file.tasks.some((t) => t.id === "cn-s3-ghost" && t.status === "active"));
+ok("bw-s3-room active for skyring", file.tasks.some((t) => t.id === "bw-s3-room" && t.status === "active"));
+ok("completion audit doc referenced", file.sprintGoal.toLowerCase().includes("audit") || file.sprintGoal.toLowerCase().includes("vantagegames1"));
+ok("ghost board task done", file.tasks.some((t) => t.id === "cn-s3-ghost" && t.status === "done"));
 
 if (failed) process.exitCode = 1;
 else console.log("check-game-studio-tasks: ok");

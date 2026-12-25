@@ -42,6 +42,9 @@ Do **not** use `boys-student`, `boys-with-purpose`, or `drive-world` as the base
 | Netlify base dir | *(empty / root)* | `vantage-games` |
 | Auth | Google session for Iris | None |
 | Functions | `netlify/functions/*` | None (static only) |
+| **Family QA default** | Iris + signed APIs | **`vantagegames1`** play at `/console/` |
+
+**Room-goal smoke** (`npm run smoke:room-goal`) hits **Alfred** (`BATTLEWORLD_ROOM_GOAL_URL` or `alfred2.netlify.app`), not vantagegames1. See [`VANTAGEGAMES_STUDIO_DIRECTION.md`](./VANTAGEGAMES_STUDIO_DIRECTION.md).
 
 Lattice cloud sync on Flight Nemulator (`/.netlify/functions/flight-nemulator-lattice`) only applies when the game is deployed on a site that ships those functions (e.g. Alfred production). The VantageGames bundle is offline-first; lattice APIs are optional. The console build sets `VITE_BATTLEWORLD_OFFLINE_BUNDLE=1` so Battleworld HUD labels autosave as **offline (this device)** and shows that lattice sync is optional.
 
@@ -63,3 +66,22 @@ NETLIFY_AUTH_TOKEN=... bash scripts/deploy-netlify.sh
 ```
 
 Override with `VANTAGE_GAMES_SITE_NAME` if needed. (The script also deploys Family Purpose when run; see `scripts/deploy-netlify.sh`.)
+
+## Product deploy checklist (family)
+
+After merge to `main`:
+
+1. **Trigger deploy** — base `vantage-games` · **clear cache**
+2. Env (in `vantage-games/netlify.toml` or UI): `INSTALL_VISUAL_ASSETS=true`, `VITE_BATTLEWORLD_GLOBE=1`
+3. `npm run gatekeeper:vantagegames1` (HTTP + PV-4 assets; add `PLAYTEST_SHOTS` for browser — see [`GATEKEEPER_VANTAGEGAMES1.md`](./GATEKEEPER_VANTAGEGAMES1.md))
+4. Phone landscape pass — [`PHONE_FIRST_10.md`](./PHONE_FIRST_10.md)
+5. Boys play once — note wow moment per [`PRODUCT_VISION.md`](./PRODUCT_VISION.md)
+
+## Post-deploy smoke
+
+```bash
+npm run smoke:vantagegames1              # HTTP paths
+npm run smoke:vantagegames1:browser      # portrait tap-start (needs CHROME_PATH)
+```
+
+Manual Xbox/phone steps: [`COUCH_SMOKE_VANTAGEGAMES1.md`](./COUCH_SMOKE_VANTAGEGAMES1.md).

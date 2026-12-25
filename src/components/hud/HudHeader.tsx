@@ -38,6 +38,8 @@ interface Props {
   operator: string;
   focusChoice: FocusChoice;
   onFocusChoice: (c: FocusChoice) => void;
+  /** Ultron-style HUD mode while Iris uses tools (SEARCH, TEAM, …). */
+  irisTaskMode?: string | null;
   /** When a module is open, the header ring toggles the Iris voice deck. */
   moduleOpen?: boolean;
   irisVoiceDeckOpen?: boolean;
@@ -51,6 +53,7 @@ export function HudHeader({
   operator,
   focusChoice,
   onFocusChoice,
+  irisTaskMode = null,
   moduleOpen = false,
   irisVoiceDeckOpen = false,
   onIrisVoiceToggle,
@@ -77,7 +80,14 @@ export function HudHeader({
             <HudRing className="h-9 w-9 shrink-0" />
           )}
           <div className="min-w-0">
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-[0.3em] text-cyan-300 hud-glow-text">IRIS</h1>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-display text-lg sm:text-xl font-bold tracking-[0.3em] text-cyan-300 hud-glow-text">IRIS</h1>
+              {irisTaskMode ? (
+                <span className="font-mono text-[9px] uppercase tracking-widest text-amber-200/90 border border-amber-400/35 rounded px-1.5 py-0.5 bg-amber-950/30">
+                  {irisTaskMode}
+                </span>
+              ) : null}
+            </div>
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400/50 truncate">
               Chief of staff · ECS Network
             </p>

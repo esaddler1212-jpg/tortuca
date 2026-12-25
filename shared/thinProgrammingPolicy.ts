@@ -15,7 +15,11 @@ export const SESSION_REQUIRED_HANDLERS = [
   "calendar",
   "feed",
   "iris-memory",
+  "iris-playbook-pending",
+  "iris-topic-monitors",
   "iris-usage",
+  "ultron-bridge",
+  "worldmonitor-bridge",
   "watch-now",
   "weekly-audit",
   "flight-nemulator-lattice",
@@ -24,6 +28,7 @@ export const SESSION_REQUIRED_HANDLERS = [
   "wearable-ingest",
   "inbox-triage",
   "voice-call",
+  "sure-summary",
 ] as const;
 
 /** Intentionally callable without Google session (public data or OAuth setup). */
@@ -40,7 +45,14 @@ export const PUBLIC_API_HANDLERS = [
   "stocks",
   "twilio-inbound",
   "twilio-voice-twiml",
+  "flight-nemulator-research",
 ] as const;
+
+/** Shared-secret or backup-key gates (not Google session). */
+export const KEYED_API_HANDLERS = ["family-purpose-backup", "weekly-audit-ingest"] as const;
+
+/** Intentionally unauthenticated but may expose ops data — lock down in Netlify (Tailscale / env). */
+export const UNSessionED_SENSITIVE_HANDLERS = ["family-purpose-woodhouse", "woodhouse"] as const;
 
 /**
  * When FINNHUB_API_KEY is set, /api/stocks must require a valid session
@@ -58,7 +70,9 @@ export const CLIENT_FETCHES_REQUIRE_AUTH = [
   { file: "src/hooks/useCommute.ts", needle: "/api/commute", headerFn: "authHeaders" },
   { file: "src/lib/google.ts", needle: "/gmail", headerFn: "authHeaders" },
   { file: "src/hooks/useStocks.ts", needle: "/api/stocks", headerFn: "authHeaders" },
+  { file: "src/hooks/useSureSummary.ts", needle: "/api/sure-summary", headerFn: "authHeaders" },
   { file: "src/lib/tierAApi.ts", needle: "/api/", headerFn: "authHeaders" },
+  { file: "src/components/hud/TeamPanel.tsx", needle: "/api/iris-playbook-pending", headerFn: "authHeaders" },
 ] as const;
 
 /** Scheduled / background jobs that should exist in netlify/functions. */
@@ -70,6 +84,9 @@ export const SCHEDULED_HANDLERS = [
   "morning-digest",
   "weekly-audit-scheduled",
   "sms-digest-scheduled",
+  "pulse-alerts",
+  "topic-watch-scheduled",
+  "proactive-brief-scheduled",
 ] as const;
 
 export function handlerSourceRequiresSessionCheck(source: string): boolean {

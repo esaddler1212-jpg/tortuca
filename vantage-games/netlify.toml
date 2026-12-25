@@ -6,6 +6,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  INSTALL_VISUAL_ASSETS = "true"
+  VITE_BATTLEWORLD_GLOBE = "1"
+  VITE_FAMILY_TUNING = "1"
 
 [[headers]]
   for = "/console/city-nights/assets/*"
@@ -41,6 +44,12 @@
   from = "/console/*"
   to = "/console/index.html"
   status = 200
+
+# Merged launcher (owner #6): games-hub shell is home
+[[redirects]]
+  from = "/"
+  to = "/console/"
+  status = 302
 
 [[redirects]]
   from = "/*"

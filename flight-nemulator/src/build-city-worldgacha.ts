@@ -51,7 +51,7 @@ function riseEntity(app: AppBase, ent: Entity, targetScale: number, delayMs: num
   ent.setLocalScale(0.02, 0.02, 0.02);
   const startAt = performance.now() + delayMs;
   const durationMs = 1400;
-  const handler = (_dt: number) => {
+  const handler = () => {
     const now = performance.now();
     if (now < startAt) return;
     const t = Math.min(1, (now - startAt) / durationMs);

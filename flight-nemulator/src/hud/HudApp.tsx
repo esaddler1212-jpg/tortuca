@@ -30,6 +30,8 @@ import { HERO_MUTATIONS } from '../roster-mutations';
 import { Minimap } from './Minimap';
 import { acknowledgeDialogue } from '../cutscene-queue';
 import { setQualityOverride } from '../game-settings';
+import { loadFamilyTuning, saveFamilyTuning } from '../family-tuning';
+import { setFlightMusicVolume } from '../game-music';
 import { cyclePhotoFilter, downloadPhoto, photoFilterCss } from '../photo-mode';
 import { buildAlmanac } from '../battleworld-almanac';
 import type { QualityTier } from '../quality-tier';
@@ -128,6 +130,9 @@ export type GameHudSnapshot = {
   inviteShardLine?: string | null;
   districtStarsLine?: string | null;
   districtStarsTotal?: string | null;
+  districtCharterLine?: string | null;
+  districtCharterHeroIds?: string[];
+  familyTuningEnabled?: boolean;
   photoFilter?: string;
 };
 
@@ -137,10 +142,15 @@ function formatUsd(n: number): string {
   return `$${n}`;
 }
 
+const FLIGHT_COACH_KEY = 'bw-flight-coach-v1';
+
 export function HudApp() {
   const [snap, setSnap] = useState<GameHudSnapshot>(getHudSnapshot());
   const [heroId, setHeroId] = useState(
     () => localStorage.getItem('flight-nemulator-hero-id') ?? 'solar-apex'
+  );
+  const [showCoach, setShowCoach] = useState(
+    () => typeof localStorage !== 'undefined' && localStorage.getItem(FLIGHT_COACH_KEY) !== '1'
   );
 
   useEffect(() => {
@@ -230,6 +240,33 @@ export function HudApp() {
       ) : null}
       {snap.guestHint ? <p className="hud-tag hud-hint hud-guest">{snap.guestHint}</p> : null}
       {snap.inviteShardLine ? <p className="hud-tag hud-hint">{snap.inviteShardLine}</p> : null}
+      {snap.districtCharterLine ? (
+        <p className="hud-tag hud-district-charter" title="District level · charter roster">
+          {snap.districtCharterLine}
+        </p>
+      ) : null}
+      {snap.districtCharterHeroIds && snap.districtCharterHeroIds.length > 0 ? (
+        <div className="hud-charter-picks hud-panel">
+          <span className="hud-charter-label">District charters</span>
+          {snap.districtCharterHeroIds.map((id) => {
+            const h = HERO_ROSTER.find((x) => x.id === id);
+            if (!h) return null;
+            return (
+              <button
+                key={id}
+                type="button"
+                className="hud-charter-btn"
+                onClick={() => {
+                  setHeroId(id);
+                  selectHero(id);
+                }}
+              >
+                {h.codename}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
       {snap.districtStarsLine ? (
         <p className="hud-tag" title={snap.districtStarsTotal ?? undefined}>
           {snap.districtStarsLine}
@@ -265,6 +302,7 @@ export function HudApp() {
         <CutsceneOverlay snap={snap} onContinue={() => acknowledgeDialogue()} />
       )}
 
+      {snap.familyTuningEnabled ? <FamilyTuningPanel /> : null}
       <QualitySettings
         quality={snap.quality}
         photoMode={!!snap.photoMode}
@@ -307,7 +345,7 @@ export function HudApp() {
           </p>
         )}
         {snap.chapterChainChip && (
-          <p className="hud-tag hud-lattice-chip" title="Chapters 1–3 chain">
+          <p className="hud-tag hud-lattice-chip" title="Chapters 1–6 campaign">
             Story {snap.chapterChainChip}
           </p>
         )}
@@ -422,6 +460,25 @@ export function HudApp() {
         Coast Lantern (Solar Apex)
       </p>
 
+      {showCoach ? (
+        <div className="hud-flight-coach hud-panel" role="dialog">
+          <strong>Fly like a hero</strong>
+          <p className="hud-tag">
+            W = thrust · Shift = boost · <strong>pitch down + boost = GTA swoop</strong> · F = fire · boost toward the{' '}
+            <strong>Reach Hand</strong> on the horizon
+          </p>
+          <button
+            type="button"
+            className="hud-roam"
+            onClick={() => {
+              localStorage.setItem(FLIGHT_COACH_KEY, '1');
+              setShowCoach(false);
+            }}
+          >
+            Got it
+          </button>
+        </div>
+      ) : null}
       <TouchPad />
     </div>
   );
@@ -527,6 +584,46 @@ function RolePicker({ role, heroId }: { role: PlayerRole; heroId: string }) {
   );
 }
 
+function FamilyTuningPanel() {
+  const [t, setT] = useState(() => loadFamilyTuning());
+  return (
+    <details className="hud-panel hud-family-tuning">
+      <summary>Family tuning</summary>
+      <label className="hud-tuning-row">
+        Music
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(t.musicVolume * 100)}
+          onChange={(e) => {
+            const musicVolume = Number(e.target.value) / 100;
+            const next = { ...t, musicVolume };
+            setT(next);
+            saveFamilyTuning(next);
+            setFlightMusicVolume(musicVolume);
+          }}
+        />
+      </label>
+      <label className="hud-tuning-row">
+        Flight speed
+        <input
+          type="range"
+          min={75}
+          max={135}
+          value={Math.round(t.flightSpeedMul * 100)}
+          onChange={(e) => {
+            const flightSpeedMul = Number(e.target.value) / 100;
+            const next = { ...t, flightSpeedMul };
+            setT(next);
+            saveFamilyTuning(next);
+          }}
+        />
+      </label>
+    </details>
+  );
+}
+
 function QualitySettings({
   quality,
   photoMode,
@@ -602,16 +699,17 @@ function AlmanacList({ heroId }: { heroId: string }) {
 
 function LoadoutPicker({ heroId }: { heroId: string }) {
   const hero = HERO_ROSTER.find((h) => h.id === heroId);
-  if (!hero) return null;
-  const loadouts = listHeroLoadouts(hero);
-  if (loadouts.length <= 1) return null;
+  const loadouts = hero ? listHeroLoadouts(hero) : [];
 
-  const [formId, setFormId] = useState(() => storedFormId(hero));
+  const [formId, setFormId] = useState(() => (hero ? storedFormId(hero) : ""));
 
   useEffect(() => {
     const h = HERO_ROSTER.find((x) => x.id === heroId);
     if (h) setFormId(storedFormId(h));
   }, [heroId]);
+
+  if (!hero) return null;
+  if (loadouts.length <= 1) return null;
 
   const active = loadouts.find((l) => l.id === formId) ?? loadouts[0];
   const full = isFullLoadoutHero(heroId);

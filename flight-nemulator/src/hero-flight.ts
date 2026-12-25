@@ -1,4 +1,5 @@
 import { Entity, Quat, Vec3 } from 'playcanvas';
+import { familyTuningEnabled, loadFamilyTuning } from './family-tuning';
 import type { HeroForm, HeroSpec } from './hero-roster';
 
 export type FlightInput = {
@@ -47,8 +48,9 @@ export class HeroFlightController {
   }
 
   update(dt: number, input: FlightInput): void {
-    const cruise = (this.hero.flight.cruiseKmh / 3.6) * this.form.speedMul;
-    const boost = (this.hero.flight.boostKmh / 3.6) * this.form.speedMul;
+    const tuneMul = familyTuningEnabled() ? loadFamilyTuning().flightSpeedMul : 1;
+    const cruise = (this.hero.flight.cruiseKmh / 3.6) * this.form.speedMul * tuneMul;
+    const boost = (this.hero.flight.boostKmh / 3.6) * this.form.speedMul * tuneMul;
     const agility = this.hero.flight.agility * (this.form.flightAgilityMul ?? 1);
 
     this.yaw -= input.yaw * agility * 1.8 * dt;
@@ -56,12 +58,18 @@ export class HeroFlightController {
     this.roll -= input.roll * agility * 1.1 * dt;
     this.pitch = Math.max(-75, Math.min(75, this.pitch));
 
+    const diving = this.pitch < -14;
+    const swoop = diving && input.boost;
     const targetSpeed = (input.boost ? boost : cruise) * Math.max(0, input.throttle);
     const fwd = this.forward();
-    const drag = 0.92 - dt * 0.8;
+    const drag = swoop ? 0.988 - dt * 0.35 : 0.92 - dt * 0.8;
     this.velocity.mulScalar(drag);
-    const thrust = targetSpeed * dt * 2.4;
+    const thrustMul = input.boost ? (swoop ? 4.35 : 3.15) : 2.4;
+    const thrust = targetSpeed * dt * thrustMul;
     this.velocity.add(new Vec3(fwd.x * thrust, fwd.y * thrust, fwd.z * thrust));
+    if (swoop) {
+      this.velocity.y -= 28 * dt;
+    }
 
     const up = new Vec3(0, 1, 0);
     this.velocity.y += input.vertical * agility * 40 * dt;

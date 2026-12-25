@@ -1,7 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-25T21:24:36.527Z",
-  "activeSlice": {},
+  "updatedAt": "2026-12-02T02:32:25.351Z",
+  "activeSlice": {
+    "nightshift": "cn-d03",
+    "skyring": "bw-d03"
+  },
   "sliceState": {
     "cn-d01": {
       "status": "done",
@@ -15,8 +18,8 @@
     },
     "cn-d03": {
       "status": "done",
-      "completedAt": "2026-11-10T15:30:43.777Z",
-      "note": "Nitro Zone: Lush FOV punch, exposure + canvas grade, HUD stripe"
+      "completedAt": "2026-12-02T02:32:25.158Z",
+      "note": "Nitro wow toast on first freeway nitro; balanced/console FOV feel"
     },
     "cn-d04": {
       "status": "done",
@@ -65,8 +68,8 @@
     },
     "bw-d03": {
       "status": "done",
-      "completedAt": "2026-11-10T15:30:43.960Z",
-      "note": "Chapters 1–3 chain: Story chip + objective HUD, arc beat wiring tests"
+      "completedAt": "2026-12-02T02:32:25.351Z",
+      "note": "Chapters 1-3 chain; charter hero pick per district + family tuning on console"
     },
     "bw-d04": {
       "status": "done",
@@ -125,6 +128,30 @@
     }
   },
   "reports": [
+    {
+      "agent": "skyring",
+      "sliceId": "bw-d03",
+      "at": "2026-12-02T02:32:25.351Z",
+      "summary": "Chapters 1-3 chain; charter hero pick per district + family tuning on console"
+    },
+    {
+      "agent": "nightshift",
+      "sliceId": "cn-d03",
+      "at": "2026-12-02T02:32:25.158Z",
+      "summary": "Nitro wow toast on first freeway nitro; balanced/console FOV feel"
+    },
+    {
+      "agent": "skyring",
+      "sliceId": "bw-d03",
+      "at": "2026-12-02T02:32:21.407Z",
+      "summary": "Charter hero pick buttons + family tuning HUD on console build"
+    },
+    {
+      "agent": "nightshift",
+      "sliceId": "cn-d03",
+      "at": "2026-12-02T02:32:21.209Z",
+      "summary": "Freeway nitro wow toast + balanced nitro feel"
+    },
     {
       "agent": "skyring",
       "sliceId": "bw-s02",

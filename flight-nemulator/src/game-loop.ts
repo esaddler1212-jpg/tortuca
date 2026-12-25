@@ -7,8 +7,20 @@ import {
   StandardMaterial,
   Vec3
 } from 'playcanvas';
+import { buildCloudOcean, buildHorizonHazeRing } from './build-cinematic-atmosphere';
+import { attachHeroCape, tickHeroCape } from './build-hero-cape';
+import { buildReachHandMonument, reachHandPlacementForSpawn } from './build-reach-hand-monument';
+import {
+  charterHeroIdsForDistrict,
+  districtCharterHudLine,
+  districtDropInLine,
+  districtLevelLabel,
+  shouldAnnounceDistrictCharter
+} from './district-charters';
+import { familyTuningEnabled } from './family-tuning';
 import { buildMetropolis, districtIdAtPosition, getDestructibles, spawnSimpleCars } from './build-city';
 import { buildPlanetShell, earthLabel, initEarthDistrictRing } from './earth-planet';
+import { tickCinematicFlightCamera, type CinematicCameraState } from './flight-cinematic-camera';
 import { getChronoState, tickEarthOrbit } from './earth-orbit';
 import {
   applyPersistedWorldDecor,
@@ -39,7 +51,8 @@ import {
   solarSmashMultiplier,
   tickSolarSpaceCharge
 } from './solar-space-charge';
-import { attachUnitBox } from './primitive-mesh';
+import { attachProceduralHeroFigure } from './build-hero-figure';
+import { isLikelyRealHeroGlb } from './hero-mesh-quality';
 import {
   DEFAULT_HERO_ID,
   getHero,
@@ -126,7 +139,7 @@ import {
 } from './arc-progress';
 import {
   battleworldChapterChip,
-  battleworldOpeningChapterChip,
+  battleworldCampaignChapterChip,
   battleworldOpeningChapterObjective,
   nextBattleworldChapterHint
 } from './battleworld-chapters';
@@ -151,6 +164,7 @@ import {
 } from './battleworld-autosave';
 import {
   dialogueFoeDefeat,
+  dialogueDistrictDropIn,
   dialogueIntro,
   dialoguePairEncounter,
   dialoguePairIncoming,
@@ -245,6 +259,7 @@ import {
   waveCombatHudChip
 } from './wave-combat-juice';
 import { bootAudioFromGesture, playBlast, playSmash, playSuper, playWaveAlert, playWhoosh } from './game-audio';
+import { duckFlightMusic } from './game-music';
 import { loadSessionStats, saveSessionStats, type SessionStats } from './session-persist';
 
 export type GameSession = {
@@ -276,6 +291,8 @@ export type GameSession = {
   roomGoalFetchAt: number;
   lastDistrictId: string | null;
   findNext: FindNextCue | null;
+  cinematicCam: CinematicCameraState;
+  heroCape: Entity | null;
 };
 
 let session: GameSession | null = null;
@@ -383,37 +400,49 @@ export async function startGame(app: AppBase): Promise<void> {
   if (savedTheme) applyVillainThemeTint(savedTheme.color, 0.72);
   buildMetropolis(app, root, { tier });
   buildPlanetShell(app, root);
+  buildCloudOcean(app, root, tier);
+  buildHorizonHazeRing(app, root);
+  buildReachHandMonument(app, root, reachHandPlacementForSpawn(spawn));
   buildDistrictRimLights(app, root);
-  void placeKenneyLandmarks(app, root, tier === 'low' ? 8 : tier === 'high' ? 28 : 16);
-  void placeDistrictKenneySkyline(app, root);
-  void placeDistrictKenneyModular(app, root);
-  void placeWorldGachaTowns(app, root, tier === 'low' ? 0 : tier === 'high' ? 3 : 1);
+  const globeBoost = import.meta.env.VITE_BATTLEWORLD_GLOBE === '1' ? 4 : 0;
+  const landmarkCap =
+    tier === 'low' ? 8 + globeBoost : tier === 'high' ? 32 + globeBoost : 20 + globeBoost;
+  await Promise.all([
+    placeKenneyLandmarks(app, root, landmarkCap),
+    placeDistrictKenneySkyline(app, root),
+    placeDistrictKenneyModular(app, root),
+    placeWorldGachaTowns(app, root, tier === 'low' ? 0 : tier === 'high' ? 3 : 1)
+  ]);
   spawnSimpleCars(app, root, tier === 'low' ? 32 : tier === 'high' ? 160 : 90);
   applyPersistedWorldDecor(app, root, savedTheme, savedMonument);
 
   const flight = new HeroFlightController(heroSpec, heroForm, spawn);
-  const [r, g, b] = heroForm.color;
-  flight.entity.addComponent('render', {
-    meshInstances: [attachUnitBox(app, r, g, b)]
-  });
-  flight.entity.setLocalScale(1.8, 3.2, 1.2);
   root.addChild(flight.entity);
-  void attachHeroGltf(app, flight.entity, heroSpec.id, heroForm.color);
+  const heroVisual = new Entity('hero-visual');
+  flight.entity.addChild(heroVisual);
+  const realMesh = await isLikelyRealHeroGlb(heroSpec.id);
+  const gltfOk = realMesh && (await attachHeroGltf(app, heroVisual, heroSpec.id, heroForm.color));
+  if (!gltfOk) attachProceduralHeroFigure(app, heroVisual, heroForm.color, heroSpec.id);
+  const heroCape = attachHeroCape(app, heroVisual, heroForm.color);
   syncFlightAssistVisuals(
     app,
-    flight.entity,
+    heroVisual,
     effectiveHeroAerial(heroSpec, heroForm),
     heroForm.color
   );
 
   const camera = new Entity('camera');
   camera.addComponent('camera', {
-    clearColor: new Color(0.04, 0.06, 0.12),
+    clearColor: new Color(0.38, 0.55, 0.78),
     farClip: 48000,
     nearClip: 0.3,
-    fov: 60
+    fov: 62
   });
   app.root.addChild(camera);
+  const cinematicCam: CinematicCameraState = {
+    position: new Vec3(spawn.x - 8, spawn.y + 4, spawn.z - 12),
+    lookAt: spawn.clone()
+  };
 
   const playerRole = getPlayerRole();
   const territory = createTerritoryState();
@@ -455,7 +484,9 @@ export async function startGame(app: AppBase): Promise<void> {
     roomGoal,
     roomGoalFetchAt: performance.now(),
     lastDistrictId: null,
-    findNext: null
+    findNext: null,
+    cinematicCam,
+    heroCape
   };
 
   tryRestoreBattleworldAutosave(session);
@@ -489,10 +520,17 @@ function combatForm(s: GameSession): HeroForm {
 }
 
 function refreshOpenWorldHooks(s: GameSession, pos: Vec3): void {
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (districtHere && districtHere !== s.lastDistrictId) {
     noteDistrictVisit(districtHere);
     s.lastDistrictId = districtHere;
+    if (shouldAnnounceDistrictCharter(districtHere)) {
+      const label = districtLevelLabel(districtHere);
+      if (label) {
+        queueDialogue(dialogueDistrictDropIn(label, districtDropInLine(districtHere)));
+        playWhoosh();
+      }
+    }
   }
   s.findNext = findNextObjective({
     heroId: s.heroSpec.id,
@@ -516,7 +554,7 @@ function roomGoalContrib(s: GameSession, districtId: string | null, kind: 'wave'
 }
 
 function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharge: number): void {
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   const districtUniverse = universeForDistrict(districtHere);
   const chron = getChronoState();
   const nowMs = Date.now();
@@ -607,7 +645,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     territoryHint: territoryHudLine(
       s.territory,
       s.playerRole,
-      districtIdAtPosition(pos.x, pos.z),
+      districtIdAtPosition(pos.x, pos.z, pos.y),
       s.heroSpec.districtId
     ),
     villainAdvisorHint: s.territory.lastHint,
@@ -628,7 +666,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
         (!canHeroFacePairBoss(s.territory) || infinityBossBlocksFinale(s.factionNpcs)),
       playerStones: playerInfinityStoneCount(),
       stonesSealed: s.infinity.sites.filter((st) => st.claimedBy === 'sealed').length,
-      districtId: districtIdAtPosition(pos.x, pos.z),
+      districtId: districtIdAtPosition(pos.x, pos.z, pos.y),
       lattice: battleworldLatticeStrength()
     }),
     latticeHint:
@@ -636,7 +674,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     latticeBeatChip: latticeBeatChip(s.heroSpec.id, s.playerRole),
     latticeCloudHint: consumeLatticeCloudLabel() ?? offlineLatticeHint(),
     safeHouseHint: (() => {
-      const house = nearBattleworldSafeHouse(pos, s.heroSpec.id, districtIdAtPosition(pos.x, pos.z));
+      const house = nearBattleworldSafeHouse(pos, s.heroSpec.id, districtIdAtPosition(pos.x, pos.z, pos.y));
       return house ? `Safe house: ${house.label} — rest lattice (H)` : null;
     })(),
     villainRunwayHint: villainRunwayHudLine(s.heroSpec.id, s.wave),
@@ -646,7 +684,7 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
       isVillainOnlyHero(s.heroSpec.id)
     ),
     chapterChip: battleworldChapterChip(s.heroSpec.id, s.playerRole, isVillainOnlyHero(s.heroSpec.id)),
-    chapterChainChip: battleworldOpeningChapterChip(
+    chapterChainChip: battleworldCampaignChapterChip(
       s.heroSpec.id,
       s.playerRole,
       isVillainOnlyHero(s.heroSpec.id)
@@ -666,10 +704,10 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
           (!canHeroFacePairBoss(s.territory) || infinityBossBlocksFinale(s.factionNpcs)),
         playerStones: playerInfinityStoneCount(),
         stonesSealed: s.infinity.sites.filter((st) => st.claimedBy === 'sealed').length,
-        districtId: districtIdAtPosition(pos.x, pos.z),
+        districtId: districtIdAtPosition(pos.x, pos.z, pos.y),
         lattice: battleworldLatticeStrength()
       }),
-      battleworldOpeningChapterChip(s.heroSpec.id, s.playerRole, isVillainOnlyHero(s.heroSpec.id)),
+      battleworldCampaignChapterChip(s.heroSpec.id, s.playerRole, isVillainOnlyHero(s.heroSpec.id)),
       latticeBeatChip(s.heroSpec.id, s.playerRole),
       s.playerRole === 'hero' && !hasDistrictSignatureBeat(s.heroSpec.id)
     ),
@@ -683,6 +721,9 @@ function publishBattleworldHud(s: GameSession, pos: Vec3, dt: number, solarCharg
     roomGoalLine: roomGoalHudLine(s.roomGoal ?? currentRoomGoalLocal()),
     almanacLine: `Almanac ${almanac.found}/${almanac.total}`,
     districtStarsLine: districtStarsChip(districtHere),
+    districtCharterLine: districtCharterHudLine(districtHere),
+    districtCharterHeroIds: districtHere ? charterHeroIdsForDistrict(districtHere) : [],
+    familyTuningEnabled: familyTuningEnabled(),
     districtStarsTotal: `${stars.districts3}/${stars.total} districts 3★`,
     dailyMissionLine: dailyMissionHudLine(dailyMissionFor(s.heroSpec.id)),
     guestHint: guestHudLine(),
@@ -821,7 +862,7 @@ function tickFrame(s: GameSession, dt: number): void {
       addVillainHavoc(s.city, smash.costUsd);
       addDistrictDestruction(
         s.territory,
-        districtIdAtPosition(pos.x, pos.z),
+        districtIdAtPosition(pos.x, pos.z, pos.y),
         smash.costUsd,
         s.heroSpec.districtId
       );
@@ -833,6 +874,7 @@ function tickFrame(s: GameSession, dt: number): void {
 
   const heroAerial = effectiveHeroAerial(s.heroSpec, s.heroForm);
   const boosting = input.boost && s.hero.speedKmh() > 120;
+  duckFlightMusic(boosting, dt);
   if (heroAerial === 'foot-boost') {
     setFootRocketBoostActive(s.hero.entity, boosting);
   }
@@ -852,7 +894,7 @@ function tickFrame(s: GameSession, dt: number): void {
     }
   }
 
-  const districtHere = districtIdAtPosition(pos.x, pos.z);
+  const districtHere = districtIdAtPosition(pos.x, pos.z, pos.y);
   const districtUniverse = universeForDistrict(districtHere);
   applyBattleworldUniverseFog(s.app, districtUniverse);
   applyBattleworldUniverseSky(s.app, districtUniverse);
@@ -1098,7 +1140,7 @@ function tickFrame(s: GameSession, dt: number): void {
     );
   } else {
     s.wave += 1;
-    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z), 'wave');
+    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z, pos.y), 'wave');
     completeDailyMission(s.heroSpec.id, 'wave');
     const cd = s.playerRole === 'hero' ? 14 : Math.max(4, 12 - s.wave * 0.4 - s.wanted.stars);
     s.waveCooldown = cd;
@@ -1152,7 +1194,7 @@ function tickFrame(s: GameSession, dt: number): void {
     if (maybeRecordTerritoryClear(s.heroSpec.id, s.playerRole, 0)) {
       queueChapterClearDialogue('territory-clear', s.heroSpec.codename, s.playerRole);
     }
-    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z), 'territory');
+    roomGoalContrib(s, districtIdAtPosition(pos.x, pos.z, pos.y), 'territory');
   }
 
   const npcTick = tickFactionNpcs(
@@ -1238,16 +1280,20 @@ function tickFrame(s: GameSession, dt: number): void {
   }
   tickDebris(dt, s.root);
   tickTrails(dt, s.root);
+  tickHeroCape(s.heroCape, s.hero.speedKmh(), dt);
 
   const f = s.hero.forward();
   const shake = consumeShake();
-  const camPos = new Vec3(
-    pos.x - f.x * 14 + shake.x,
-    pos.y + 5 + shake.y,
-    pos.z - f.z * 14 + shake.z
+  tickCinematicFlightCamera(
+    s.camera,
+    s.cinematicCam,
+    pos,
+    f,
+    s.hero.speedKmh(),
+    input.boost,
+    shake,
+    dt
   );
-  s.camera.setPosition(camPos);
-  s.camera.lookAt(pos);
 
   const lifetimeDestruction = s.stats.destructionUsd + s.destructionUsd;
   saveSessionStats({ destructionUsd: lifetimeDestruction, wavesCleared: s.wave });
@@ -1255,7 +1301,7 @@ function tickFrame(s: GameSession, dt: number): void {
   const houseNear = nearBattleworldSafeHouse(
     pos,
     s.heroSpec.id,
-    districtIdAtPosition(pos.x, pos.z)
+    districtIdAtPosition(pos.x, pos.z, pos.y)
   );
   if (houseNear && houseNear.id !== s.lastSafeHouseId) {
     s.lastSafeHouseId = houseNear.id;
@@ -1322,7 +1368,7 @@ export function selectPlayerRole(role: PlayerRole): void {
 export function confirmTerritoryHenchmen(): void {
   if (!session || session.playerRole !== 'villain') return;
   const pos = session.hero.entity.getPosition();
-  const did = districtIdAtPosition(pos.x, pos.z);
+  const did = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (!did) return;
   applyTerritoryHenchmenChoice(
     session.territory,
@@ -1338,7 +1384,7 @@ export function confirmTerritoryHenchmen(): void {
 export function confirmTerritoryRaze(): void {
   if (!session || session.playerRole !== 'villain') return;
   const pos = session.hero.entity.getPosition();
-  const did = districtIdAtPosition(pos.x, pos.z);
+  const did = districtIdAtPosition(pos.x, pos.z, pos.y);
   if (!did) return;
   applyTerritoryRazeChoice(session.territory, did, session.city);
 }

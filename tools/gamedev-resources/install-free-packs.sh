@@ -43,7 +43,7 @@ for arg in "$@"; do
     --building-pbr) INSTALL_BUILDING_PBR=true ;;
     --car-kit-full) INSTALL_CAR_KIT=true ;;
     --hero-minis) INSTALL_HERO_MINIS=true ;;
-    --all) INSTALL_AUDIO=true; INSTALL_CITY=true; INSTALL_MODULAR=true; INSTALL_PBR=true ;;
+    --all) INSTALL_AUDIO=true; INSTALL_CITY=true; INSTALL_MODULAR=true; INSTALL_PBR=true; INSTALL_HERO_MINIS=true ;;
     -h|--help)
       echo "Usage: $0 [--audio] [--city-glb|--city-glb-full] [--modular-glb] [--nature-glb] [--roads-glb] [--suburban-glb] [--pbr-decks] [--building-pbr] [--car-kit-full] [--hero-minis] [--all]"
       exit 0
@@ -262,7 +262,10 @@ if $INSTALL_HERO_MINIS; then
     cp -f "$gdir/character-female-a.glb" "$HERO_DIR/spectrum-artist.glb"
     cp -f "$gdir/character-female-d.glb" "$HERO_DIR/ki-sage.glb"
     cp -f "$gdir/character-male-e.glb" "$HERO_DIR/time-blade.glb"
-    echo "Installed heroes: emerald-pilot, storm-hammer, chrome-sage, jade-architect, garnet-brawler, spectrum-artist, ki-sage, time-blade"
+    cp -f "$gdir/character-male-c.glb" "$HERO_DIR/solar-apex.glb"
+    cp -f "$gdir/character-male-b.glb" "$HERO_DIR/tin-aviator.glb"
+    cp -f "$gdir/character-female-d.glb" "$HERO_DIR/wall-crawler.glb"
+    echo "Installed heroes: +solar-apex, tin-aviator, wall-crawler + roster minis (CC0 Kenney)"
   else
     echo "WARN: Mini characters download failed — OpenGameArt kenney_mini-characters.zip"
   fi

@@ -42,7 +42,10 @@ import { promptForMemo } from "../lib/promptGenerator";
 import { PromptButton } from "./PromptButton";
 import { GymTab } from "./GymTab";
 import { MoneyMarketUpdate } from "./MoneyMarketUpdate";
+import { VantageDebriefImport } from "./VantageDebriefImport";
+import { RevenueOsPanel } from "./RevenueOsPanel";
 import type { StocksSnapshot } from "../types/stocks";
+import type { ShopifyStoreSnapshot } from "../../shared/shopify";
 
 type Tab = "feed" | "watch" | "gym" | "money" | "memos";
 const TAB_LABEL: Record<Tab, string> = { feed: "Feed", watch: "Watch", gym: "Gym", money: "Money", memos: "Memos" };
@@ -64,6 +67,8 @@ interface Props {
   stocksLoading?: boolean;
   stocksError?: string | null;
   onRefreshStocks?: () => void;
+  shopify?: ShopifyStoreSnapshot | null;
+  onOpenModule?: (id: import("../../shared/hudModules").HudModuleId) => void;
 }
 
 const newId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -174,6 +179,14 @@ function FeedTab({ hub, update, googleConnected, onConnectGoogle }: Props) {
           <Pencil className="h-4 w-4" />
         </button>
       </div>
+      <a
+        href="https://www.worldmonitor.app/dashboard?utm_source=tortuca&utm_medium=hub_feed"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs text-cyan-400/75 hover:text-cyan-300"
+      >
+        <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Global OSINT map (World Monitor)
+      </a>
       <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
         {(["All", ...FEED_TOPICS] as const).map((t) => (
           <button
@@ -443,6 +456,79 @@ function WatchTab({ hub, update, googleConnected, onConnectGoogle }: Props) {
       <p className="text-[11px] text-alfred-mist">
         <Bell className="inline h-3 w-3" aria-hidden /> Turn on notifications in Settings to get pinged.
       </p>
+      <TopicMonitorSection googleConnected={googleConnected} onConnectGoogle={onConnectGoogle} />
+    </div>
+  );
+}
+
+function TopicMonitorSection({ googleConnected, onConnectGoogle }: { googleConnected: boolean; onConnectGoogle?: () => void }) {
+  const [topic, setTopic] = useState("");
+  const [monitors, setMonitors] = useState<Array<{ id: string; topic: string }>>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const { authHeaders, ensureSession } = await import("../lib/google");
+        await ensureSession();
+        const res = await fetch("/api/user-data", { headers: authHeaders() });
+        if (!res.ok) return;
+        const data = (await res.json()) as { irisTopicMonitors?: Array<{ id: string; topic: string }> };
+        setMonitors(data.irisTopicMonitors ?? []);
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, []);
+  const add = async () => {
+    setMsg(null);
+    try {
+      const { authHeaders, ensureSession } = await import("../lib/google");
+      await ensureSession();
+      const res = await fetch("/api/iris-topic-monitors", {
+        method: "POST",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: topic.trim() }),
+      });
+      const data = (await res.json()) as { error?: string; monitors?: Array<{ id: string; topic: string }> };
+      if (!res.ok) {
+        setMsg(data.error ?? "Could not add topic.");
+        return;
+      }
+      setMonitors(data.monitors ?? []);
+      setTopic("");
+    } catch {
+      setMsg("Could not add topic.");
+    }
+  };
+  return (
+    <div className="border-t border-alfred-border/40 pt-3 space-y-2">
+      <p className="hud-label text-[11px]">Topic headlines (daily)</p>
+      <p className="text-[11px] text-alfred-mist">News-style topics from the feed index — no crypto or finance.</p>
+      {!googleConnected && onConnectGoogle ? (
+        <button type="button" className="btn-gold text-xs" onClick={onConnectGoogle}>
+          Connect Google
+        </button>
+      ) : null}
+      <ul className="space-y-1">
+        {monitors.map((m) => (
+          <li key={m.id} className="text-xs text-alfred-cream/90 flex justify-between gap-2">
+            <span>{m.topic}</span>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void add();
+        }}
+      >
+        <input className="input-field flex-1" value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. Bay Area film" aria-label="Topic to monitor" />
+        <button type="submit" className="btn-gold" disabled={!topic.trim()}>
+          <Plus className="h-4 w-4" aria-hidden />
+        </button>
+      </form>
+      {msg ? <p className="text-xs text-amber-300">{msg}</p> : null}
     </div>
   );
 }
@@ -473,7 +559,7 @@ function UptimeStatus({ r }: { r?: WatchResult }) {
 
 // ── Money ────────────────────────────────────────────────────────────────
 
-function MoneyTab({ hub, update, today, stocks, stocksLoading, stocksError, onRefreshStocks }: Props) {
+function MoneyTab({ hub, update, today, stocks, stocksLoading, stocksError, onRefreshStocks, shopify, onOpenModule }: Props) {
   const month = today.slice(0, 7);
   const sum = useMemo(() => moneyMonth(hub.money, month), [hub.money, month]);
   const [kind, setKind] = useState<"in" | "out">("out");
@@ -488,6 +574,7 @@ function MoneyTab({ hub, update, today, stocks, stocksLoading, stocksError, onRe
 
   return (
     <div className="space-y-3">
+      <RevenueOsPanel hub={hub} update={update} today={today} shopify={shopify} onOpenModule={onOpenModule} />
       <p className="hud-label flex items-center gap-1.5">
         <Wallet className="h-3.5 w-3.5" aria-hidden /> {new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" })}
       </p>
@@ -600,7 +687,7 @@ function MoneyTab({ hub, update, today, stocks, stocksLoading, stocksError, onRe
 
 // ── Voice memos ──────────────────────────────────────────────────────────
 
-function MemosTab({ hub, update, onAddTodo }: Props) {
+function MemosTab({ hub, update, onAddTodo, today, timeZone }: Props) {
   const [draft, setDraft] = useState("");
   const speech = useSpeechInput((text) => setDraft((d) => (d ? `${d} ${text}` : text)));
   const [added, setAdded] = useState<string | null>(null);
@@ -621,6 +708,7 @@ function MemosTab({ hub, update, onAddTodo }: Props) {
 
   return (
     <div className="space-y-3">
+      <VantageDebriefImport hub={hub} update={update} today={today} timeZone={timeZone} onAddTodo={onAddTodo} />
       <p className="hud-label flex items-center gap-1.5">
         <NotebookPen className="h-3.5 w-3.5" aria-hidden /> Voice memos
       </p>

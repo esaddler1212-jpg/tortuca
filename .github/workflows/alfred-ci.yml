@@ -18,6 +18,7 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - run: npm run test:iris
-      - run: npm run test:time
+      - name: Install game workspace deps (test:os imports flight-nemulator sources)
+        run: bash scripts/ci-nested-install.sh
+      - run: npm run lint
+      - run: npm run test:os

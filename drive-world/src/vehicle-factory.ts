@@ -10,6 +10,7 @@ import { CRAFT_VEHICLE_IDS, getVehicleSpec } from './vehicle-catalog';
 import { attachCraftVehicleMesh } from './craft-vehicle-mesh';
 import { appliedTuning, mergeCustomization, type VehicleCustomization } from './vehicle-customization';
 import { attachVehicleLights, type VehicleLights } from './vehicle-lights';
+import { applyAutomotiveClearCoat } from './vehicle-clear-coat';
 import { attachVehicleGltf, hasGltfForVehicle } from './vehicle-gltf';
 
 const wheelDefs = [
@@ -26,7 +27,7 @@ function chassisMaterial(tuning: ReturnType<typeof appliedTuning>): StandardMate
   paint.emissiveIntensity = tuning.emissiveIntensity;
   paint.metalness = 0.4;
   paint.gloss = 0.6;
-  paint.update();
+  applyAutomotiveClearCoat(paint);
   return paint;
 }
 

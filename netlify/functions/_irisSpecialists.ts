@@ -26,6 +26,7 @@ import {
   incrementResearchUsage,
   researchUsageCount,
 } from "./_researchMemo";
+import { scoutWorldMonitorEnrichment } from "./_worldMonitor";
 
 export interface SpecialistConsultResult {
   specialist: IrisSpecialistId;
@@ -147,10 +148,11 @@ export async function consultSpecialist(
         };
       }
       const area = input.area?.trim() || "General";
+      const wm = await scoutWorldMonitorEnrichment(query, input.who, input.timeZone);
       const { report, searched, refused } = await runBusinessResearch(client, {
         query,
         area,
-        context: "",
+        context: wm,
       });
       if (refused || !report.trim()) {
         return {

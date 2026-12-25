@@ -9,7 +9,6 @@ import { buildDailyBrief, buildVantageBrief } from "./lib/spokenBrief";
 import { usePlan } from "./hooks/usePlan";
 import { SparkCard } from "./components/SparkCard";
 import type { PlanTab } from "./components/PlanPanel";
-import { PulsePanel } from "./components/PulsePanel";
 import { usePulse } from "./hooks/usePulse";
 import { ConversationCaptions } from "./components/ConversationPanel";
 import { useConversation } from "./hooks/useConversation";
@@ -18,6 +17,8 @@ import { weatherLabel } from "./lib/weather";
 import { pulseSummary } from "../shared/pulse";
 import { issContext } from "../shared/skyText";
 import { gymContext, inboxContext, memosContext, moneyContext, shoppingContext, stocksContext } from "../shared/irisContext";
+import { vantageDebriefContext, vantageDebriefForDay, spokenVantageDebrief } from "../shared/vantageDebrief";
+import { revenueContextForIris, revenueOsBriefLine } from "../shared/revenueOs";
 import { useHub } from "./hooks/useHub";
 import { DEFAULT_ROUTINE, gymDayFor, moneyMonth } from "../shared/hub";
 import { useBusinessResearch } from "./hooks/useBusinessResearch";
@@ -42,6 +43,10 @@ import { useGoogleIntegration, useSchedule } from "./hooks/useGoogle";
 import { useEmails } from "./hooks/useEmails";
 import { useWoodhouse } from "./hooks/useWoodhouse";
 import { useStocks } from "./hooks/useStocks";
+import { useSureSummary } from "./hooks/useSureSummary";
+import { sureContextForIris } from "../shared/sureIrisBridge";
+import { medusaCommerceHintForIris } from "../shared/medusaIrisBridge";
+import { mayaCherryPickGuardForIris } from "../shared/mayaSentinelIrisBridge";
 import { useCommute } from "./hooks/useCommute";
 import { useUserDataSync } from "./hooks/useUserDataSync";
 import { usePushNotifications } from "./hooks/usePushNotifications";
@@ -71,7 +76,6 @@ import { shopifyContextForIris } from "../shared/shopify";
 import { specialistById } from "../shared/irisTeam";
 import { useShopifyStore } from "./hooks/useShopifyStore";
 import { useTierA } from "./hooks/useTierA";
-import { TierAPanel } from "./components/TierAPanel";
 import { tierAContextForIris } from "../shared/tierAOps";
 import {
   LazyBusinessResearcherPanel,
@@ -80,6 +84,8 @@ import {
   LazyInboxPanel,
   LazyMealPrepPanel,
   LazyPlanPanel,
+  LazyPulsePanel,
+  LazyTierAPanel,
   LazyTodayCommandCenter,
   ModuleLoading,
   prefetchHudModules,
@@ -128,6 +134,7 @@ export default function App() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
   }, [mode]);
   const { snapshot: stocks, loading: stocksLoading, error: stocksError, refresh: refreshStocks } = useStocks();
+  const { snapshot: sureSummary } = useSureSummary();
   const commute = useCommute(settings, connected);
   const effectiveMinutes = commute.effectiveMinutes;
   const { logs: fitnessLogs, logWorkout, loadRemote: loadFitness } = useFitness(settings);
@@ -334,10 +341,13 @@ export default function App() {
     [displayName, settings.timezone, now, woodhouse, goalLines, weather, allSchedule, plan, today, desk, pulse],
   );
   // "Brief me": Iris reads today's rundown (or the Vantage briefing in that mode).
-  const briefText = () =>
-    isVantageMode(mode)
-      ? vantage.spoken
-      : buildDailyBrief({
+  const briefText = () => {
+    if (isVantageMode(mode)) {
+      const imported = vantageDebriefForDay(hub.vantageDebrief, today);
+      if (imported) return spokenVantageDebrief(imported.text, displayName);
+      return vantage.spoken;
+    }
+    return buildDailyBrief({
           name: displayName,
           tz: settings.timezone,
           now,
@@ -356,7 +366,9 @@ export default function App() {
             const g = gymDayFor(hub.routine ?? DEFAULT_ROUTINE, today);
             return g?.isToday ? g.plan.title : undefined;
           })(),
+          revenue: revenueOsBriefLine(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore),
         });
+  };
   const briefMe = () => voiceOut.speak(briefText(), { force: true });
 
   // Sunday: plan the week (week-ahead weather under the greeting).
@@ -544,6 +556,7 @@ export default function App() {
                           const gym = gymDayFor(hub.routine ?? DEFAULT_ROUTINE, today);
                           return [
                             connected ? inboxContext(messages, tz, { schoolNames }) : "",
+                            vantageDebriefContext(hub.vantageDebrief, today),
                             memosContext(hub.memos, tz, { schoolNames }),
                             moneyContext(
                               moneyMonth(hub.money, month),
@@ -562,6 +575,10 @@ export default function App() {
                             gameFinishForAskExtra(),
                             shopifyContextForIris(shopifyStore),
                             tierAContextForIris(tierA),
+                            revenueContextForIris(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore, sureSummary),
+                            sureContextForIris(sureSummary),
+                            medusaCommerceHintForIris(Boolean(shopifyStore?.configured)),
+                            mayaCherryPickGuardForIris(),
                           ].filter(Boolean);
                         })(),
                       }),
@@ -619,6 +636,7 @@ export default function App() {
       active={convo.active}
       waiting={convo.pendingGreeting}
       onActivate={convo.tap}
+      askError={Boolean(convo.error)}
       kara={hudPrefs.combo135 && hudPrefs.karaOrb}
     />
   );
@@ -647,17 +665,19 @@ export default function App() {
               city={settings.city}
               fitness={fitnessStatus}
             />
-            <PulsePanel
-              pulse={pulse}
-              loading={pulseLoading}
-              error={pulseError}
-              onRetry={() => void reloadPulse()}
-              city={settings.city}
-              lat={settings.latitude}
-              lon={settings.longitude}
-              timeZone={settings.timezone}
-              defaultOpen
-            />
+            <Suspense fallback={<ModuleLoading />}>
+              <LazyPulsePanel
+                pulse={pulse}
+                loading={pulseLoading}
+                error={pulseError}
+                onRetry={() => void reloadPulse()}
+                city={settings.city}
+                lat={settings.latitude}
+                lon={settings.longitude}
+                timeZone={settings.timezone}
+                defaultOpen
+              />
+            </Suspense>
             {isSunday && weather?.week && <WeekWeatherPanel week={weather.week} city={settings.city} />}
           </>
         );
@@ -700,6 +720,10 @@ export default function App() {
           <TeamPanel
             timeZone={settings.timezone}
             onOpenModule={focusModule}
+            hub={hub}
+            updateHub={updateHub}
+            today={today}
+            shopify={shopifyStore}
             onAskSpecialist={(id) => {
               const s = specialistById(id);
               if (!s) return;
@@ -736,13 +760,25 @@ export default function App() {
               // Things that need you sit above the list; everything else goes below it.
               afterGreeting={
                 <>
-                  <TierAPanel
-                    tierA={tierA}
-                    patchTierA={patchTierA}
-                    timeZone={settings.timezone}
-                    onOpenChannels={() => focusModule("channels")}
-                  />
-                  {isVantageMode(mode) && <VantageBriefingPanel lines={vantage.lines} spoken={vantage.spoken} />}
+                  <Suspense fallback={null}>
+                    <LazyTierAPanel
+                      tierA={tierA}
+                      patchTierA={patchTierA}
+                      timeZone={settings.timezone}
+                      onOpenChannels={() => focusModule("channels")}
+                    />
+                  </Suspense>
+                  {isVantageMode(mode) && (
+                    <VantageBriefingPanel
+                      lines={vantage.lines}
+                      spoken={vantage.spoken}
+                      hub={hub}
+                      updateHub={updateHub}
+                      today={today}
+                      timeZone={settings.timezone}
+                      onAddTodo={(title) => add(title)}
+                    />
+                  )}
                   {overcommitment && <OvercommitmentBanner warning={overcommitment} />}
                   {showWindDown && <WindDownBanner bedtime={bedtime} timeZone={settings.timezone} />}
                 </>
@@ -851,6 +887,8 @@ export default function App() {
             stocksLoading={stocksLoading}
             stocksError={stocksError}
             onRefreshStocks={() => void refreshStocks()}
+            shopify={shopifyStore}
+            onOpenModule={focusModule}
           />
         );
       case "meal":
@@ -925,6 +963,7 @@ export default function App() {
         operator={displayName ? displayName.slice(0, 1).toUpperCase() + "." : "E."}
         focusChoice={focus.choice}
         onFocusChoice={focus.choose}
+        irisTaskMode={convo.taskMode}
         moduleOpen={activeModule !== null}
         irisVoiceDeckOpen={irisCinemaVisible}
         onIrisVoiceToggle={activeModule ? toggleIrisVoiceDeck : undefined}

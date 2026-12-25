@@ -290,6 +290,14 @@ export function PulsePanel({ pulse, error, loading = false, onRetry, city, lat, 
               <Suspense fallback={<div className="flex h-[340px] items-center justify-center rounded-md border border-alfred-border/60 text-xs text-alfred-mist">Loading map…</div>}>
                 <PulseMap pulse={pulse} lat={lat} lon={lon} layers={layers} tracked={tracked} onCam={setCam} />
               </Suspense>
+              <a
+                href="https://www.worldmonitor.app/dashboard?utm_source=tortuca&utm_medium=pulse_map"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-cyan-400/70 hover:text-cyan-300"
+              >
+                Open global layers in World Monitor ↗
+              </a>
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Map layers">
                 {LAYER_LABELS.filter(([k]) => k !== "ships" || pulse.ships !== undefined).map(([k, label]) => (
                   <button
