@@ -1,4 +1,4 @@
-import { Color, type LightComponent, type StandardMaterial } from 'playcanvas';
+import { type LightComponent, type StandardMaterial } from 'playcanvas';
 
 import { wrapTimeOfDay } from './day-night-cycle';
 

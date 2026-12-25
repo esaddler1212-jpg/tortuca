@@ -14,7 +14,7 @@ export type DrivingCameraPost = {
 
 /** @deprecated */ export type WetRoadController = DrivingCameraPost;
 
-let roadDeckMaterials: StandardMaterial[] = [];
+const roadDeckMaterials: StandardMaterial[] = [];
 
 export function registerRoadDeckMaterial(mat: StandardMaterial): void {
   roadDeckMaterials.push(mat);

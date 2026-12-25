@@ -49,7 +49,7 @@ import { setMasterVolume, setSfxVolume } from './game-audio';
 import { tryMergeCloudOnBoot } from './game-cloud-save';
 import { preloadAllVehicleModels, preloadBootVehicleModels, preloadGarageStarterModels } from './vehicle-gltf';
 import { mountReactHud } from './hud/mount';
-import { applyDayNightCycle, createDayNightCycle, type DayNightCycle } from './day-night-cycle';
+import { applyDayNightCycle, createDayNightCycle } from './day-night-cycle';
 import { applyNightEmissive } from './night-emissive';
 import { installWetRoadReflections } from './wet-road-reflections';
 import { NIGHT_AMBIENT, NIGHT_SKY } from './night-palette';

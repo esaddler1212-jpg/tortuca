@@ -58,7 +58,7 @@ export function skyPaletteAt(timeOfDay: number): {
   const elev = Math.sin((t - 0.25) * Math.PI * 2);
   const dayness = smooth01((elev + 0.12) / 1.05);
 
-  let sky = scratch.sky;
+  const sky = scratch.sky;
   if (t < 0.18) {
     lerpColor(SKY_PURPLE, NIGHT_SKY, smooth01(t / 0.18), sky);
   } else if (t < 0.28) {
