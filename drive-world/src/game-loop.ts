@@ -212,6 +212,8 @@ import { TOKYO_FF_GARAGE_LABEL, tokyoVehicleForLandmark } from './tokyo-ff-cars'
 import { FLIGHT_LEG1_SEC, FLIGHT_TOTAL_SEC, TOKYO_FOG, createFlightPlane, flightPose, type FlightRun } from './tokyo-flight';
 import { applyDayNightCycle, tickDayNightCycle, type DayNightCycle } from './day-night-cycle';
 import { applyNightEmissive } from './night-emissive';
+import { duskEmissiveBlend } from './night-emissive';
+import type { WetRoadController } from './wet-road-reflections';
 import { NIGHT_FOG } from './night-palette';
 
 export type GameSession = {
@@ -223,7 +225,12 @@ function scriptInstance(ent: Entity, name: string): unknown {
   return (ent.script as unknown as Record<string, unknown> | undefined)?.[name];
 }
 
-export function startGameSession(app: AppBase, speedEl: HTMLElement, dayNight: DayNightCycle): GameSession {
+export function startGameSession(
+  app: AppBase,
+  speedEl: HTMLElement,
+  dayNight: DayNightCycle,
+  wetRoad: WetRoadController = { enabled: false, setWetness: () => {} }
+): GameSession {
   const ui = wireGameUi();
   let progress = loadProgress();
   let player: PlayerVehicle | null = null;
@@ -1112,6 +1119,9 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement, dayNight: D
     if (district !== lastDistrict) {
       lastDistrict = district;
       setMusicDistrict(district);
+    }
+    if (!inTokyo) {
+      wetRoad.setWetness(0.78 + duskEmissiveBlend(dayNight.timeOfDay) * 0.22, district);
     }
     const fogStrength = regionalFogStrength(district);
     const fog = fogDistances(fogStrength, settings.fogQuality);
