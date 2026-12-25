@@ -49,6 +49,7 @@ import { setMasterVolume, setSfxVolume } from './game-audio';
 import { tryMergeCloudOnBoot } from './game-cloud-save';
 import { preloadAllVehicleModels, preloadBootVehicleModels, preloadGarageStarterModels } from './vehicle-gltf';
 import { mountReactHud } from './hud/mount';
+import { applyGlobalBounceScene } from './global-illumination-bounce';
 import { NIGHT_AMBIENT, NIGHT_SKY } from './night-palette';
 import { WORLD_HALF_M } from './world-config';
 
@@ -127,6 +128,7 @@ window.addEventListener('drive-world:settings', (ev) => {
 });
 
 app.scene.ambientLight = NIGHT_AMBIENT.clone();
+applyGlobalBounceScene(app, 'city-nights');
 const lushRead =
   bootSettings.bayQualityPreset === 'lush' || bootSettings.bayQualityPreset === 'console';
 app.scene.exposure = lushRead ? 0.62 : 0.55;
@@ -163,7 +165,7 @@ const moon = new Entity('moon');
 moon.addComponent('light', {
   type: 'directional',
   color: new Color(0.45, 0.5, 0.75),
-  intensity: 0.22,
+  intensity: 0.27,
   castShadows: !isIOS(),
   shadowDistance: isIOS() ? 80 : 140,
   shadowResolution: isIOS() ? 512 : 1024

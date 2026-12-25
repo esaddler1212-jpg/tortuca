@@ -16,3 +16,5 @@ ok("lush denser", FREEWAY_DRONE_BUDGET.lush > FREEWAY_DRONE_BUDGET.chromebook);
 
 if (failed) process.exitCode = 1;
 else console.log("check-freeway-traffic-drones: ok");
+
+await import("./check-spline-lane-traffic.mts");
