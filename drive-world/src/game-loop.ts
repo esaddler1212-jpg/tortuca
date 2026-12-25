@@ -175,6 +175,7 @@ import { pushCloudProgress } from './game-cloud-save';
 import { flushSessionTelemetry, installSessionTelemetryFlush, markSessionBoot } from './session-telemetry';
 import { updateHubStreetTraffic } from './hub-street-traffic';
 import { updateFreewayTrafficDrones } from './freeway-traffic-drones';
+import { updateSidewalkCrowd } from './sidewalk-crowd';
 import {
   HEAT_COP_BOX_ESCAPE,
   HEAT_COP_BOX_SPAWN,
@@ -1091,6 +1092,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement): GameSessio
     updateAmbientTraffic(dt, settings.showTraffic);
     updateFreewayTrafficDrones(dt, settings.showTraffic);
     updateHubStreetTraffic(dt, settings.showTraffic);
+    updateSidewalkCrowd(dt, settings.showTraffic);
     const sideshowSite = updateSideshowMeets(dt, worldTime, settings.showSideshow);
     const posEarly = ent.getPosition();
     hubStreamT += dt;
