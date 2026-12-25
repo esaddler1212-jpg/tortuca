@@ -50,6 +50,7 @@ import { tryMergeCloudOnBoot } from './game-cloud-save';
 import { preloadAllVehicleModels, preloadBootVehicleModels, preloadGarageStarterModels } from './vehicle-gltf';
 import { mountReactHud } from './hud/mount';
 import { applyDayNightCycle, createDayNightCycle, type DayNightCycle } from './day-night-cycle';
+import { applyNightEmissive } from './night-emissive';
 import { NIGHT_AMBIENT, NIGHT_SKY } from './night-palette';
 import { WORLD_HALF_M } from './world-config';
 
@@ -183,6 +184,7 @@ app.root.addChild(camera);
 
 const dayNight = createDayNightCycle(app, sunLight, camera, baseShadowDistance);
 applyDayNightCycle(dayNight);
+applyNightEmissive(dayNight.timeOfDay);
 startGameSession(app, speedEl, dayNight);
 
 if (new URLSearchParams(location.search).has('cnDebug')) {

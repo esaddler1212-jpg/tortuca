@@ -211,6 +211,7 @@ import {
 import { TOKYO_FF_GARAGE_LABEL, tokyoVehicleForLandmark } from './tokyo-ff-cars';
 import { FLIGHT_LEG1_SEC, FLIGHT_TOTAL_SEC, TOKYO_FOG, createFlightPlane, flightPose, type FlightRun } from './tokyo-flight';
 import { applyDayNightCycle, tickDayNightCycle, type DayNightCycle } from './day-night-cycle';
+import { applyNightEmissive } from './night-emissive';
 import { NIGHT_FOG } from './night-palette';
 
 export type GameSession = {
@@ -1093,6 +1094,7 @@ export function startGameSession(app: AppBase, speedEl: HTMLElement, dayNight: D
     if (!inTokyo) {
       tickDayNightCycle(dayNight, dt);
       dayNightExposure = applyDayNightCycle(dayNight).exposure;
+      applyNightEmissive(dayNight.timeOfDay);
     }
     updateAmbientTraffic(dt, settings.showTraffic);
     updateFreewayTrafficDrones(dt, settings.showTraffic);
