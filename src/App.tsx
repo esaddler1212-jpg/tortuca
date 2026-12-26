@@ -64,6 +64,7 @@ import { assessOvercommitment } from "./lib/overcommitment";
 import { HudHeader, type SystemStatus } from "./components/hud/HudHeader";
 import { CoreRing } from "./components/hud/CoreRing";
 import { OrbNavigator } from "./components/hud/OrbNavigator";
+import { applyDeviceSkinDom } from "./lib/deviceSkin";
 import { UpNextPanel, UrgentLine } from "./components/hud/HudHome";
 import { IrisDock } from "./components/hud/IrisDock";
 import { IrisTalkBox } from "./components/IrisTalkBox";
@@ -627,6 +628,17 @@ export default function App() {
       delete document.documentElement.dataset.orbNavHome;
     };
   }, [orbitalHomeNav]);
+
+  useEffect(() => {
+    const sync = () => applyDeviceSkinDom(hudPrefs.deviceSkin, settings.timezone);
+    sync();
+    const id = window.setInterval(sync, 60_000);
+    return () => {
+      window.clearInterval(id);
+      delete document.documentElement.dataset.deviceSkin;
+      delete document.documentElement.dataset.deviceSkinActive;
+    };
+  }, [hudPrefs.deviceSkin, settings.timezone]);
 
   const todayIrisInline = activeModule === "today" && irisCinemaVisible;
   const mainScrollPad = !irisCinemaVisible

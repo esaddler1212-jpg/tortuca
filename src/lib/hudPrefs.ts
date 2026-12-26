@@ -1,4 +1,5 @@
 import type { VoicePersonaPref } from "./voicePersona";
+import type { DeviceSkinPreset } from "./deviceSkin";
 
 /** Local HUD layout prefs (not synced — device-specific). */
 
@@ -14,6 +15,8 @@ export interface HudPrefs {
   karaOrb: boolean;
   /** JARVIS calm vs FRIDAY voice energy (see docs/IRIS_PERSONA_UI.md). */
   voicePersona: VoicePersonaPref;
+  /** Hardware-matched accent; may be time-gated (see deviceSkin.ts). */
+  deviceSkin: DeviceSkinPreset;
 }
 
 const KEY = "iris-hud-prefs";
@@ -24,9 +27,10 @@ export const DEFAULT_HUD_PREFS: HudPrefs = {
   reactorSkin: false,
   karaOrb: true,
   voicePersona: "auto",
+  deviceSkin: "iphone-17-orange-day",
 };
 
-const PREFS_VER = 3;
+const PREFS_VER = 4;
 
 export function loadHudPrefs(): HudPrefs {
   try {
@@ -43,6 +47,7 @@ export function loadHudPrefs(): HudPrefs {
         particleViz: parsed.particleViz ?? DEFAULT_HUD_PREFS.particleViz,
         reactorSkin: parsed.reactorSkin ?? DEFAULT_HUD_PREFS.reactorSkin,
         voicePersona: parsed.voicePersona ?? DEFAULT_HUD_PREFS.voicePersona,
+        deviceSkin: parsed.deviceSkin ?? DEFAULT_HUD_PREFS.deviceSkin,
       };
       localStorage.setItem(KEY, JSON.stringify({ ...next, _v: PREFS_VER }));
       return next;

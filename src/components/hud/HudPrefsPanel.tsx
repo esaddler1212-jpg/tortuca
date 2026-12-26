@@ -6,6 +6,7 @@ import {
   IRIS_ROOM_CONTEXT_ENABLED_KEY,
   isRoomContextEnabled,
 } from "../../lib/irisRoomContext";
+import { DEVICE_SKIN_LABELS, type DeviceSkinPreset } from "../../lib/deviceSkin";
 
 const VOICE: { id: VoicePersonaPref; label: string }[] = [
   { id: "auto", label: "Auto (Friday when voice is live)" },
@@ -93,6 +94,28 @@ export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: 
         </select>
         <p className="text-xs text-alfred-mist/80">
           Task mode from Iris (deep focus vs. quick turns) appears in the header chip when active.
+        </p>
+      </PrefSection>
+
+      <PrefSection title="Device color">
+        <label className="block text-xs text-alfred-mist" htmlFor="device-skin">
+          Match phone chrome
+        </label>
+        <select
+          id="device-skin"
+          className="input-field"
+          value={prefs.deviceSkin}
+          onChange={(e) => onChange({ deviceSkin: e.target.value as DeviceSkinPreset })}
+        >
+          {(Object.keys(DEVICE_SKIN_LABELS) as DeviceSkinPreset[]).map((id) => (
+            <option key={id} value={id}>
+              {DEVICE_SKIN_LABELS[id]}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-alfred-mist/80 leading-relaxed">
+          iPhone 17 orange tints the orb and HUD accents during the day; at night, Focus mode colors return. Change Focus in the header
+          anytime — skin layers on top during daytime only.
         </p>
       </PrefSection>
 
