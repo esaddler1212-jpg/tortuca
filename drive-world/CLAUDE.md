@@ -1,31 +1,52 @@
 # City Nights (PlayCanvas)
 
-Open-world Bay night driving in `drive-world/`. **Standalone** Netlify app — not Iris auth.
+Bay night driving in `drive-world/`. Standalone Netlify app — not Iris auth.
+
+## Agent skills (read before coding)
+
+| Skill | When |
+|-------|------|
+| [`.claude/skills/playcanvas-gamedev-router`](../.claude/skills/playcanvas-gamedev-router/SKILL.md) | Any feature, polish, or unsure which doc to use |
+| [`.claude/skills/city-nights-gamefeel`](../.claude/skills/city-nights-gamefeel/SKILL.md) | Camera, post FX, nitro, blur, shake, accessibility |
+| [`.claude/skills/tortuca-playtest-report`](../.claude/skills/tortuca-playtest-report/SKILL.md) | Couch QA write-ups |
+| [`.claude/skills/game-finish`](../.claude/skills/game-finish/SKILL.md) | Slice reporting (program complete; Season 2 = audit doc) |
+
+**Audit:** [`docs/CITY_NIGHTS_SKILLS_AUDIT.md`](../docs/CITY_NIGHTS_SKILLS_AUDIT.md)
 
 ## Commands
 
 ```bash
 npm ci
-npm run build
-npm run test:smoke   # headless Chrome; CHROME_PATH if needed
+npm run build          # tsc + vite
+npm run test:wiring
+npm run test:smoke     # CHROME_PATH; uses port 4173
+npm run test:playtest
+npm run test:tokyo
 ```
 
-Repo gate before PR: from Tortuca root, `npm run test:os`.
+Repo gate: from Tortuca root, `npm run test:os`.
+
+## References (local clone, gitignored)
+
+```bash
+npm run gamedev-skills:bootstrap   # awesome-gamedev-agent-skills
+npm run gamefeel:bootstrap         # deepnight/gamefeel (Options.hx, Camera.hx)
+```
+
+## Key modules (feel)
+
+| System | Files |
+|--------|--------|
+| Day/night | `day-night-cycle.ts` |
+| Emissives | `night-emissive.ts` |
+| Wet + blur post | `wet-road-reflections.ts`, `wet-road-ssr-effect.ts`, `driving-motion-blur-effect.ts` |
+| Camera | `camera-profiles.ts` |
+| Loop | `game-loop.ts` |
 
 ## Guardrails
 
-Repo root [`AGENTS.md`](../AGENTS.md) applies when touching `netlify/functions` or shared Iris code. For game-only work: no secrets in client, no weakening save/auth patterns documented in playbook.
+[`AGENTS.md`](../AGENTS.md) for Iris/shared code. Game-only: no secrets in client; match `game-settings.ts` patterns.
 
-## Docs
+## Other docs
 
-- Playbook: [`docs/CITY_NIGHTS_PLAYBOOK.md`](../docs/CITY_NIGHTS_PLAYBOOK.md)
-- Status / audit: [`docs/DRIVE_WORLD_STATUS.md`](../docs/DRIVE_WORLD_STATUS.md), [`docs/CITY_NIGHTS_AUDIT.md`](../docs/CITY_NIGHTS_AUDIT.md)
-- External tools (music, studio skills, UE, A2F, Summer Engine refs): [`docs/UPSTREAM_GAME_TOOLCHAIN.md`](../docs/UPSTREAM_GAME_TOOLCHAIN.md), [`docs/SUMMER_ENGINE_TEMPLATES.md`](../docs/SUMMER_ENGINE_TEMPLATES.md)
-
-## Optional Claude Code Game Studios
-
-Use **`modes.rigor: minimal`**. Map `/smoke-check` → `npm run test:smoke`. See [`tools/claude-code-game-studios/CHERRY_PICK.md`](../tools/claude-code-game-studios/CHERRY_PICK.md).
-
-## Optional awesome-gamedev-agent-skills
-
-Router + three.js/GLB/asset skills (no PlayCanvas skill — cherry-pick). `npm run gamedev-skills:bootstrap` or `npx skills add gamedev-skills/awesome-gamedev-agent-skills -a cursor`. [`tools/awesome-gamedev-agent-skills/CHERRY_PICK.md`](../tools/awesome-gamedev-agent-skills/CHERRY_PICK.md).
+[`CITY_NIGHTS_PLAYBOOK.md`](../docs/CITY_NIGHTS_PLAYBOOK.md) · [`VISUAL_UPGRADE_TIERS.md`](../docs/VISUAL_UPGRADE_TIERS.md) · [`UPSTREAM_GAME_TOOLCHAIN.md`](../docs/UPSTREAM_GAME_TOOLCHAIN.md)

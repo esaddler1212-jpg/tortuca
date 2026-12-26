@@ -57,6 +57,13 @@ Install path is on the agent VM under the Netlify plugin; **read the skill file 
 
 ---
 
+## City Nights audit (skills-driven)
+
+| Doc | Use |
+|-----|-----|
+| [`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md) | Master audit + Season 2 backlog |
+| `npm run test:city-nights-complete` | Includes `check-city-nights-skills-audit.mts` |
+
 ## Recommended new repo skills (backlog — author when you touch that area)
 
 | Skill name | Trigger phrases | Contents |

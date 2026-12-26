@@ -17,6 +17,16 @@ Running checklist to take **City Nights** and **Battleworld** from skeleton → 
 
 Cloud/Cursor agents: read [`AGENTS.md`](../AGENTS.md) → *Game finish program*. Use branch `cursor/<slice-id>-b076` when possible.
 
+**Skills (Dec 2026):** route all new City Nights work through [`.claude/skills/playcanvas-gamedev-router`](../.claude/skills/playcanvas-gamedev-router/SKILL.md) and [`.claude/skills/city-nights-gamefeel`](../.claude/skills/city-nights-gamefeel/SKILL.md). Audit checklist: [`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md).
+
+### Season 2 (post day-10)
+
+All **20** day slices are **done**. Further work is polish and clarity — **not** new `cn-d11` rows without product sign-off. Track in:
+
+- [`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md) (P1/P2)
+- `drive-world/research/findings/` (couch reports via `tortuca-playtest-report`)
+- Paperclip / `shared/game-studio-tasks.json` when gatekeeper assigns slices
+
 ### Log a completed slice
 
 ```bash
