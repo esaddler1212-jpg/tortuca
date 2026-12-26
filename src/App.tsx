@@ -992,6 +992,8 @@ export default function App() {
               urgent={urgentCount}
               dayPct={dayPct}
               woodhouse={woodhouse}
+              irisTaskMode={convo.taskMode}
+              onOpenModule={focusModule}
               core={homeCore}
               upNext={upNext}
             />

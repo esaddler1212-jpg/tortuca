@@ -22,6 +22,7 @@ import { weatherLabel } from "../lib/weather";
 import type { FitnessLog } from "../types";
 import type { WorkoutType } from "../lib/fitness";
 import { FitnessPanel } from "./FitnessPanel";
+import { IrisModuleHint } from "./hud/IrisModuleHint";
 import {
   AlertCircle,
   Bot,
@@ -661,6 +662,16 @@ export function TodayCommandCenter({
         </div>
         )}
       </div>
+
+      {!moduleOnly ? (
+        <IrisModuleHint
+          lines={[
+            "Ask Ledger what's on my Today list",
+            "Brief me on leave-by and the next calendar block",
+            "Iris, what's urgent before I leave?",
+          ]}
+        />
+      ) : null}
 
       {afterLists}
     </div>

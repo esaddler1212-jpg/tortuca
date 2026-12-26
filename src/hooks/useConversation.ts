@@ -8,6 +8,7 @@ import { isIrisSpecialistId, type IrisSpecialistId } from "../../shared/irisTeam
 import { readDelegateHistory, writeLastDelegate } from "../../shared/irisTeamActivity";
 import { isStopPhrase } from "../../shared/speechText";
 import { fastModuleAck, fastModuleNavigation } from "../../shared/voiceIntents";
+import { IRIS_ROOM_BUFFER_KEY, IRIS_ROOM_CONTEXT_ENABLED_KEY } from "../lib/irisRoomContext";
 
 export type Turn = { role: "user" | "assistant"; content: string; /** Read-out of the brief, not a real exchange. */ brief?: boolean };
 /** What the Iris ring shows. */
@@ -48,12 +49,11 @@ const ASK_TIMEOUT_MS = 58_000;
 const RESUME_MS = 10 * 60_000;
 /** Small pause before listening again, so the mic doesn't catch the end of her voice. */
 const RELISTEN_DELAY_MS = 420;
-const ROOM_BUFFER_KEY = "iris-room-buffer";
 
 function readRoomContext(): string[] {
   try {
-    if (localStorage.getItem("iris-room-context-enabled") !== "1") return [];
-    const raw = localStorage.getItem(ROOM_BUFFER_KEY);
+    if (localStorage.getItem(IRIS_ROOM_CONTEXT_ENABLED_KEY) !== "1") return [];
+    const raw = localStorage.getItem(IRIS_ROOM_BUFFER_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     return Array.isArray(parsed) ? parsed.filter((l) => typeof l === "string") : [];
@@ -64,7 +64,7 @@ function readRoomContext(): string[] {
 
 function appendRoomBuffer(messages: Turn[]) {
   try {
-    if (localStorage.getItem("iris-room-context-enabled") !== "1") return;
+    if (localStorage.getItem(IRIS_ROOM_CONTEXT_ENABLED_KEY) !== "1") return;
     const prev = readRoomContext();
     const lines = messages
       .filter((m) => !m.brief)
@@ -72,7 +72,7 @@ function appendRoomBuffer(messages: Turn[]) {
       .map((m) => `${m.role === "user" ? "You" : "Iris"}: ${m.content}`)
       .slice(-8);
     const next = [...prev, ...lines].slice(-8);
-    localStorage.setItem(ROOM_BUFFER_KEY, JSON.stringify(next));
+    localStorage.setItem(IRIS_ROOM_BUFFER_KEY, JSON.stringify(next));
   } catch {
     /* storage unavailable */
   }

@@ -119,9 +119,7 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist, hub, update
 
       <PlaybookPendingCard />
 
-      <JarvisFleetCard />
-
-      <OperatorShortcutsCard />
+      <FleetAndOperatorDetails />
 
       {last ? (
         <div className="rounded-md border border-cyan-400/25 bg-black/35 px-3 py-2">
@@ -173,47 +171,52 @@ export function TeamPanel({ timeZone, onOpenModule, onAskSpecialist, hub, update
   );
 }
 
-function JarvisFleetCard() {
+function FleetAndOperatorDetails() {
   return (
-    <div className="rounded-md border border-amber-400/20 bg-amber-950/15 px-3 py-2 text-xs text-alfred-mist leading-relaxed">
-      <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300/70 mb-1">Three JARVIS stacks</p>
-      <ul className="list-disc pl-4 space-y-0.5">
-        <li>
-          <strong className="text-cyan-100/90">Iris PWA</strong> — chief of staff (this app)
-        </li>
-        <li>
-          <a href="https://github.com/isair/jarvis" className="text-cyan-400/80 hover:underline" target="_blank" rel="noopener noreferrer">
-            isair/jarvis
-          </a>{" "}
-          — Mac room voice (`npm run jarvis-isair:bootstrap`)
-        </li>
-        <li>
-          <code className="text-cyan-400/55">jarvis-os-v2</code> — Gemini desktop experiment
-        </li>
-        <li>
-          <code className="text-cyan-400/55">alfred-jarvis</code> — OpenJarvis on the iMac
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-function OperatorShortcutsCard() {
-  return (
-    <div className="rounded-md border border-slate-400/25 bg-slate-950/25 px-3 py-2 text-xs text-alfred-mist">
-      <p className="font-mono text-[10px] uppercase tracking-wider text-slate-300/70">Operator shortcuts (Mac / VPS)</p>
-      <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-cyan-100/85">
-        <li>
-          <code>npx worldmonitor</code> — terminal situational dashboard
-        </li>
-        <li>
-          <code>npm run jarvis-isair:bootstrap</code> — local voice Jarvis
-        </li>
-        <li>
-          Self-host WM: <code>docs/SERVER_PLAN.md</code> · private <code>WORLDMONITOR_MCP_URL</code>
-        </li>
-      </ul>
-    </div>
+    <details className="rounded-md border border-cyan-400/15 bg-black/25 px-3 py-2 group">
+      <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-cyan-400/60 list-none flex items-center justify-between gap-2">
+        <span>Fleet &amp; operator shortcuts</span>
+        <span className="text-cyan-400/40 group-open:rotate-180 transition-transform" aria-hidden>
+          ▾
+        </span>
+      </summary>
+      <div className="mt-2 space-y-3 text-xs text-alfred-mist leading-relaxed">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300/70 mb-1">JARVIS stacks</p>
+          <ul className="list-disc pl-4 space-y-0.5">
+            <li>
+              <strong className="text-cyan-100/90">Iris PWA</strong> — chief of staff (this app)
+            </li>
+            <li>
+              <a href="https://github.com/isair/jarvis" className="text-cyan-400/80 hover:underline" target="_blank" rel="noopener noreferrer">
+                isair/jarvis
+              </a>{" "}
+              — Mac room voice (`npm run jarvis-isair:bootstrap`)
+            </li>
+            <li>
+              <code className="text-cyan-400/55">jarvis-os-v2</code> — Gemini desktop experiment
+            </li>
+            <li>
+              <code className="text-cyan-400/55">alfred-jarvis</code> — OpenJarvis on the iMac
+            </li>
+          </ul>
+        </div>
+        <div className="border-t border-cyan-400/10 pt-2">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-300/70">Mac / VPS</p>
+          <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-cyan-100/85">
+            <li>
+              <code>npx worldmonitor</code> — terminal situational dashboard
+            </li>
+            <li>
+              <code>npm run jarvis-isair:bootstrap</code> — local voice Jarvis
+            </li>
+            <li>
+              Self-host WM: <code>docs/SERVER_PLAN.md</code> · <code>WORLDMONITOR_MCP_URL</code>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </details>
   );
 }
 

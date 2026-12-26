@@ -23,6 +23,19 @@ import { AI_TAG_LABEL, promptForEvent, promptForTask } from "../lib/promptGenera
 import { upcomingEvents } from "../lib/spokenBrief";
 import { PromptButton } from "./PromptButton";
 import { WorkshopsPanel } from "./WorkshopsPanel";
+import { IrisModuleHint } from "./hud/IrisModuleHint";
+
+function PlanIrisHint() {
+  return (
+    <IrisModuleHint
+      lines={[
+        "Ask Navigator for this week's focus",
+        "Have Scout research a goal on my year plan",
+        "Iris, move the handoff to done",
+      ]}
+    />
+  );
+}
 
 export type PlanTab = "week" | "month" | "year" | "workshops";
 type Tab = PlanTab;
@@ -212,6 +225,10 @@ export function PlanPanel(props: Props) {
         />
       )}
       {tab === "workshops" && <WorkshopsPanel />}
+
+      <div className="mt-5">
+        <PlanIrisHint />
+      </div>
     </section>
   );
 }
