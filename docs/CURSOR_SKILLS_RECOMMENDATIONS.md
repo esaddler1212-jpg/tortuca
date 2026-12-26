@@ -20,6 +20,9 @@ See **[`CURSOR_SKILLS_RESEARCH_2026-12.md`](./CURSOR_SKILLS_RESEARCH_2026-12.md)
 | Tortuca gate check | `.claude/skills/tortuca-gate-check/SKILL.md` | Vantage game completion slices |
 | Game finish | `.claude/skills/game-finish/SKILL.md` | Nightshift / Skyring program |
 | Smoke / playtest / perf | `.claude/skills/tortuca-smoke-check/SKILL.md`, `tortuca-playtest-report`, `tortuca-perf-profile` | Evidence and prod smokes |
+| **City Nights game feel** | `.claude/skills/city-nights-gamefeel/SKILL.md` | Juice, cam bump/shake, motion blur, deepnight reference |
+| **PlayCanvas gamedev router** | `.claude/skills/playcanvas-gamedev-router/SKILL.md` | Map tasks → Tortuca + awesome-gamedev skills |
+| **Gamedev skills upstream** | `.claude/skills/gamedev-skills-upstream/SKILL.md` | `npm run gamedev-skills:bootstrap` |
 
 ---
 
