@@ -1,6 +1,8 @@
 import { clockTime } from "../../../shared/timezone";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { HudModuleId } from "../../../shared/hudModules";
 import type { LeaveByPlan } from "../../lib/leaveBy";
+import { isRoomContextEnabled } from "../../lib/irisRoomContext";
 import type { UserSettings } from "../../types";
 import type { WoodhouseOrchestrationSnapshot } from "../../types/woodhouse";
 
@@ -11,9 +13,18 @@ interface Props {
   urgent: number;
   dayPct: number;
   woodhouse: WoodhouseOrchestrationSnapshot | null;
+  irisTaskMode?: string | null;
+  onOpenModule?: (id: HudModuleId) => void;
   core: ReactNode;
   upNext: ReactNode;
 }
+
+const QUICK_MODULES: { id: HudModuleId; label: string }[] = [
+  { id: "today", label: "Today" },
+  { id: "inbox", label: "Inbox" },
+  { id: "plan", label: "Plan" },
+  { id: "team", label: "Team" },
+];
 
 /** Option 3 — three-column command deck on iPad landscape (≥833px). */
 export function HudHomeCommandDeck({
@@ -23,9 +34,23 @@ export function HudHomeCommandDeck({
   urgent,
   dayPct,
   woodhouse,
+  irisTaskMode,
+  onOpenModule,
   core,
   upNext,
 }: Props) {
+  const [roomCtx, setRoomCtx] = useState(false);
+  useEffect(() => {
+    const sync = () => setRoomCtx(isRoomContextEnabled());
+    sync();
+    window.addEventListener("storage", sync);
+    const id = window.setInterval(sync, 3000);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.clearInterval(id);
+    };
+  }, []);
+
   const nodes = woodhouse?.nodes ?? [];
   const jarvis = nodes.find((n) => /jarvis/i.test(n.registryId) || /jarvis/i.test(n.displayName));
   const time = new Intl.DateTimeFormat("en-US", {
@@ -36,24 +61,43 @@ export function HudHomeCommandDeck({
     hour12: false,
   }).format(new Date());
 
+  const chip =
+    "min-h-[32px] rounded-full border border-cyan-400/25 px-2.5 font-mono text-[10px] uppercase tracking-wider text-cyan-100/90 hover:bg-cyan-950/40 transition-colors";
+
   return (
     <div className="hidden lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
       <section className="hud-glass relative lg:col-span-3 p-4 space-y-3" aria-label="Status">
         <span className="hud-glass-corner left-0 top-0 border-l-2 border-t-2" aria-hidden />
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-cyan-400/60">Status</p>
         <p className="font-mono text-sm text-cyan-50">{time}</p>
+        {irisTaskMode ? (
+          <p className="text-xs text-emerald-200/90 font-mono">Iris · {irisTaskMode}</p>
+        ) : (
+          <p className="text-xs text-cyan-100/50 font-mono">Iris · ready</p>
+        )}
+        {roomCtx ? <p className="text-[11px] text-cyan-300/70 font-mono">Room context · on</p> : null}
         {leaveBy ? (
           <p className="text-xs text-cyan-100/85">
             ▲ Leave {clockTime(leaveBy.leaveBy, settings.timezone)} · {leaveBy.destination}
           </p>
         ) : null}
         {unread > 0 ? (
-          <p className="text-xs text-amber-200/90">
-            Inbox · {unread} unread
-          </p>
+          <p className="text-xs text-amber-200/90">Inbox · {unread} unread</p>
         ) : null}
-        {urgent > 0 ? (
-          <p className="text-xs text-amber-200/90">Today · {urgent} urgent</p>
+        {urgent > 0 ? <p className="text-xs text-amber-200/90">Today · {urgent} urgent</p> : null}
+        {onOpenModule ? (
+          <div className="pt-1">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400/50 mb-1.5">Jump</p>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Open module">
+              {QUICK_MODULES.map((m) => (
+                <button key={m.id} type="button" className={chip} onClick={() => onOpenModule(m.id)}>
+                  {m.label}
+                  {m.id === "inbox" && unread > 0 ? ` ${unread}` : ""}
+                  {m.id === "today" && urgent > 0 ? ` !${urgent}` : ""}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : null}
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-400/50 mb-2">Crew</p>
@@ -61,7 +105,7 @@ export function HudHomeCommandDeck({
             <li>Iris · live</li>
             <li>Alfred · sidecar</li>
             <li>JARVIS-OS · {jarvis?.ok ? "online" : "off"}</li>
-            <li>isair Jarvis · Mac sidecar (local)</li>
+            <li>isair Jarvis · Mac (local)</li>
           </ul>
         </div>
       </section>
