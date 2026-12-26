@@ -18,6 +18,10 @@ type Props = {
   onMore: () => void;
   /** Home: full-size orb + ring nav. Compact: slim strip when a module is expanded. */
   variant?: "home" | "compact";
+  /** Brief ready: upper-left Today chip starts Iris instead of opening Today. */
+  onIrisTap?: () => void;
+  irisPendingStart?: boolean;
+  irisActive?: boolean;
 };
 
 function navPosition(mid: number, radius = ORB_R + 34): { left: string; top: string } {
@@ -35,6 +39,9 @@ export function OrbNavigator({
   onSelect,
   onMore,
   variant = "home",
+  onIrisTap,
+  irisPendingStart = false,
+  irisActive = false,
 }: Props) {
   const compact = variant === "compact";
   const moreActive = moreOpen || (active !== null && !HUD_TABS.includes(active as (typeof HUD_TABS)[number]));
@@ -105,17 +112,22 @@ export function OrbNavigator({
         const b = badges[id];
         const def = HUD_MODULES.find((m) => m.id === id);
         const short = def?.short ?? moduleLabel(id);
+        const todayStart = id === "today" && irisPendingStart && !irisActive && onIrisTap;
         return (
           <button
             key={id}
             type="button"
-            className={chipClass(on, b?.alert)}
+            className={`${chipClass(on, b?.alert)} ${todayStart ? "ring-2 ring-amber-400/70 !border-amber-300/60" : ""}`}
             style={pos}
             aria-current={on ? "page" : undefined}
-            aria-label={`${moduleLabel(id)}${b?.count ? `, ${b.count}` : ""}${b?.alert ? ", needs attention" : ""}`}
-            onClick={() => onSelect(id)}
+            aria-label={
+              todayStart
+                ? "Tap to start: Iris has your brief ready"
+                : `${moduleLabel(id)}${b?.count ? `, ${b.count}` : ""}${b?.alert ? ", needs attention" : ""}`
+            }
+            onClick={() => (todayStart ? onIrisTap() : onSelect(id))}
           >
-            <span className="leading-tight">{short}</span>
+            <span className="leading-tight">{todayStart ? "Start" : short}</span>
             {g && !compact ? (
               <span className={`mt-0.5 truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-cyan-300/75"}`}>
                 {g.value.split(" ")[0]}
