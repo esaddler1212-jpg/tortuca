@@ -974,6 +974,9 @@ export default function App() {
         badges={badges}
         onSelect={onTab}
         onMore={() => setMoreOpen((o) => !o)}
+        onIrisTap={convo.tap}
+        irisPendingStart={convo.pendingGreeting}
+        irisActive={convo.active}
       />
     </div>
   );
@@ -996,6 +999,9 @@ export default function App() {
         moduleOpen={activeModule !== null}
         irisVoiceDeckOpen={irisCinemaVisible}
         onIrisVoiceToggle={activeModule ? toggleIrisVoiceDeck : undefined}
+        onIrisTap={convo.tap}
+        irisPendingStart={convo.pendingGreeting}
+        irisActive={convo.active}
       />
 
       <main className={`mx-auto px-4 py-4 space-y-4 ${mainScrollPad} ${homeMaxWidth}`}>
@@ -1011,6 +1017,9 @@ export default function App() {
                 badges={badges}
                 onSelect={onTab}
                 onMore={() => setMoreOpen((o) => !o)}
+                onIrisTap={convo.tap}
+                irisPendingStart={convo.pendingGreeting}
+                irisActive={convo.active}
               />
             </div>
             <GlassModule

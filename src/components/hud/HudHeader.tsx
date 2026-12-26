@@ -44,6 +44,10 @@ interface Props {
   moduleOpen?: boolean;
   irisVoiceDeckOpen?: boolean;
   onIrisVoiceToggle?: () => void;
+  /** Home + expanded modules: talk / tap-to-start Iris (upper-left ring). */
+  onIrisTap?: () => void;
+  irisPendingStart?: boolean;
+  irisActive?: boolean;
 }
 
 export function HudHeader({
@@ -57,24 +61,52 @@ export function HudHeader({
   moduleOpen = false,
   irisVoiceDeckOpen = false,
   onIrisVoiceToggle,
+  onIrisTap,
+  irisPendingStart = false,
+  irisActive = false,
 }: Props) {
   const time = useClock(timeZone);
   const s = STATUS_TEXT[status];
+  const ringStartsIris = Boolean(onIrisTap && (irisPendingStart || irisActive || !moduleOpen));
+  const onRingClick = () => {
+    if (ringStartsIris) onIrisTap?.();
+    else if (moduleOpen && onIrisVoiceToggle) onIrisVoiceToggle();
+  };
+  const ringIsButton = ringStartsIris || Boolean(moduleOpen && onIrisVoiceToggle);
   return (
     <header className="safe-top sticky top-0 z-10 border-b border-cyan-400/15 bg-black/80 backdrop-blur-xl">
       <div className="mx-auto max-w-[1400px] px-4 py-3 flex items-center gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          {moduleOpen && onIrisVoiceToggle ? (
+          {ringIsButton ? (
             <button
               type="button"
-              onClick={onIrisVoiceToggle}
-              className={`shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
-                irisVoiceDeckOpen ? "ring-2 ring-cyan-400/70 shadow-[0_0_16px_rgb(34_211_238/0.35)]" : ""
+              onClick={onRingClick}
+              className={`relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${
+                irisPendingStart
+                  ? "ring-2 ring-amber-400/80 shadow-[0_0_18px_rgb(251_146_60/0.45)] animate-hud-pulse"
+                  : irisVoiceDeckOpen
+                    ? "ring-2 ring-cyan-400/70 shadow-[0_0_16px_rgb(34_211_238/0.35)]"
+                    : irisActive
+                      ? "ring-2 ring-cyan-400/50"
+                      : ""
               }`}
-              aria-label={irisVoiceDeckOpen ? "Hide Iris voice panel" : "Open Iris voice panel"}
-              aria-expanded={irisVoiceDeckOpen}
+              aria-label={
+                irisPendingStart
+                  ? "Tap to start: Iris has your brief ready"
+                  : ringStartsIris
+                    ? "Talk to Iris"
+                    : irisVoiceDeckOpen
+                      ? "Hide Iris voice panel"
+                      : "Open Iris voice panel"
+              }
+              aria-expanded={moduleOpen ? irisVoiceDeckOpen : undefined}
             >
               <HudRing className="h-9 w-9" />
+              {irisPendingStart ? (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[8px] uppercase tracking-wider text-amber-200/95">
+                  Start
+                </span>
+              ) : null}
             </button>
           ) : (
             <HudRing className="h-9 w-9 shrink-0" />
