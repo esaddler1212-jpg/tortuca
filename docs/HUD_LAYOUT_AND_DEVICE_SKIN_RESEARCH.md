@@ -38,35 +38,10 @@ Existing accents are **not fixed pink/cyan**: they follow **Focus mode** (`data-
 
 Today, Tortuca **already** shifts accent with Focus. A **device skin** adds a *second* layer: static hardware palette (phone finish) that tints chrome/orb **without** breaking focus semantics.
 
-### Proposed pref (not wired yet)
+### Wired in app
 
-```ts
-// src/lib/hudPrefs.ts (future)
-export type DeviceSkinPreset =
-  | "default"           // accent from focus only (current)
-  | "iphone-ultramarine"
-  | "iphone-teal"
-  | "iphone-natural"
-  | "iphone-black"
-  | "samsung-titanium"
-  | "pixel-sage"
-  | "custom";
-
-export interface HudPrefs {
-  // ...
-  deviceSkin: DeviceSkinPreset;
-  /** Optional: extract from wallpaper upload (client-side canvas), never uploaded */
-  customAccentRgb?: [number, number, number];
-}
-```
-
-### Implementation approach
-
-1. **Preset table** — map each phone color to `--accent-400/500/600` and `--panel` RGB triplets (see `index.css` focus blocks).
-2. **`data-device-skin` on `<html>`** — merged **after** focus: `accent' = mix(focusAccent, deviceTint, 0.35)` so school/network/weekend still read differently.
-3. **Orb** — `KaraFilamentOrb` / dust core already use `useHudAccent()`; device skin updates the same variables.
-4. **Reactor skin** — optional stronger glow on phone when skin matches hardware (Settings checkbox stays).
-5. **QA** — snapshot tests for contrast (WCAG AA on labels); `test:devices` checklist + real device screenshot.
+- `src/lib/deviceSkin.ts` + `HudPrefs.deviceSkin` + `index.css` `[data-device-skin="iphone-17-orange-day"]`.
+- Daytime gate: `isDeviceSkinDaytime()` (6 AM–8 PM local); `useHudAccent()` watches skin DOM attrs.
 
 ### E’s choices (Dec 2026)
 
@@ -80,10 +55,45 @@ export interface HudPrefs {
 
 ---
 
-## C. Next steps (when you pick)
+## C. Reference mood board (E — Dec 2026)
 
-1. Confirm layout **0** as default; choose **one alternate** to prototype behind a pref (suggest **1** corner or **4** semicircle).
-2. Confirm phone model + finish → add preset + Settings row “Match my phone”.
-3. Optional doc-only: A/B screenshots on your device before merge.
+Six JARVIS-style references (cyan in photos → **map glow to `iphone-17-orange-day`**, not literal blue).  
+Keep layout **orb ring (0)**; steal *visual language* and *secondary panels*, not wholesale desktop density.
 
-Related: [`IRIS_FLEET_AND_GOALS_OPTIMIZATION.md`](./IRIS_FLEET_AND_GOALS_OPTIMIZATION.md) §3 (iPhone field role), [`VISUAL_UPGRADE_TIERS.md`](./VISUAL_UPGRADE_TIERS.md) Tier 0 HUD polish.
+| Ref | Archetype | What it does well | Cherry-pick for Tortuca | Phone vs iPad |
+|-----|-----------|-------------------|-------------------------|---------------|
+| **R1** | Holographic ring stack | Layered 3D rings + “Searching…” status column | **Filament depth** on `CoreRing` / Kara orb; left **status stack** (already in command deck Status column) | iPad deck + orb hero on phone |
+| **R2** | C.Y.B.E.R. tactical hub | Central dial + **corner radar / globe / log** | Corner **glance widgets** (Pulse mini-map, leave-by %) *around* ring without moving nav off ring | Phone: 2 corners max |
+| **R3** | **16-satellite radial** | Many labeled nodes on one ring + corner time/map/player | **Closest to OrbNavigator** — enrich ring chips with **icons + 1-line live data** (option 6); STANDBY pill → Iris phase chip | iPhone primary reference |
+| **R4** | A.L.I.C.E. console | Center “STANDBY %” rings + **system / calendar / weather** tiles | Center **phase + task mode** inside orb; corners = Today/Urgent/Vitals **read-only** tiles (tap still opens module) | Split: tiles lg only |
+| **R5** | Arc Reactor dashboard | Center reactor + **L/R diagnostic columns** | **Combo 3 command deck** — Status \| Orb \| Up next; suit wireframe → Woodhouse node health | iPad landscape |
+| **R6** | Dense circular console | Max tick marks, side lists, weather block | **Too busy for phone** — borrow **hairline typography** + segmented arcs only; hide lists behind modules | Desktop inspiration only |
+
+### Visual tokens to A/B (all refs → orange daytime)
+
+| Token | Cyan refs use | Tortuca today | Orange iPhone 17 tweak |
+|-------|----------------|---------------|-------------------------|
+| Primary glow | `#22d3ee` / electric blue | `--accent-400` (focus or skin) | `--accent-400` orange skin (shipped) |
+| Hairline strokes | 1px cyan 25–40% opacity | `hud-glass`, gauge tracks | Same opacity; hue from skin |
+| Corner modules | Filled rectangles | `panel-hud`, `HudFrame` | Warm `--panel` tint when skin active |
+| Center busy-ness | Many ticks / % | Dust/Kara orb + 4 gauges | Keep center **calm** — refs R2/R6 are upper bound |
+| Bottom strip | Icon dock | *(removed)* orb ring | Ring **More** + voice; no second dock |
+
+### Suggested phase-2 visuals (no layout change)
+
+1. **R3 icons** on ring satellites (`Today` → calendar glyph, etc.) + badge stays.
+2. **R4 standby line** — orb center shows `LISTENING` / `THINKING` / `STANDBY` under IRIS (already partial in CoreRing).
+3. **R1 depth** — subtle second ring pass on home only when `reactorSkin` on.
+4. **R5 on iPad** — deepen command deck side panels with one-line Pulse / revenue from Right now.
+
+Assets for design review (agent artifacts, not committed): copies under `hud-references/` in cloud agent artifacts matching the six photos you sent.
+
+---
+
+## D. Next steps (when you pick)
+
+1. Layout **0** locked — pick **one** visual lane above (recommend **R3 + R4** on phone, **R5** on iPad).
+2. On-device screenshot: orange skin daytime vs night vs Focus change.
+3. Optional: `hudVisualStyle` pref (`minimal` | `tactical` | `radial-dense`) controlling tick density only.
+
+Related: [`IRIS_FLEET_AND_GOALS_OPTIMIZATION.md`](./IRIS_FLEET_AND_GOALS_OPTIMIZATION.md) §3 (iPhone field role), [`VISUAL_UPGRADE_TIERS.md`](./VISUAL_UPGRADE_TIERS.md) Tier 0 HUD polish, [`HUD_ORB_LANTERN_AUDIT.md`](./HUD_ORB_LANTERN_AUDIT.md).
