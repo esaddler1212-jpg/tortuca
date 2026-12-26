@@ -42,6 +42,9 @@ Full map: [`docs/IRIS_FLEET_AND_GOALS_OPTIMIZATION.md`](docs/IRIS_FLEET_AND_GOAL
 | `.claude/skills/revenue-os` | Shopify, Revenue OS, Hub Money |
 | `.claude/skills/iris-netlify-functions` | New `/api/*` or scheduled functions |
 | `.claude/skills/gods-eye-view` | God's Eye globe on fleet hardware |
+| `.claude/skills/city-nights-gamefeel` | City Nights juice / camera / motion blur (deepnight + PlayCanvas) |
+| `.claude/skills/playcanvas-gamedev-router` | Route game tasks to Tortuca + `awesome-gamedev-agent-skills` |
+| `.claude/skills/gamedev-skills-upstream` | `npm run gamedev-skills:bootstrap` — read upstream SKILL.md files |
 
 More: [`docs/CURSOR_SKILLS_RECOMMENDATIONS.md`](docs/CURSOR_SKILLS_RECOMMENDATIONS.md) · audit: [`docs/OS_FULL_AUDIT_2026-12.md`](docs/OS_FULL_AUDIT_2026-12.md).
 
