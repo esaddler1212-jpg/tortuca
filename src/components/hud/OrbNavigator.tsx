@@ -1,0 +1,145 @@
+import type { ReactNode } from "react";
+import { HUD_MODULES, HUD_MORE, HUD_TABS, moduleLabel, type HudModuleId } from "../../../shared/hudModules";
+import type { Gauge, GaugeId } from "../../../shared/hudGauges";
+import type { TabBadge } from "./HudNav";
+import { ORB_CX, ORB_CY, ORB_MORE_MID, ORB_NAV_MID, ORB_R, ORB_SPAN, orbArc, pt } from "./hudOrbLayout";
+
+const AMBER = "#ffb547";
+const VIEW_W = 400;
+const VIEW_H = 460;
+
+type Props = {
+  orb: ReactNode;
+  gauges: Gauge[];
+  active: HudModuleId | null;
+  moreOpen: boolean;
+  badges: Partial<Record<HudModuleId, TabBadge>>;
+  onSelect: (id: HudModuleId) => void;
+  onMore: () => void;
+  /** Home: full-size orb + ring nav. Compact: slim strip when a module is expanded. */
+  variant?: "home" | "compact";
+};
+
+function navPosition(mid: number, radius = ORB_R + 34): { left: string; top: string } {
+  const [x, y] = pt(mid, radius);
+  return { left: `${(x / VIEW_W) * 100}%`, top: `${(y / VIEW_H) * 100}%` };
+}
+
+/** Speech orb centered with module shortcuts on a ring; tap a satellite to expand that module. */
+export function OrbNavigator({
+  orb,
+  gauges,
+  active,
+  moreOpen,
+  badges,
+  onSelect,
+  onMore,
+  variant = "home",
+}: Props) {
+  const compact = variant === "compact";
+  const moreActive = moreOpen || (active !== null && !HUD_TABS.includes(active as (typeof HUD_TABS)[number]));
+  const moreAlert = HUD_MORE.some((id) => badges[id]?.alert);
+
+  const gaugeById = new Map(gauges.map((g) => [g.id, g]));
+
+  const chipClass = (on: boolean, alert?: boolean) =>
+    `absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(6_182_212/0.12)] transition-all duration-200 ${
+      compact ? "text-[9px] scale-90" : "text-[10px]"
+    } ${
+      on
+        ? alert
+          ? "border-amber-300 bg-amber-950/50 text-amber-100 scale-105 z-10"
+          : "border-cyan-300 bg-cyan-950/55 text-cyan-50 scale-105 z-10"
+        : alert
+          ? "border-amber-400/55 bg-black/60 text-amber-200 hover:border-amber-300/80"
+          : "border-cyan-400/30 bg-black/55 text-cyan-100/90 hover:border-cyan-300/55 hover:bg-cyan-950/35"
+    }`;
+
+  return (
+    <div
+      className={`relative mx-auto w-full select-none ${compact ? "max-w-[400px] aspect-[400/200]" : "max-w-[400px] aspect-[400/460]"}`}
+      data-orb-nav={variant}
+      aria-label="Iris orb and modules"
+    >
+      <svg
+        viewBox={compact ? `0 110 ${VIEW_W} ${VIEW_H - 110}` : `0 0 ${VIEW_W} ${VIEW_H}`}
+        className="absolute inset-0 h-full w-full overflow-visible text-cyan-300"
+        fill="none"
+        aria-hidden
+      >
+        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R + 14} stroke="currentColor" className="text-cyan-400/25" strokeDasharray="2 7" />
+        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R - 12} stroke="currentColor" className="text-cyan-400/15" />
+        {gauges.map((g) => {
+          const mid = ORB_NAV_MID[g.id];
+          const color = g.alert ? AMBER : "currentColor";
+          const start = mid - ORB_SPAN;
+          const end = start + 2 * ORB_SPAN * Math.max(0.04, g.fill);
+          const [ax, ay] = pt(mid, ORB_R + 10);
+          return (
+            <g key={g.id} className="hud-gauge" style={{ color: g.alert ? AMBER : undefined }}>
+              <path d={orbArc(mid - ORB_SPAN, mid + ORB_SPAN)} stroke={color} strokeOpacity={0.18} strokeWidth={compact ? 6 : 8} strokeLinecap="butt" />
+              <path d={orbArc(start, end)} stroke={color} strokeWidth={compact ? 6 : 8} strokeLinecap="butt" className="hud-gauge-fill" />
+              {!compact ? (
+                <>
+                  <line x1={ax} y1={ay} x2={pt(mid, ORB_R + 26)[0]} y2={pt(mid, ORB_R + 26)[1]} stroke={color} strokeOpacity={0.35} strokeWidth={1} />
+                  <circle cx={ax} cy={ay} r={2.5} fill={color} />
+                </>
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+
+      <div
+        className={`absolute left-1/2 -translate-x-1/2 ${compact ? "top-[18%] w-[28%]" : "top-1/2 w-[79%] -translate-y-1/2"}`}
+      >
+        {orb}
+      </div>
+
+      {HUD_TABS.map((id) => {
+        const tabId = id as GaugeId;
+        const g = gaugeById.get(tabId);
+        const mid = ORB_NAV_MID[tabId];
+        const pos = navPosition(mid);
+        const on = active === id && !moreOpen;
+        const b = badges[id];
+        const def = HUD_MODULES.find((m) => m.id === id);
+        const short = def?.short ?? moduleLabel(id);
+        return (
+          <button
+            key={id}
+            type="button"
+            className={chipClass(on, b?.alert)}
+            style={pos}
+            aria-current={on ? "page" : undefined}
+            aria-label={`${moduleLabel(id)}${b?.count ? `, ${b.count}` : ""}${b?.alert ? ", needs attention" : ""}`}
+            onClick={() => onSelect(id)}
+          >
+            <span className="leading-tight">{short}</span>
+            {g && !compact ? (
+              <span className={`mt-0.5 truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-cyan-300/75"}`}>
+                {g.value.split(" ")[0]}
+              </span>
+            ) : null}
+            {b?.count ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-amber-400/90 px-1 text-[9px] text-black">
+                {b.count > 99 ? "99+" : b.count}
+              </span>
+            ) : null}
+          </button>
+        );
+      })}
+
+      <button
+        type="button"
+        className={chipClass(moreActive, moreAlert)}
+        style={navPosition(ORB_MORE_MID)}
+        aria-expanded={moreOpen}
+        aria-label="More modules"
+        onClick={onMore}
+      >
+        <span>More</span>
+      </button>
+    </div>
+  );
+}

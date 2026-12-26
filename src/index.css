@@ -29,6 +29,15 @@
     --accent-900: 88 28 135; --accent-950: 59 7 100;
     --panel: 16 8 26; --panel-a: 22 10 34; --panel-b: 8 4 14;
   }
+
+  /* iPhone 17 orange — daytime device skin (Settings → HUD; 6 AM–8 PM local). */
+  :root[data-device-skin="iphone-17-orange-day"][data-device-skin-active="day"] {
+    --accent-50: 255 247 237; --accent-100: 255 237 213; --accent-200: 254 215 170;
+    --accent-300: 253 186 116; --accent-400: 251 146 60; --accent-500: 249 115 22;
+    --accent-600: 234 88 12; --accent-700: 194 65 12; --accent-800: 154 52 18;
+    --accent-900: 124 45 18; --accent-950: 67 20 7;
+    --panel: 22 12 6; --panel-a: 28 14 8; --panel-b: 10 6 4;
+  }
 }
 
 
@@ -307,6 +316,22 @@ body {
   }
 }
 .hud-with-tabbar { padding-bottom: calc(var(--hud-tabbar-height) + 24px + env(safe-area-inset-bottom)); }
+/* Orb ring navigation — no bottom tab bar; leave safe-area + optional Iris dock. */
+.hud-with-orb-home { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+html[data-orb-nav="true"] {
+  --hud-tabbar-height: 0px;
+}
+.hud-with-orb-home.hud-with-iris-dock {
+  padding-bottom: calc(var(--hud-iris-dock-height) + 24px + env(safe-area-inset-bottom));
+}
+html[data-orb-nav-home="true"] .hud-more-sheet {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 48px - env(safe-area-inset-bottom, 0px));
+}
+html[data-orb-nav-home="true"] .hud-more-sheet--iris {
+  bottom: calc(var(--hud-iris-dock-height) + 12px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - var(--hud-iris-dock-height) - 40px - env(safe-area-inset-bottom, 0px));
+}
 .hud-with-iris-dock {
   padding-bottom: calc(var(--hud-tabbar-height) + var(--hud-iris-dock-height) + 28px + env(safe-area-inset-bottom));
 }

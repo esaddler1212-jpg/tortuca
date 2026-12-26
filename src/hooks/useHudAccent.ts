@@ -13,7 +13,10 @@ export function useHudAccent(): HudAccent & { focus: string } {
     };
     sync();
     const ob = new MutationObserver(sync);
-    ob.observe(document.documentElement, { attributes: true, attributeFilter: ["data-focus"] });
+    ob.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-focus", "data-device-skin", "data-device-skin-active"],
+    });
     return () => ob.disconnect();
   }, []);
 

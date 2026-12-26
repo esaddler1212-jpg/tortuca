@@ -183,7 +183,7 @@ export function GlassModule({
         </button>
       </header>
       <div className="mx-auto h-1 w-10 -translate-y-1 rounded-full bg-cyan-300/30" aria-hidden />
-      <div className="space-y-4 px-3 pb-24 pt-1 sm:px-4 sm:pb-28">{children}</div>
+      <div className="space-y-4 px-3 pb-20 pt-1 sm:px-4 sm:pb-24">{children}</div>
     </section>
   );
 }
