@@ -56,5 +56,13 @@ if (existsSync(join(root, 'scripts/verify-near-miss-offline.mts'))) {
   ok('verify-near-miss-offline', r.status === 0);
 }
 
+if (existsSync(join(root, 'scripts/check-city-nights-skills-audit.mts'))) {
+  const r = spawnSync('npx', ['tsx', join(root, 'scripts/check-city-nights-skills-audit.mts')], {
+    cwd: root,
+    stdio: 'inherit'
+  });
+  ok('city-nights skills audit docs', r.status === 0);
+}
+
 if (failed) process.exitCode = 1;
 else console.log('check-city-nights-completion: ok');

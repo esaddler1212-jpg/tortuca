@@ -41,7 +41,10 @@ Touch **camera** in `camera-profiles.ts` and **post** in `wet-road-reflections.t
 cd drive-world && npm run build
 cd drive-world && npm run test:playtest   # CHROME_PATH required
 npm run test:os                           # before Tortuca PR
+npx tsx scripts/check-city-nights-skills-audit.mts
 ```
+
+**Audit checklist:** [`docs/CITY_NIGHTS_SKILLS_AUDIT.md`](../../docs/CITY_NIGHTS_SKILLS_AUDIT.md).
 
 Couch / family evidence: `tortuca-playtest-report` skill → `drive-world/research/findings/`.
 

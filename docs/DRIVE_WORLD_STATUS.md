@@ -1,30 +1,41 @@
 # City Nights — status
 
-_Product name **City Nights**; code lives in `drive-world/`._
+_Product name **City Nights**; code in `drive-world/` (PlayCanvas + Ammo + React HUD). Save **v9** (`drive-world-progress-v5`)._
 
-Stack: **PlayCanvas** + **Ammo** + **React HUD** · save data **v9** (storage key `drive-world-progress-v5`)
+**Audit (agents):** [`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md) · **Owner playbook:** [`CITY_NIGHTS_PLAYBOOK.md`](./CITY_NIGHTS_PLAYBOOK.md)
+
+## Agent workflow
+
+1. Read [`.claude/skills/playcanvas-gamedev-router`](../.claude/skills/playcanvas-gamedev-router/SKILL.md).
+2. For juice/camera/post → [`.claude/skills/city-nights-gamefeel`](../.claude/skills/city-nights-gamefeel/SKILL.md).
+3. `npm run gamedev-skills:bootstrap` · `npm run gamefeel:bootstrap` on the workstation.
+4. Before PR: `cd drive-world && npm run build` and repo `npm run test:os`.
 
 ## Shipped
 
 | Area | Notes |
-|------|-------|
-| Prologue + onboarding | Cinematic Waymo (drone → passenger), 4 starters, one pinned objective until Vallejo taco + landmark opens the Bay |
-| Driving | Headlights / brake glow, nitro, gamepad, touch pad, chase / cockpit / drone cams, garage interior cam |
-| Fleet | Kenney CC0 GLBs: starters, region cars, parking rewards, activity cars, district meet cars, craft shard cars, homage legends, aerial |
-| Loops | Parking stars, drag, drift, time attack, landmark sprints, ghost PBs, courier, dyno, speed traps + heat chaser, sideshow meets |
-| World | Bay freeways + ramps, 37+ landmarks, hub streaming (time-sliced), freeway + hub street traffic, regional fog, coastal rain (SF/Marin) |
-| HUD | Tabbed drawer, minimap, nav with grade hints, city search, journal, photo mode, CC0 music playlist |
-| Saves | Local + optional cloud sync key (throttled), JSON import/export, renamed-vehicle migration |
-| Ops | `npm run test:smoke` headless boot in CI, opt-out anonymous play-time rollups, GitHub feedback link |
+|------|--------|
+| Onboarding | Waymo intro → starters → Vallejo taco + landmark opens the Bay |
+| Driving | Nitro, gamepad/touch, chase / cockpit / drone / vista / garage interior |
+| Atmosphere | **Day–night** cycle, **dusk emissives**, **wet road** + SSR post, **motion blur** (car sharp in chase) |
+| Fleet | Kenney CC0 GLBs + regions, parking, homage, Tokyo FF tribute fleet |
+| World | Freeways, hubs, streaming, drones + hub traffic, regional fog, coastal rain |
+| Loops | Parking, ghosts, heat chaser, courier, dyno, sideshows, photo mode |
+| HUD | Drive / Map / Cars / More; minimap; nav; CC0 playlist + ACE bed option |
+| Saves | Local + throttled cloud sync key; JSON import/export |
+| QA | `test:smoke`, `test:playtest`, `test:tokyo` in CI; game-finish **cn-d01–d10** done |
+| Skills | `city-nights-gamefeel`, `playcanvas-gamedev-router`, `gamedev-skills-upstream` (PR #194) |
 
-## Still open
+## Season 2 (open)
 
-| Item | Notes |
-|------|-------|
-| Draw-call / VRAM pass | Batch static hub geometry; texture downsample for Chromebook |
-| Chase cam vs buildings | Terrain + physics raycast shipped; tight garages can still clip |
-| Oracle Park / Chase Center overlap | 12 m apart on the compressed map |
-| `game-loop.ts` size | 1,400+ lines; split per system before large additions |
-| Unit tests | No Vitest in `drive-world/` yet |
+| Item | Skill |
+|------|--------|
+| Camera bump/shake (nitro, brake, curb) | `city-nights-gamefeel` |
+| Feel toggles in Settings (blur / shake / flash) | `city-nights-gamefeel` |
+| `cnDebug` options menu for feel A/B | deepnight `Options.hx` reference |
+| Draw calls / Chromebook VRAM | `tortuca-perf-profile` |
+| `game-loop.ts` modular split | Small PRs via router |
+| Vitest on pure modules | — |
+| Tier 1–5 GLB/PBR installs | [`VISUAL_UPGRADE_TIERS.md`](./VISUAL_UPGRADE_TIERS.md) |
 
-Deploy: [`CITY_NIGHTS_DEPLOY.md`](./CITY_NIGHTS_DEPLOY.md) · Audit: [`CITY_NIGHTS_AUDIT.md`](./CITY_NIGHTS_AUDIT.md) · Playbook: [`CITY_NIGHTS_PLAYBOOK.md`](./CITY_NIGHTS_PLAYBOOK.md)
+Deploy: [`CITY_NIGHTS_DEPLOY.md`](./CITY_NIGHTS_DEPLOY.md) · Legacy passes: [`CITY_NIGHTS_AUDIT.md`](./CITY_NIGHTS_AUDIT.md)

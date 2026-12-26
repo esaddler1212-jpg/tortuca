@@ -1,55 +1,50 @@
-# City Nights — personal playbook
+# City Nights — playbook
 
-Standalone night-driving app (`drive-world/`, **citynights** on Netlify). No Family Purpose / Google sign-in required. Optional anonymous cloud save via sync key in Settings.
+Night-driving app (`drive-world/`, Netlify **citynights**). No Google sign-in. Optional cloud save (sync key in Settings).
 
-## Success bar (for you)
+## Agents (read first)
 
-You can **play for hours** without boot failures, without missing core loops (drive, unlock, meets, CPM), and without “lite” features turned off by default.
+| Step | Resource |
+|------|----------|
+| Route work | [`.claude/skills/playcanvas-gamedev-router`](../.claude/skills/playcanvas-gamedev-router/SKILL.md) |
+| Feel / camera / post | [`.claude/skills/city-nights-gamefeel`](../.claude/skills/city-nights-gamefeel/SKILL.md) |
+| Couch / family QA | [`.claude/skills/tortuca-playtest-report`](../.claude/skills/tortuca-playtest-report/SKILL.md) |
+| Day slices (legacy done) | [`.claude/skills/game-finish`](../.claude/skills/game-finish/SKILL.md) |
+| Full audit | [`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md) |
+| Upstream catalogs | `npm run gamedev-skills:bootstrap` · `npm run gamefeel:bootstrap` |
 
-## Devices
+**Gate before merge:** `npm run test:os` (root) + City Nights workflow in [`.github/workflows/city-nights.yml`](../.github/workflows/city-nights.yml).
 
-iPhone Safari, iPad, Chromebook, desktop Chrome — same full game; presets only change **load** (fog, car counts), not which systems exist. Couch / Xbox Edge + controller: see [`CITY_NIGHTS_CONSOLE_FEEL.md`](./CITY_NIGHTS_CONSOLE_FEEL.md).
+## Success bar (owner)
+
+Play for **hours** without boot failures; core loops on; presets only change **load**, not which systems exist.
+
+**Devices:** iPhone, iPad, Chromebook, desktop Chrome; Xbox Edge + controller → [`CITY_NIGHTS_CONSOLE_FEEL.md`](./CITY_NIGHTS_CONSOLE_FEEL.md).
 
 ## Feedback
 
-[Open a GitHub issue](https://github.com/esaddler1212-jpg/tortuca/issues/new?labels=city-nights&title=City%20Nights%20feedback) (label `city-nights`). In-game: Settings → **Send feedback**.
+[GitHub issues](https://github.com/esaddler1212-jpg/tortuca/issues/new?labels=city-nights&title=City%20Nights%20feedback) (`city-nights`) · in-game Settings → **Send feedback**.
 
-## Privacy-light analytics (opt-out in Settings)
+## Privacy-light telemetry
 
-Anonymous `cn-tel-*` id; periodic beacons with **session length**, quality preset, district, phase — no account, no sync key, no journal text. Aggregated daily on Netlify Blobs.
+Opt-out in Settings; `cn-tel-*` session length + preset + district — no account, no journal text.
 
-## Cloud save
+## Music
 
-**Yes** — optional pull/push with random sync key (unauthenticated by design). Enable Blobs on the City Nights site.
+Procedural radio + four OGG beds; ACE-Step on GPU: `npm run ace-step:bootstrap` → `npm run ace-step:city-nights`.
 
-## Not in scope (for now)
+## Tokyo
 
-- Iris / Alfred account linkage
-- Tester save reset tooling
-- Formal beta program
+Bay fleet + six regions → SFO gate → Haneda → 8 Tokyo landmarks → 8 FF tribute cars. `cd drive-world && npm run test:tokyo`.
 
-## Music (more tracks)
+## Visual couch pass
 
-Procedural radio ships in-game; **playlist** has four OGG beds (toggle **Settings → Music → Use my playlist**). Regenerate or swap for ACE-Step on your GPU:
+[`VISUAL_UPGRADE_TIERS.md`](./VISUAL_UPGRADE_TIERS.md) Tier 0 (presets) then Tier 1 `install-free-packs.sh --city-glb`.
 
-```bash
-npm run ace-step:bootstrap
-# in tools/ace-step/upstream: uv sync && uv run acestep-api
-npm run ace-step:city-nights
-```
+## Engineering priority (Season 2)
 
-No GPU handy: `npm run ace-step:city-nights -- --fallback-only` (ffmpeg ambient placeholders).
+1. **Feel** — cam bump/shake, accessibility toggles (`city-nights-gamefeel`).
+2. **Performance** — Chromebook draw calls / hub hitch (`tortuca-perf-profile`).
+3. **Art** — CC0 GLB tiers, facades (`GAMEDEV_RESOURCES.md`).
 
-## Tokyo bonus map
-
-Unlock the flight when you own **every Bay catalog car** (IDs starting with `tokyo-` don’t count) and **all six regions**. Board at **SFO** (pink gate), land at **Haneda**, then log **8 landmarks** in the **Fast & Furious–style Tokyo garage** — **one fan-tribute car per landmark** (Drift Monarch at Shibuya, Family Runner Van at Daikoku, **Shuto Night Runner** capstone at Odaiba). Headless: `cd drive-world && npm run test:tokyo`.
-
-## Peer comparison
-
-See [`CITY_NIGHTS_PEER_COMPARISON.md`](./CITY_NIGHTS_PEER_COMPARISON.md) (CPM2, Forza Horizon, Midnight Club LA vs what ships in the browser).
-
-## Next engineering priorities
-
-1. **Performance** — draw calls, hub hitch, VRAM (Chromebook-first)
-2. **Hub street traffic** — local loops (shipped baseline)
-3. **Coastal weather** — SF/Marin rain sheen toggle
+Peer notes: [`CITY_NIGHTS_PEER_COMPARISON.md`](./CITY_NIGHTS_PEER_COMPARISON.md).

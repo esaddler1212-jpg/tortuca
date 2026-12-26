@@ -1,6 +1,19 @@
-# City Nights — audit (Nov 2026, pass 2)
+# City Nights — audit (historical passes)
+
+> **Current audit (agents):** use **[`CITY_NIGHTS_SKILLS_AUDIT.md`](./CITY_NIGHTS_SKILLS_AUDIT.md)** — skill router, game feel inventory, Season 2 backlog, `npm run test:os` gate.  
+> **Status one-pager:** [`DRIVE_WORLD_STATUS.md`](./DRIVE_WORLD_STATUS.md).
 
 Compressed **Bay Area night sandbox** in `drive-world/` (PlayCanvas 2.23 + Ammo + React HUD). Single-player browser game: Waymo intro → safehouse starter → taco truck + landmark per region → regional cars, safehouses, homage fleet, parking, fuel, sideshows, Bay navigation.
+
+## Pass 5 (Dec 2026) — atmosphere + skills
+
+| Item | Status |
+|------|--------|
+| Day–night cycle, emissives, wet SSR, motion blur | Shipped PR #190 |
+| Repo skills: `city-nights-gamefeel`, `playcanvas-gamedev-router`, `gamedev-skills-upstream` | Shipped PR #194 |
+| Docs rework | `CITY_NIGHTS_SKILLS_AUDIT.md`, playbook, `drive-world/CLAUDE.md` |
+| Game-finish days cn-d01–d10 | Done (`game-finish-status.json`) |
+| Next feel work | Cam bump/shake, Settings toggles — see skills audit |
 
 ## How this audit was run
 
@@ -61,7 +74,7 @@ Compressed **Bay Area night sandbox** in `drive-world/` (PlayCanvas 2.23 + Ammo 
 | Traffic | 4 box cars on one I-80 segment | Per-freeway loops + hub street traffic, density from quality preset |
 | Police / chases | Speed-trap heat meter only | Light pursuit when heat ≥ 4, lose it in tunnels |
 | Races / events | Speed traps, scenic routes, parking | Point-to-point sprints between landmarks with ghost best time |
-| Day/night | Night only (on brand) | Dusk → night sky gradient on the Waymo intro only |
+| Day/night | **Shipped** cycle + emissives (Pass 5) | Optional: lock intro to dusk only |
 | Weather | Regional fog | Rain sheen preset for SF/Marin |
 | Damage | None | Cosmetic scuffs only (keeps cozy tone) |
 | Audio | Procedural engine + playlist support | `public/music/` has no tracks yet — add CC0 lo-fi set |
