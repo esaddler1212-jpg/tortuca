@@ -63,11 +63,11 @@ import { buildFitnessStatus } from "./lib/fitness";
 import { assessOvercommitment } from "./lib/overcommitment";
 import { HudHeader, type SystemStatus } from "./components/hud/HudHeader";
 import { CoreRing } from "./components/hud/CoreRing";
-import { HudCore } from "./components/hud/HudCore";
+import { OrbNavigator } from "./components/hud/OrbNavigator";
 import { UpNextPanel, UrgentLine } from "./components/hud/HudHome";
 import { IrisDock } from "./components/hud/IrisDock";
 import { IrisTalkBox } from "./components/IrisTalkBox";
-import { GlassModule, HudTabBar, MoreSheet, type TabBadge } from "./components/hud/HudNav";
+import { GlassModule, MoreSheet, type TabBadge } from "./components/hud/HudNav";
 import { hudGauges } from "../shared/hudGauges";
 import { HUD_MORE, HUD_TABS, moduleContextForIris, type HudModuleId } from "../shared/hudModules";
 import { teamOpsContextForAsk } from "../shared/irisTeamActivity";
@@ -618,13 +618,22 @@ export default function App() {
     document.documentElement.dataset.systemTier = systemStatus === "ok" ? "ok" : systemStatus;
   }, [systemStatus]);
 
+  const orbitalHomeNav = activeModule === null;
+  useEffect(() => {
+    document.documentElement.dataset.orbNav = "true";
+    document.documentElement.dataset.orbNavHome = orbitalHomeNav ? "true" : "false";
+    return () => {
+      delete document.documentElement.dataset.orbNav;
+      delete document.documentElement.dataset.orbNavHome;
+    };
+  }, [orbitalHomeNav]);
+
   const todayIrisInline = activeModule === "today" && irisCinemaVisible;
-  const mainScrollPad =
-    !irisCinemaVisible
-      ? "hud-with-tabbar"
-      : todayIrisInline
-        ? "hud-with-iris-dock hud-with-iris-dock--today-inline"
-        : "hud-with-iris-dock";
+  const mainScrollPad = !irisCinemaVisible
+    ? "hud-with-orb-home"
+    : todayIrisInline
+      ? "hud-with-orb-home hud-with-iris-dock--today-inline"
+      : "hud-with-orb-home hud-with-iris-dock";
 
   // Iris's ring: the centre of the HUD (tap to talk). Same ring in the full and compact core.
   const coreRing = (
@@ -945,7 +954,15 @@ export default function App() {
           onPick={activeModule ? undefined : (v) => updateHudPrefs({ particleViz: v })}
         />
       ) : null}
-      <HudCore gauges={gauges} core={coreRing} onOpen={focusModule} />
+      <OrbNavigator
+        orb={coreRing}
+        gauges={gauges}
+        active={activeModule}
+        moreOpen={moreOpen}
+        badges={badges}
+        onSelect={onTab}
+        onMore={() => setMoreOpen((o) => !o)}
+      />
     </div>
   );
 
@@ -972,6 +989,18 @@ export default function App() {
       <main className={`mx-auto px-4 py-4 space-y-4 ${mainScrollPad} ${homeMaxWidth}`}>
         {activeModule ? (
           <>
+            <div className="sticky top-0 z-20 -mx-1 mb-2 pt-1 pb-2 bg-gradient-to-b from-black via-black/90 to-transparent">
+              <OrbNavigator
+                variant="compact"
+                orb={coreRing}
+                gauges={gauges}
+                active={activeModule}
+                moreOpen={moreOpen}
+                badges={badges}
+                onSelect={onTab}
+                onMore={() => setMoreOpen((o) => !o)}
+              />
+            </div>
             <GlassModule
               id={activeModule}
               systemStatus={systemStatus}
@@ -1045,7 +1074,7 @@ export default function App() {
         onClose={() => setMoreOpen(false)}
         irisDockVisible={irisCinemaVisible}
       />
-      <HudTabBar active={activeModule} moreOpen={moreOpen} badges={badges} onTab={onTab} onMore={() => setMoreOpen((o) => !o)} />
+      {/* Module shortcuts live on the orb ring (OrbNavigator), not a bottom tab bar. */}
 
       <MorningRitualModal
         settings={settings}

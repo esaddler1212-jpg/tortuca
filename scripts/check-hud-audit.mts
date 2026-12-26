@@ -116,7 +116,7 @@ for (const id of HUD_MODULE_IDS) {
   ok(`App renderModule: ${id}`, new RegExp(`case "${id}"`).test(appTs));
 }
 ok("home stack has no CommandBar", !/CommandBar/.test(appTs));
-ok("home has HudCore + UpNext", /HudCore/.test(appTs) && /UpNextPanel/.test(appTs));
+ok("home has OrbNavigator + UpNext", /OrbNavigator/.test(appTs) && /UpNextPanel/.test(appTs));
 ok("ask context includes teamOpsContextForAsk", appTs.includes("teamOpsContextForAsk()"));
 ok("ask context includes shopify", appTs.includes("shopifyContextForIris"));
 ok("Apps module: Easy Supply Shopify panel", appTs.includes("EasySupplyStorePanel"));

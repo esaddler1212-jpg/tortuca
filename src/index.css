@@ -307,6 +307,22 @@ body {
   }
 }
 .hud-with-tabbar { padding-bottom: calc(var(--hud-tabbar-height) + 24px + env(safe-area-inset-bottom)); }
+/* Orb ring navigation — no bottom tab bar; leave safe-area + optional Iris dock. */
+.hud-with-orb-home { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+html[data-orb-nav="true"] {
+  --hud-tabbar-height: 0px;
+}
+.hud-with-orb-home.hud-with-iris-dock {
+  padding-bottom: calc(var(--hud-iris-dock-height) + 24px + env(safe-area-inset-bottom));
+}
+html[data-orb-nav-home="true"] .hud-more-sheet {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 48px - env(safe-area-inset-bottom, 0px));
+}
+html[data-orb-nav-home="true"] .hud-more-sheet--iris {
+  bottom: calc(var(--hud-iris-dock-height) + 12px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - var(--hud-iris-dock-height) - 40px - env(safe-area-inset-bottom, 0px));
+}
 .hud-with-iris-dock {
   padding-bottom: calc(var(--hud-tabbar-height) + var(--hud-iris-dock-height) + 28px + env(safe-area-inset-bottom));
 }
