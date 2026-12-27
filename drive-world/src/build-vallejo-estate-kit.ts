@@ -1,10 +1,14 @@
 import { Color, Entity, Vec3, type AppBase } from 'playcanvas';
 
-import { kitDeckMaterial, kitMaterial } from './art-kit-materials';
+import { kitDeckMaterial, kitFacadeMaterial, kitMaterial } from './art-kit-materials';
 import { hillOffsetM } from './bay-terrain';
 import { VALLEJO_SAFEHOUSE } from './landmark-registry';
+import { registerShopSignEmissive, registerWindowEmissive } from './night-emissive';
 import { BAY_BRIDGE_ORANGE, BAY_WINDOW_LIGHTS, hash2 } from './night-palette';
 import { streetDeckY } from './street-utils';
+
+/** Couch hero shot anchor — estate driveway + harbor taco read (Tier 0 procedural). */
+export const HERO_VALLEJO_ESTATE = { x: VALLEJO_SAFEHOUSE.x, z: VALLEJO_SAFEHOUSE.z } as const;
 
 /**
  * Vallejo estate art slice: driveway physics, pump islands, palms — matches night-palette.
@@ -36,7 +40,33 @@ export function buildVallejoEstateKit(app: AppBase): void {
   padLine.setLocalScale(12, 0.04, 1.2);
   const lineMat = kitMaterial(new Color(0.25, 0.75, 0.35), 0.75);
   padLine.addComponent('render', { type: 'box', material: lineMat });
+  registerShopSignEmissive(lineMat, 0.55);
   root.addChild(padLine);
+
+  const garage = new Entity('vallejo-estate-garage');
+  garage.setPosition(sx, drivewayY + 5.5, sz - 6);
+  garage.setLocalScale(22, 11, 14);
+  garage.addComponent('render', {
+    type: 'box',
+    material: kitFacadeMaterial(new Color(0.1, 0.1, 0.11), 0.1)
+  });
+  root.addChild(garage);
+
+  const garageDoor = new Entity('vallejo-estate-garage-door');
+  garageDoor.setPosition(sx, drivewayY + 3.2, sz + 1);
+  garageDoor.setLocalScale(14, 6.2, 0.35);
+  const doorMat = kitMaterial(BAY_BRIDGE_ORANGE, 0.92);
+  garageDoor.addComponent('render', { type: 'box', material: doorMat });
+  registerShopSignEmissive(doorMat, 1.05);
+  root.addChild(garageDoor);
+
+  const heroSign = new Entity('vallejo-hero-sign');
+  heroSign.setPosition(sx, drivewayY + 7.8, sz + 28);
+  heroSign.setLocalScale(14, 2.4, 0.45);
+  const signMat = kitMaterial(new Color(0.95, 0.42, 0.18), 1.1);
+  heroSign.addComponent('render', { type: 'box', material: signMat });
+  registerShopSignEmissive(signMat, 1.2);
+  root.addChild(heroSign);
 
   for (const [ox, oz, label] of [
     [-11, 8, 'pump-l'],
@@ -52,15 +82,32 @@ export function buildVallejoEstateKit(app: AppBase): void {
     const canopy = new Entity(`vallejo-${label}-canopy`);
     canopy.setPosition(sx + ox, baseY + 3.2, sz + oz);
     canopy.setLocalScale(6.2, 0.25, 5);
-    canopy.addComponent('render', { type: 'box', material: kitMaterial(BAY_BRIDGE_ORANGE, 0.85) });
+    const canopyMat = kitMaterial(BAY_BRIDGE_ORANGE, 0.85);
+    canopy.addComponent('render', { type: 'box', material: canopyMat });
+    registerShopSignEmissive(canopyMat, 1.0);
     root.addChild(canopy);
 
     const pump = new Entity(`vallejo-${label}-pump`);
     pump.setPosition(sx + ox, baseY + 1.4, sz + oz);
     pump.setLocalScale(0.9, 2.4, 0.9);
     const win = BAY_WINDOW_LIGHTS[Math.floor(hash2(ox, oz) * BAY_WINDOW_LIGHTS.length)]!;
-    pump.addComponent('render', { type: 'box', material: kitMaterial(win, 0.4) });
+    const pumpMat = kitMaterial(win, 0.4);
+    pump.addComponent('render', { type: 'box', material: pumpMat });
+    registerWindowEmissive(pumpMat, 0.7, 0.85);
     root.addChild(pump);
+  }
+
+  for (let i = 0; i < 18; i++) {
+    const t = i / 17;
+    const px = sx - 14 + t * 28;
+    const pz = sz + 12 + Math.sin(t * Math.PI * 2) * 2.5;
+    const bulb = new Entity(`vallejo-estate-string-${i}`);
+    bulb.setPosition(px, drivewayY + 4.2 + hash2(px, pz) * 0.35, pz);
+    bulb.setLocalScale(0.32, 0.32, 0.32);
+    const bulbMat = kitMaterial(new Color(1, 0.92, 0.72), 0.9);
+    bulb.addComponent('render', { type: 'box', material: bulbMat });
+    registerShopSignEmissive(bulbMat, 0.75);
+    root.addChild(bulb);
   }
 
   for (let i = 0; i < 5; i++) {
@@ -86,9 +133,20 @@ export function buildVallejoEstateKit(app: AppBase): void {
   rim.addComponent('light', {
     type: 'point',
     color: new Color(1, 0.5, 0.28),
-    intensity: 2.2,
-    range: 72,
+    intensity: 2.8,
+    range: 88,
     castShadows: false
   });
   root.addChild(rim);
+
+  const harborFill = new Entity('vallejo-harbor-hero-light');
+  harborFill.setPosition(495, sy + 12, 985);
+  harborFill.addComponent('light', {
+    type: 'point',
+    color: new Color(0.92, 0.62, 0.38),
+    intensity: 2.1,
+    range: 58,
+    castShadows: false
+  });
+  root.addChild(harborFill);
 }

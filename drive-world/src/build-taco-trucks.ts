@@ -1,6 +1,7 @@
 import { Color, Entity, StandardMaterial, type AppBase } from 'playcanvas';
 
 import { TACO_TRUCKS } from './city-taco-trucks';
+import { registerShopSignEmissive } from './night-emissive';
 import { hillOffsetM } from './bay-terrain';
 
 export function buildTacoTrucks(app: AppBase): void {
@@ -18,6 +19,7 @@ export function buildTacoTrucks(app: AppBase): void {
   awningMat.emissive = new Color(0.2, 0.85, 0.55);
   awningMat.emissiveIntensity = 0.65;
   awningMat.update();
+  registerShopSignEmissive(awningMat, 0.72);
 
   for (const truck of TACO_TRUCKS) {
     const y = hillOffsetM(truck.x, truck.z);

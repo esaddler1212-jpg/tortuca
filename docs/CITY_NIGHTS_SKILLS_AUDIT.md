@@ -42,6 +42,7 @@ Living audit for **agents and humans** after the repo-local skills shipped in PR
 | Browser QA | `tortuca-playtest-report` | `web-game-playtest` | `scripts/playtest-browser.mjs` |
 | One-day slice | `game-finish` | `prototype-fast` | `shared/game-finish-status.json` |
 | CC0 visuals | Kiln / tier docs | `create-game-assets` | [`VISUAL_UPGRADE_TIERS.md`](./VISUAL_UPGRADE_TIERS.md) |
+| Hero district (Vallejo) | Tier 0 procedural | `build-vallejo-estate-kit.ts` | findings `2026-12-26-hero-district-vallejo.md` |
 | Full monorepo | `tortuca-regression-suite` | — | `npm run test:os` |
 
 ---

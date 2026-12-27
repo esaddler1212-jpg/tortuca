@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -48,4 +49,11 @@ if (errors.length) {
   console.error('check-art-district-manifest failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));
   process.exit(1);
 }
+
+const hero = spawnSync('npx', ['tsx', join(root, 'scripts/check-hero-district-vallejo.mts')], {
+  cwd: root,
+  stdio: 'inherit'
+});
+if (hero.status !== 0) process.exit(hero.status ?? 1);
+
 console.log('check-art-district-manifest ok (6 Bay art anchors + BW rim)');
