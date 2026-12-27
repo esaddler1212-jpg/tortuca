@@ -64,5 +64,13 @@ if (existsSync(join(root, 'scripts/check-city-nights-skills-audit.mts'))) {
   ok('city-nights skills audit docs', r.status === 0);
 }
 
+if (existsSync(join(root, 'scripts/check-camera-feel.mts'))) {
+  const r = spawnSync('npx', ['tsx', join(root, 'scripts/check-camera-feel.mts')], {
+    cwd: root,
+    stdio: 'inherit'
+  });
+  ok('camera feel (Season 2)', r.status === 0);
+}
+
 if (failed) process.exitCode = 1;
 else console.log('check-city-nights-completion: ok');

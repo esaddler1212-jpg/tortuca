@@ -23,15 +23,14 @@ Engine: **PlayCanvas** + Ammo in `drive-world/`. Cherry-pick **ideas**, not Haxe
 | Chase cam bob | `chaseCameraBobOffset` in `camera-profiles.ts` |
 | Dusk emissives / exposure | `day-night-cycle.ts`, `night-emissive.ts` |
 | Engine audio vs mph | `game-loop.ts` / `game-audio.ts` |
+| Cam bump / shake (nitro, brake, curb) | `camera-feel.ts`, `camera-profiles.ts` |
+| Feel accessibility sliders | `game-settings.ts`, HUD Settings |
+| `cnDebug` feel presets | `openworldjs/dev-commands.ts` |
 
 ## High-ROI next hooks (drive-world)
 
-Implement from **one** event at a time; add `cnDebug` toggles like deepnight `Options`:
-
-1. **Camera bump / shake** on nitro engage, hard brake, curb scrape — decay offsets on chase cam (see `Camera.bump` / `shakeS` in gamefeel).
-2. **Brief FOV pulse** on nitro — `camBumpZoom` pattern; keep subtler than platformers.
-3. **Trauma tiers** — map small/medium/large from upstream `game-feel` skill; avoid hit-stop in multiplayer/time-trial unless requested.
-4. **Accessibility** — settings sliders for shake strength, motion blur, flash (reuse `game-settings.ts`).
+1. **Trauma tiers** — map small/medium/large from upstream `game-feel` skill; avoid hit-stop in time-trial unless requested.
+2. **Brief FOV pulse** refinement — nitro FOV already in `nitro-zone-feel.ts`; tune per preset if couch asks.
 
 Touch **camera** in `camera-profiles.ts` and **post** in `wet-road-reflections.ts`; do not couple juice to Bullet collision bodies except knockback already owned by vehicle scripts.
 

@@ -31,7 +31,8 @@ export function applyNitroZoneFeel(
   vehicle: Entity,
   boosting: boolean,
   dt: number,
-  preset: BayQualityPreset
+  preset: BayQualityPreset,
+  flashStrength = 1
 ): void {
   const cam = camera.camera;
   if (!cam) return;
@@ -40,13 +41,14 @@ export function applyNitroZoneFeel(
   cam.fov += (targetFov - cam.fov) * Math.min(1, dt * 7.5);
   pulseVehicleUnderglow(vehicle, boosting);
 
-  const zonePostFx = boosting && preset !== 'chromebook';
+  const flash = Math.max(0, Math.min(1, flashStrength));
+  const zonePostFx = boosting && preset !== 'chromebook' && flash > 0.01;
   const lushGrade = preset === 'lush';
   if (zonePostFx || preset === 'lush') {
     const targetExp = zonePostFx
       ? lushGrade
-        ? ZONE_EXPOSURE
-        : IDLE_EXPOSURE + 0.07
+        ? IDLE_EXPOSURE + (ZONE_EXPOSURE - IDLE_EXPOSURE) * flash
+        : IDLE_EXPOSURE + 0.07 * flash
       : IDLE_EXPOSURE;
     app.scene.exposure += (targetExp - app.scene.exposure) * Math.min(1, dt * 6);
     const el = canvasEl();
@@ -54,9 +56,15 @@ export function applyNitroZoneFeel(
       if (!zonePostFx) {
         el.style.filter = '';
       } else if (lushGrade) {
-        el.style.filter = 'brightness(1.08) contrast(1.06) saturate(1.18)';
+        const b = 1 + 0.08 * flash;
+        const c = 1 + 0.06 * flash;
+        const sat = 1 + 0.18 * flash;
+        el.style.filter = `brightness(${b}) contrast(${c}) saturate(${sat})`;
       } else {
-        el.style.filter = 'brightness(1.05) contrast(1.04) saturate(1.1)';
+        const b = 1 + 0.05 * flash;
+        const c = 1 + 0.04 * flash;
+        const sat = 1 + 0.1 * flash;
+        el.style.filter = `brightness(${b}) contrast(${c}) saturate(${sat})`;
       }
     }
   }

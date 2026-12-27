@@ -30,9 +30,9 @@ _Product name **City Nights**; code in `drive-world/` (PlayCanvas + Ammo + React
 
 | Item | Skill |
 |------|--------|
-| Camera bump/shake (nitro, brake, curb) | `city-nights-gamefeel` |
-| Feel toggles in Settings (blur / shake / flash) | `city-nights-gamefeel` |
-| `cnDebug` options menu for feel A/B | deepnight `Options.hx` reference |
+| Camera bump/shake (nitro, brake, curb) | **Shipped** — `camera-feel.ts` |
+| Feel toggles in Settings (blur / shake / flash) | **Shipped** — More → Settings |
+| `cnDebug` feel A/B (`feel1`, `shake0/1`, …) | **Shipped** — `?cnDebug=1` |
 | Draw calls / Chromebook VRAM | `tortuca-perf-profile` |
 | `game-loop.ts` modular split | Small PRs via router |
 | Vitest on pure modules | — |

@@ -595,6 +595,47 @@ function SettingsPanel() {
           onChange={(e) => apply({ ...s, sfxVolume: Number(e.target.value) / 100 })}
         />
       </label>
+      <p className="sync-msg">Driving feel (accessibility)</p>
+      <label className="slider-row">
+        Camera shake
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round((s.feelShakeStrength ?? 1) * 100)}
+          onChange={(e) => apply({ ...s, feelShakeStrength: Number(e.target.value) / 100 })}
+        />
+      </label>
+      <label className="slider-row">
+        Motion blur
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round((s.feelMotionBlur ?? 1) * 100)}
+          onChange={(e) => apply({ ...s, feelMotionBlur: Number(e.target.value) / 100 })}
+        />
+      </label>
+      <label className="slider-row">
+        Nitro screen punch
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round((s.feelNitroFlash ?? 1) * 100)}
+          onChange={(e) => apply({ ...s, feelNitroFlash: Number(e.target.value) / 100 })}
+        />
+      </label>
+      <label className="slider-row">
+        Photo mode sensitivity
+        <input
+          type="range"
+          min={25}
+          max={200}
+          value={Math.round((s.photoSensitivity ?? 1) * 100)}
+          onChange={(e) => apply({ ...s, photoSensitivity: Number(e.target.value) / 100 })}
+        />
+      </label>
       <label className="slider-row">
         Bay quality preset
         <select
