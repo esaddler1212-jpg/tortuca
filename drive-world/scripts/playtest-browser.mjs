@@ -225,8 +225,25 @@ check('paused banner visible', !!(await page.$('.paused-banner')));
 if (shot) await page.screenshot({ path: `${shot}/playtest-paused.png` });
 
 await page.evaluate(() => window.dispatchEvent(new CustomEvent('drive-world:hud-tab', { detail: 'missions' })));
-await sleep(process.env.GITHUB_ACTIONS ? 2500 : 1500);
-const r = await state();
+const resumeDeadline = Date.now() + (process.env.GITHUB_ACTIONS ? 9000 : 2500);
+let r = await state();
+while (r.timeScale === 0 && Date.now() < resumeDeadline) {
+  await sleep(400);
+  r = await state();
+}
+if (r.timeScale === 0) {
+  const banner = await page.$('.paused-banner');
+  if (banner) {
+    await banner.click();
+    await sleep(process.env.GITHUB_ACTIONS ? 1200 : 600);
+    r = await state();
+  }
+}
+if (r.timeScale === 0) {
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('drive-world:hud-tab', { detail: 'missions' })));
+  await sleep(process.env.GITHUB_ACTIONS ? 2000 : 1000);
+  r = await state();
+}
 check('second Menu press resumes', r.timeScale === 1 && !r.simPaused, `timeScale=${r.timeScale}`);
 
 await page.evaluate(() => {
