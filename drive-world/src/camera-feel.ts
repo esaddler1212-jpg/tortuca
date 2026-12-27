@@ -83,10 +83,10 @@ export function tickCameraFeel(
   }
 
   const decay = Math.exp(-dt * 8.2);
-  let forward = state.forward * decay;
-  let up = state.up * decay;
-  let lateral = state.lateral * decay;
-  let shakeAmp = state.shakeAmp * Math.exp(-dt * 11);
+  const forward = state.forward * decay;
+  const up = state.up * decay;
+  const lateral = state.lateral * decay;
+  const shakeAmp = state.shakeAmp * Math.exp(-dt * 11);
   const shakePhase = state.shakePhase + dt * 38;
   const shakeX = Math.sin(shakePhase * 1.7) * shakeAmp * strength * 0.11;
   const shakeY = Math.cos(shakePhase * 2.3) * shakeAmp * strength * 0.09;
