@@ -56,10 +56,10 @@ Living audit for **agents and humans** after the repo-local skills shipped in PR
 | Speed motion blur (car shield) | **Shipped** | `driving-motion-blur-effect.ts` | Chase cam; off in photo mode |
 | Chase cam bob vs mph | **Shipped** | `camera-profiles.ts` | |
 | Nitro FOV pulse (d03) | **Shipped** | game-loop / camera | Slice signed in `game-finish-status.json` |
-| Camera bump / shake (nitro, brake, curb) | **Open** | — | Port `Camera.bump` / `shakeS` from deepnight |
+| Camera bump / shake (nitro, brake, curb) | **Shipped** | `camera-feel.ts`, `camera-profiles.ts` | Chase/low/cine/hood |
 | Trauma tiers + hit-stop | **Open** | — | Use sparingly in driving |
-| Feel accessibility toggles | **Open** | `game-settings.ts` | Blur / shake / flash sliders |
-| `cnDebug` feel toggles | **Open** | `openworldjs/dev-commands.ts` | Mirror deepnight `Options` |
+| Feel accessibility toggles | **Shipped** | `game-settings.ts`, HUD Settings | shake / blur / nitro flash |
+| `cnDebug` feel toggles | **Shipped** | `openworldjs/dev-commands.ts` | `feel1`, `shake0/1`, `blur0/1`, `flash0` |
 
 ---
 

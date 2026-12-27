@@ -2,6 +2,7 @@ import { Vec3, type AppBase, type Entity } from 'playcanvas';
 
 import { hillOffsetM } from './bay-terrain';
 import { chaseCameraBobOffset } from './chase-camera-bob';
+import type { CameraFeelOffsets } from './camera-feel';
 import type { CameraMode } from './game-progress';
 
 function terrainBlocksCamLine(
@@ -187,7 +188,8 @@ export function applyDriveCamera(
   dt: number,
   vistaLook?: { x: number; y: number; z: number } | null,
   app: AppBase | null = null,
-  mph = 0
+  mph = 0,
+  feel?: CameraFeelOffsets | null
 ): void {
   const prof = cameraProfile(mode);
   const pos = ent.getPosition();
@@ -243,10 +245,19 @@ export function applyDriveCamera(
     camBack = Math.max(2.8, camBack);
   }
   const bob = mode === 'chase' ? chaseCameraBobOffset(mph, dt) : { y: 0, lateral: 0 };
+  const feelOn = feel && (mode === 'chase' || mode === 'low' || mode === 'cinematic' || mode === 'hood');
+  const fFwd = feelOn ? feel.forward : 0;
+  const fUp = feelOn ? feel.up : 0;
+  const fLat = feelOn ? feel.lateral + feel.shakeX : 0;
+  const fBobY = feelOn ? feel.shakeY : 0;
   const target = new Vec3(
-    pos.x + forward.x * camBack + right.x * (off.x + bob.lateral),
-    pos.y + off.y + bob.y,
-    pos.z + forward.z * camBack + right.z * (off.x + bob.lateral)
+    pos.x +
+      forward.x * (camBack + fFwd) +
+      right.x * (off.x + bob.lateral + fLat),
+    pos.y + off.y + bob.y + fUp + fBobY,
+    pos.z +
+      forward.z * (camBack + fFwd) +
+      right.z * (off.x + bob.lateral + fLat)
   );
   if (prof.lerp >= 0.99) {
     camera.setPosition(target);

@@ -99,6 +99,14 @@ import {
   applyGarageInteriorCamera,
   CAMERA_CYCLE
 } from './camera-profiles';
+import {
+  createCameraFeelState,
+  detectCurbScrape,
+  detectHardBrakeBump,
+  tickCameraFeel,
+  triggerCameraFeel,
+  type CameraFeelState
+} from './camera-feel';
 import { activeSprintLabel, freshSprintRuntime, LANDMARK_SPRINTS, tickLandmarkSprint } from './landmark-sprints';
 import { sprintRivalGhostHud } from './sprint-rival-ghost';
 import { driftNitroGain } from './drift-nitro-charge';
@@ -272,6 +280,8 @@ export function startGameSession(
   let wheelsOffGroundT = 0;
   let showedRecoverHint = false;
   let lastDriveMph = 0;
+  let camFeel: CameraFeelState = createCameraFeelState();
+  let camFeelTimeS = 0;
   const photoKeys = { fwd: false, back: false, left: false, right: false, up: false, down: false };
   const CALDECOTT = { x: 392, z: 265 };
   let autopilotActive = false;
@@ -1218,9 +1228,11 @@ export function startGameSession(
     }
     lastYawDeg = yawNow;
     yawSampleReady = true;
+    const prevFrameMph = lastDriveMph;
     lastDriveMph = mph;
+    const blurScale = settings.feelMotionBlur ?? 1;
     if (!inTokyo) {
-      wetRoad.setMotionBlur(mph, externalDrive.steering, yawRateDeg);
+      wetRoad.setMotionBlur(mph, externalDrive.steering, yawRateDeg, blurScale);
     }
     if (sideshowSite && shouldNotifySideshow(pos.x, pos.z, sideshowSite)) {
       ui.showToast('Sideshow meet', `${sideshowSite.name} — respect the lot`);
@@ -1257,10 +1269,43 @@ export function startGameSession(
       : onAutopilot
         ? mph
         : Math.abs(vehCam?.speed ?? 0) * 0.621371;
+    camFeelTimeS += dt;
+    const shakeScale = settings.feelShakeStrength ?? 1;
+    const feelCamActive =
+      !photoMode && !aerial && !estateGarage && shakeScale > 0.01 && !onAutopilot;
+    if (feelCamActive) {
+      const nitroEngage =
+        !aerial && drive.nitro && nitroCharge > 0.035 && !wasNitroBoosting && !onAutopilot;
+      if (nitroEngage) {
+        camFeel = triggerCameraFeel(camFeel, 'nitro', shakeScale, camFeelTimeS);
+      }
+      if (detectHardBrakeBump(mph, prevFrameMph, externalDrive.throttle, 42, 14) && !aerial) {
+        camFeel = triggerCameraFeel(camFeel, 'hardBrake', shakeScale, camFeelTimeS);
+      }
+      if (detectCurbScrape(yawRateDeg, mph)) {
+        camFeel = triggerCameraFeel(camFeel, 'curb', shakeScale * 0.85, camFeelTimeS);
+      }
+    }
+    const { state: nextCamFeel, offsets: feelOffsets } = tickCameraFeel(
+      camFeel,
+      dt,
+      feelCamActive ? shakeScale : 0
+    );
+    camFeel = nextCamFeel;
+
     if (estateGarage && !onAutopilot && !aerial) {
       applyGarageInteriorCamera(camera, ent, shGarage!.house.x, shGarage!.house.z, dt);
     } else {
-      applyDriveCamera(camera, ent, activeCam, dt, vistaLook, app, cameraMph);
+      applyDriveCamera(
+        camera,
+        ent,
+        activeCam,
+        dt,
+        vistaLook,
+        app,
+        cameraMph,
+        feelCamActive ? feelOffsets : null
+      );
     }
 
     if (!onAutopilot) {
@@ -1303,7 +1348,8 @@ export function startGameSession(
           ent,
           nitroBoosting,
           dt,
-          settings.bayQualityPreset ?? 'balanced'
+          settings.bayQualityPreset ?? 'balanced',
+          settings.feelNitroFlash ?? 1
         );
       } else if (drive.nitro && nitroCharge > 0.04) {
         nitroBoosting = true;

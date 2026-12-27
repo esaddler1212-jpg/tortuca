@@ -41,6 +41,12 @@ export type GameSettings = {
   experimentalGeoHud: boolean;
   /** Tier 6 — Vice ’86 neon density (freeway drones + storefront emissive) */
   vice86NeonRead: boolean;
+  /** Chase cam shake on nitro / brake / curb (0 = off) */
+  feelShakeStrength: number;
+  /** Speed motion blur multiplier when post stack is on (0 = off) */
+  feelMotionBlur: number;
+  /** Nitro zone exposure + CSS grade punch (0 = off) */
+  feelNitroFlash: number;
 };
 
 const KEY = 'drive-world-settings-v1';
@@ -67,7 +73,10 @@ const defaults: GameSettings = {
   resolutionScale: 1,
   tvHudMode: false,
   experimentalGeoHud: false,
-  vice86NeonRead: true
+  vice86NeonRead: true,
+  feelShakeStrength: 1,
+  feelMotionBlur: 1,
+  feelNitroFlash: 1
 };
 
 export function loadSettings(): GameSettings {

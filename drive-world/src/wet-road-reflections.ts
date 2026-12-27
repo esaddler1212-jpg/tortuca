@@ -8,7 +8,7 @@ import { WetRoadSsrEffect } from './wet-road-ssr-effect';
 
 export type DrivingCameraPost = {
   setWetness: (strength: number, district: DistrictId | null) => void;
-  setMotionBlur: (mph: number, steer: number, yawRateDegPerSec: number) => void;
+  setMotionBlur: (mph: number, steer: number, yawRateDegPerSec: number, blurScale?: number) => void;
   enabled: boolean;
 };
 
@@ -72,11 +72,18 @@ export function installDrivingCameraPost(
       wet.wetStrength = Math.max(0, Math.min(1, s));
       applyRoadWetnessMaterial(s);
     },
-    setMotionBlur(mph, steer, yawRateDegPerSec) {
+    setMotionBlur(mph, steer, yawRateDegPerSec, blurScale = 1) {
+      const scale = Math.max(0, Math.min(1, blurScale));
+      if (scale <= 0.01) {
+        motion.velocityX = 0;
+        motion.velocityY = 0;
+        motion.strength = 0;
+        return;
+      }
       const { x, y, strength } = screenMotionVector(mph, steer, yawRateDegPerSec);
       motion.velocityX = x;
       motion.velocityY = y;
-      motion.strength = strength;
+      motion.strength = strength * scale;
     }
   };
 }
