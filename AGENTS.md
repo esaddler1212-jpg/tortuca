@@ -34,6 +34,10 @@ This repo runs **Iris** (voice chief of staff), **eleven module specialists** (`
 
 Full map: [`docs/IRIS_FLEET_AND_GOALS_OPTIMIZATION.md`](docs/IRIS_FLEET_AND_GOALS_OPTIMIZATION.md) — hardware roles (iPhone, iPads, Chromebooks, Mac mini, iMac), Iris specialist discipline, Revenue OS rhythm, VPS sequencing.
 
+## VantageGames handoff (any model)
+
+For City Nights, Battleworld or console QA, start with the [audit and task instructions](docs/VANTAGEGAMES_COMPLETION_TODO.md), [live task IDs](shared/game-studio-tasks.json) and [studio state](vantage-games/console-studio/STATE.md). Read the named `.claude/skills/<skill>/SKILL.md` files directly. Work one active ID at a time; legacy finish slices are complete. Update the board and run `npm run test:game-studio-tasks` before handoff.
+
 ## Cursor skills (repo-local)
 
 | Skill | Use when |

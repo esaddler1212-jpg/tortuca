@@ -2,6 +2,8 @@
 
 Captured from owner Q&A (2026-11-26). Paperclip owns **tasks**; this file + git own **truth** for builds and QA.
 
+**Historical priorities.** For current work, follow the [December owner decisions](./VANTAGEGAMES_OWNER_DECISIONS.md) and the [cross-model queue](./VANTAGEGAMES_COMPLETION_TODO.md). Decisions 2 and 5 below are on hold: no live tally writes or Trustfund implementation.
+
 ## Eight decisions
 
 | # | Choice | Implication |
