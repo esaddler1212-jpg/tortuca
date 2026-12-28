@@ -74,7 +74,7 @@ export function HudHeader({
   };
   const ringIsButton = ringStartsIris || Boolean(moduleOpen && onIrisVoiceToggle);
   return (
-    <header className="hud-header safe-top sticky top-0 z-10 border-b border-cyan-400/15 bg-black/80 backdrop-blur-xl">
+    <header className="hud-header safe-top sticky top-0 z-10 border-b border-[rgb(var(--accent-400)/0.15)] bg-black/80 backdrop-blur-xl">
       <div className="mx-auto max-w-[1400px] px-4 py-3 flex items-center gap-4">
         <div className="flex items-center gap-3 min-w-0">
           {ringIsButton ? (

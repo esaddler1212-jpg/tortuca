@@ -1,8 +1,10 @@
 import { useHudAccent } from "../../hooks/useHudAccent";
 import { useVoiceSignal } from "../../hooks/useVoiceOutput";
 import { useWideCoreViewport } from "../../hooks/useWideCoreViewport";
+import type { ParticleViz } from "../../lib/hudPrefs";
 import { KaraFilamentOrb } from "./KaraFilamentOrb";
 import { DustOrbHost } from "./DustOrbHost";
+import { ParticleCoreBackdrop } from "./ParticleCoreBackdrop";
 
 interface Props {
   /** K.A.R.A. Original filament orb (combo reactor home). */
@@ -22,6 +24,8 @@ interface Props {
   waiting?: boolean;
   /** Failed ask or quota — agitated dust state. */
   askError?: boolean;
+  /** Particle field inside the core (combo HUD). */
+  particleViz?: ParticleViz;
 }
 
 const COLOR: Record<Props["status"], string> = {
@@ -41,10 +45,12 @@ export function CoreRing({
   waiting = false,
   kara = false,
   askError = false,
+  particleViz = "off",
 }: Props) {
   const wide = useWideCoreViewport();
   const useDustCore = wide;
   const showKara = kara && !useDustCore;
+  const particlesInCore = particleViz !== "off";
   const color = COLOR[status];
   const c = "currentColor";
   // Iris's "face": the core glows and ripples with each word while she speaks.
@@ -71,7 +77,7 @@ export function CoreRing({
   );
   return (
     <div
-      className={`relative mx-auto aspect-square w-full max-w-[420px] [container-type:inline-size] ${showKara ? "kara-orb-shell" : ""} ${useDustCore ? "dust-orb-shell overflow-hidden rounded-full" : ""} ${onActivate ? "cursor-pointer select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-alfred-gold" : ""}`}
+      className={`iris-core relative mx-auto aspect-square w-full max-w-[420px] [container-type:inline-size] ${particlesInCore || showKara || useDustCore ? "overflow-hidden rounded-full" : ""} ${showKara ? "kara-orb-shell" : ""} ${useDustCore ? "dust-orb-shell" : ""} ${particlesInCore ? "iris-core--particles" : ""} ${onActivate ? "cursor-pointer select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-alfred-gold" : ""}`}
       style={{ color, WebkitTapHighlightColor: "transparent" }}
       aria-label={onActivate ? (waiting && !active ? "Tap to start: Iris has your brief ready" : active ? `Iris is ${label.toLowerCase()}. Tap to ${listening ? "stop listening" : "talk"}` : "Talk to Iris") : `${lines[0]} ${lines[1]}`}
       role={onActivate ? "button" : "img"}
@@ -84,6 +90,11 @@ export function CoreRing({
         }
       }}
     >
+      {particlesInCore ? (
+        <div className="absolute inset-0 z-0">
+          <ParticleCoreBackdrop viz={particleViz} embedded />
+        </div>
+      ) : null}
       {useDustCore ? (
         <DustOrbHost
           phase={phase}
@@ -97,6 +108,7 @@ export function CoreRing({
       ) : null}
       {showKara ? (
         <KaraFilamentOrb
+          className="z-[1]"
           energy={energy}
           voiceTick={voice.tick}
           listening={listening}
