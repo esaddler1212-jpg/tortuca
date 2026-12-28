@@ -66,6 +66,7 @@ import { CoreRing } from "./components/hud/CoreRing";
 import { OrbNavigator } from "./components/hud/OrbNavigator";
 import { applyDeviceSkinDom } from "./lib/deviceSkin";
 import { UpNextPanel, UrgentLine } from "./components/hud/HudHome";
+import { HudHomeDailyStrip } from "./components/hud/HudHomeDailyStrip";
 import { IrisDock } from "./components/hud/IrisDock";
 import { IrisTalkBox } from "./components/IrisTalkBox";
 import { GlassModule, MoreSheet, type TabBadge } from "./components/hud/HudNav";
@@ -955,15 +956,55 @@ export default function App() {
     !activeModule && hudPrefs.combo135 ? "max-w-[1100px]" : activeModule ? "max-w-[1100px]" : "max-w-[560px] md:max-w-[720px]";
 
   const spark = todaySpark(plan, today);
+  const sparkComplete = sparkDone(plan, today);
+  const upcomingEvent = todayTimeline.find((ev) => Date.parse(ev.start) > now.getTime());
+  const nextCalendar = upcomingEvent
+    ? {
+        title: upcomingEvent.title.slice(0, 40),
+        timeLabel: new Intl.DateTimeFormat("en-US", {
+          timeZone: settings.timezone,
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date(upcomingEvent.start)),
+      }
+    : null;
+  const homeRevenueLine =
+    mode === "school"
+      ? null
+      : (() => {
+          const line = revenueOsBriefLine(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore);
+          return line.length > 96 ? `${line.slice(0, 93)}…` : line;
+        })();
+
   const upNext = (
     <UpNextPanel
       todos={pending}
       onToggle={toggle}
       spark={spark}
-      sparkDone={sparkDone(plan, today)}
+      sparkDone={sparkComplete}
+      nextCalendar={nextCalendar}
       onOpenToday={() => focusModule("today")}
     />
   );
+
+  const dailyStrip =
+    !activeModule ? (
+      <HudHomeDailyStrip
+        settings={settings}
+        mode={mode}
+        focusChoice={focus.choice}
+        leaveBy={leaveBy}
+        unread={unread}
+        urgent={urgentCount}
+        dayPct={dayPct}
+        irisTaskMode={convo.taskMode}
+        revenueLine={homeRevenueLine}
+        sparkTheme={spark?.theme}
+        sparkDone={sparkComplete}
+        onOpenModule={focusModule}
+        onBriefMe={voiceOut.supported ? briefMe : undefined}
+      />
+    ) : null;
 
   const homeCore = (
     <div className="relative w-full">
@@ -1061,6 +1102,7 @@ export default function App() {
               upNext={upNext}
             />
             <div className="space-y-4 lg:hidden">
+              {dailyStrip}
               {homeCore}
               {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
               <UrgentLine items={urgentItems} />
@@ -1079,6 +1121,7 @@ export default function App() {
           </>
         ) : (
           <>
+            {dailyStrip}
             {homeCore}
             {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
             <UrgentLine items={urgentItems} />
