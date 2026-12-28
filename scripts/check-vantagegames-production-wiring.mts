@@ -37,6 +37,10 @@ ok('deploy doc mentions visual packs', deployDoc.includes('netlify-visual-assets
 const gateDoc = fs.readFileSync(path.join(root, 'docs/GATEKEEPER_VANTAGEGAMES1.md'), 'utf8');
 ok('gatekeeper doc + script', gateDoc.includes('gatekeeper:vantagegames1'));
 ok(
+  'gatekeeper sedan probe path',
+  fs.readFileSync(path.join(root, 'scripts/gatekeeper-pv4-asset.mjs'), 'utf8').includes('models/kenney/sedan.glb')
+);
+ok(
   'gatekeeper npm script',
   fs.readFileSync(path.join(root, 'package.json'), 'utf8').includes('gatekeeper:vantagegames1')
 );

@@ -111,7 +111,7 @@ export function detectHardBrakeBump(
   minMph: number,
   dropMph: number
 ): boolean {
-  return throttle === 0 && lastMph >= minMph && lastMph - mph >= dropMph;
+  return throttle <= 0 && lastMph >= minMph && lastMph - mph >= dropMph;
 }
 
 /** Curb scrape proxy: high yaw rate while moving. */

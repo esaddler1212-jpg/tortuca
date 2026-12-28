@@ -102,6 +102,53 @@ check('flight moves hero', h1.speedKmh > 80 || moved > 15, `Δ ${moved.toFixed(0
 check('minimap mount', (await page.$('.minimap')) !== null);
 check('minimap home H', (await page.$('.minimap-home-h')) !== null);
 check('arc objective chip', !!(h0?.arcObjectiveChip && h0.arcObjectiveChip.length > 12), h0?.arcObjectiveChip);
+
+const seeded = await page.evaluate(() => {
+  const KEY = 'flight-nemulator-battleworld-autosave';
+  const savedAt = new Date().toISOString();
+  const save = {
+    version: 1,
+    savedAt,
+    heroId: 'solar-apex',
+    playerRole: 'hero',
+    wave: 3,
+    waveCooldown: 1,
+    destructionUsd: 42000,
+    foesStopped: 2,
+    wantedStars: 1,
+    cityIntegrityPct: 88,
+    pairBossSpawned: false,
+    pairBossDefeated: false,
+    pairBossWarned: false,
+    position: { x: 12, y: 55, z: -8 },
+    lastDefeat: { profileId: 'venom-echo', codename: 'Venom Echo' },
+    sessionStats: {
+      destructionUsd: 42000,
+      wavesCleared: 2,
+      dronesDestroyed: 4,
+      supersUsed: 1,
+      updatedAt: savedAt
+    }
+  };
+  localStorage.setItem('flight-nemulator-hero-id', 'solar-apex');
+  localStorage.setItem(KEY, JSON.stringify(save));
+  return save;
+});
+await page.reload({ waitUntil: 'domcontentloaded' });
+await page.click('#tap-start');
+await page.waitForFunction(() => typeof window.__battleworld?.hud === 'function', { timeout: 120_000 });
+const hResume = await page.evaluate(() => window.__battleworld.hud());
+check(
+  'offline defeat autosave restores wave',
+  hResume?.wave === seeded.wave,
+  `wave ${hResume?.wave} (wanted ${seeded.wave})`
+);
+check(
+  'autosave label after resume',
+  typeof hResume?.autosaveHint === 'string' && /save/i.test(hResume.autosaveHint),
+  hResume?.autosaveHint
+);
+
 check('no page errors', errors.length === 0, [...new Set(errors)].slice(0, 3).join(' | '));
 
 await browser.close();
