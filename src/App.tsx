@@ -103,6 +103,8 @@ import { TeamPanel } from "./components/hud/TeamPanel";
 import { EasySupplyStorePanel } from "./components/hud/EasySupplyStorePanel";
 import { InstallAppBanner } from "./components/InstallAppBanner";
 import { useHudPrefs } from "./hooks/useHudPrefs";
+import { usePowerUp } from "./hooks/usePowerUp";
+import { PowerUpScreen } from "./components/hud/PowerUpScreen";
 import { HudHomeCommandDeck } from "./components/hud/HudHomeCommandDeck";
 import { ParticleCoreBackdrop } from "./components/hud/ParticleCoreBackdrop";
 import { resolveVoicePersona } from "./lib/voicePersona";
@@ -499,8 +501,11 @@ export default function App() {
   const coreLines: [string, string] =
     systemStatus === "ok" ? ["IRIS", "ONLINE"] : systemStatus === "degraded" ? ["IRIS", "DEGRADED"] : ["IRIS", "OFFLINE"];
 
+  const powerUp = usePowerUp(hudPrefs.powerUp);
+
   // Talk to Iris: tap the core ring. Context is rebuilt fresh at each turn.
   const convo = useConversation({
+    holdGreeting: powerUp.booting,
     // On open: "Good morning, boss. Want to go over the brief, or …?"
     buildGreeting: () => {
       const h = localHour(settings.timezone, new Date());
@@ -986,6 +991,17 @@ export default function App() {
       className="min-h-screen min-h-[100dvh] relative"
       data-hud-skin={hudPrefs.combo135 && hudPrefs.reactorSkin ? "reactor" : undefined}
     >
+      {powerUp.booting ? (
+        <PowerUpScreen
+          onDone={powerUp.finish}
+          checks={[
+            { label: "Weather", ready: Boolean(weather) },
+            { label: "Google link", ready: connected },
+            { label: "Systems", ready: Boolean(woodhouse) && systemStatus !== "offline" },
+            { label: "Voice", ready: voiceOut.supported },
+          ]}
+        />
+      ) : null}
       <div className="hud-vignette" aria-hidden />
       <div className="hud-scanline" aria-hidden />
       <HudHeader

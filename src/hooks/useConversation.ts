@@ -18,7 +18,7 @@ export type ConversationPhase = "idle" | "listening" | "thinking" | "speaking";
 const WANTS_BRIEF = /\b(brief|briefing|rundown|run ?down|run it|go over|yes|yeah|yep|yup|sure|let'?s do it|let'?s go|go ahead|please)\b/i;
 const NOTHING = /^(no|nope|nah|i'?m good|i'?m straight|nothing|not now|later|all good|never ?mind)\b/i;
 const GREET_KEY = "iris-greet"; // "0" = don't greet on open
-const AWAY_MS = 30 * 60_000; // greet again after 30+ minutes away
+export const AWAY_MS = 30 * 60_000; // greet again after 30+ minutes away
 
 export function greetingEnabled(): boolean {
   try {
@@ -144,6 +144,8 @@ export function useConversation(opts: {
   onSaveTranscript?: (text: string) => void;
   /** "Good morning, boss. Want to go over the brief…?" */
   buildGreeting?: () => string;
+  /** Keep the on-open greeting waiting, e.g. while the power-up screen is showing. */
+  holdGreeting?: boolean;
   /** The rundown Iris reads when E says "let's do the brief". */
   buildBrief?: () => string;
   /** Iris opened a HUD module (open_module tool or speech match). */
@@ -409,15 +411,19 @@ export function useConversation(opts: {
   // (Runs once; greetRef keeps the latest greet without re-arming the timer.)
   const greetRef = useRef(greet);
   greetRef.current = greet;
+  const [greetDue, setGreetDue] = useState(false);
+  useEffect(() => {
+    if (!greetDue || opts.holdGreeting) return;
+    setGreetDue(false);
+    if (!activeRef.current) greetRef.current(false);
+  }, [greetDue, opts.holdGreeting]);
   useEffect(() => {
     if (!optsRef.current.buildGreeting || !greetingEnabled()) return;
-    const first = setTimeout(() => {
-      if (!activeRef.current) greetRef.current(false);
-    }, 1200);
+    const first = setTimeout(() => setGreetDue(true), 1200);
     let hiddenAt = 0;
     const onVis = () => {
       if (document.visibilityState === "hidden") hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS && !activeRef.current && greetingEnabled()) greetRef.current(false);
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS && !activeRef.current && greetingEnabled()) setGreetDue(true);
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
