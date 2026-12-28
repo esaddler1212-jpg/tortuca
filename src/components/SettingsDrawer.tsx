@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { VoicePicker } from "./VoicePicker";
 import { IrisMemoryPanel } from "./IrisMemoryPanel";
 import { IrisUsagePanel } from "./IrisUsagePanel";
 import { X } from "lucide-react";
 import { OPEN_SETTINGS_EVENT } from "../lib/settingsEvents";
+import { withTransition } from "../lib/transition";
 import type { UserSettings } from "../types";
 import type { WoodhouseRegistryEntry } from "../types/woodhouse";
 import { WoodhouseNodesEditor } from "./WoodhouseNodesEditor";
@@ -135,6 +136,8 @@ export function SettingsDrawer({
     setWeekendWake(settings.weekendWakeTime);
   }, [settings]);
 
+  const close = useCallback(() => withTransition(() => setOpen(false)), []);
+
   // The header's gear button opens the drawer (see lib/settingsEvents).
   useEffect(() => {
     const onOpen = () => setOpen(true);
@@ -144,7 +147,7 @@ export function SettingsDrawer({
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -152,32 +155,32 @@ export function SettingsDrawer({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, close]);
 
   const save = async () => {
     const ok = await onSaveCity(city);
-    if (ok) setOpen(false);
+    if (ok) close();
   };
 
   return (
     <>
       {open && (
         <div
-          className="fixed inset-0 z-[48] flex justify-end bg-black/50"
+          className="hud-fade fixed inset-0 z-[48] flex justify-end bg-black/50"
           role="dialog"
           aria-modal
           aria-labelledby="settings-drawer-title"
-          onClick={() => setOpen(false)}
+          onClick={close}
         >
           <div
-            className="panel h-full w-full max-w-md p-6 overflow-y-auto border-l border-alfred-border"
+            className="hud-drawer panel h-full w-full max-w-md p-6 overflow-y-auto border-l border-alfred-border"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-6">
               <h2 id="settings-drawer-title" className="font-display text-2xl text-alfred-gold">
                 Preferences
               </h2>
-              <button type="button" className="btn-ghost p-2" onClick={() => setOpen(false)} aria-label="Close">
+              <button type="button" className="btn-ghost p-2" onClick={close} aria-label="Close">
                 <X className="h-5 w-5" />
               </button>
             </div>

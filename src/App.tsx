@@ -108,6 +108,7 @@ import { PowerUpScreen } from "./components/hud/PowerUpScreen";
 import { HudHomeCommandDeck } from "./components/hud/HudHomeCommandDeck";
 import { ParticleCoreBackdrop } from "./components/hud/ParticleCoreBackdrop";
 import { resolveVoicePersona } from "./lib/voicePersona";
+import { withTransition } from "./lib/transition";
 
 export default function App() {
   const { settings, persist, updateCity, saving, error, setError } = useSettings();
@@ -440,10 +441,11 @@ export default function App() {
 
   /** Open a module (tab, corner readout, More, or Iris open_module). */
   const focusModule = useCallback((id: HudModuleId) => {
-    setMoreOpen(false);
-    setActiveModule(id);
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    withTransition(() => {
+      setMoreOpen(false);
+      setActiveModule(id);
+      window.scrollTo({ top: 0 });
+    });
   }, []);
 
   const openCreativeWorkshops = useCallback(() => {
@@ -464,10 +466,11 @@ export default function App() {
   );
 
   const closeModule = useCallback(() => {
-    setActiveModule(null);
-    setIrisVoiceDeckOpen(false);
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    withTransition(() => {
+      setActiveModule(null);
+      setIrisVoiceDeckOpen(false);
+      window.scrollTo({ top: 0 });
+    });
   }, []);
 
   const moduleFromHome = useRef(true);
@@ -963,7 +966,8 @@ export default function App() {
   );
 
   const homeCore = (
-    <div className="relative w-full">
+    // The padding keeps the particle picker clear of the More button.
+    <div className={`relative w-full ${!activeModule && hudPrefs.combo135 && hudPrefs.particleViz !== "off" ? "pb-8" : ""}`}>
       {hudPrefs.combo135 && hudPrefs.particleViz !== "off" ? (
         <ParticleCoreBackdrop
           viz={hudPrefs.particleViz}
@@ -988,11 +992,12 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen min-h-[100dvh] relative"
+      className={`min-h-screen min-h-[100dvh] relative ${powerUp.activating ? "hud-activate" : ""}`}
       data-hud-skin={hudPrefs.combo135 && hudPrefs.reactorSkin ? "reactor" : undefined}
     >
       {powerUp.booting ? (
         <PowerUpScreen
+          onExit={powerUp.activate}
           onDone={powerUp.finish}
           checks={[
             { label: "Weather", ready: Boolean(weather) },
@@ -1108,7 +1113,7 @@ export default function App() {
         open={moreOpen}
         badges={badges}
         onPick={focusModule}
-        onClose={() => setMoreOpen(false)}
+        onClose={() => withTransition(() => setMoreOpen(false))}
         irisDockVisible={irisCinemaVisible}
       />
       {/* Module shortcuts live on the orb ring (OrbNavigator), not a bottom tab bar. */}

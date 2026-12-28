@@ -89,7 +89,7 @@ export function MoreSheet({
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[45] bg-black/55" onClick={onClose} role="presentation">
+    <div className="hud-more-backdrop hud-fade fixed inset-0 z-[45] bg-black/55" onClick={onClose} role="presentation">
       <div
         role="dialog"
         aria-modal
@@ -104,7 +104,7 @@ export function MoreSheet({
           </button>
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 overflow-y-auto overscroll-contain pb-1">
-          {MORE_IDS.map((id) => {
+          {MORE_IDS.map((id, i) => {
             const def = HUD_MODULES.find((p) => p.id === id);
             const b = badges[id];
             return (
@@ -112,7 +112,8 @@ export function MoreSheet({
                 key={id}
                 type="button"
                 onClick={() => onPick(id)}
-                className={`flex min-h-[64px] flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] uppercase tracking-[0.12em] ${
+                style={{ animationDelay: `${0.08 + i * 0.04}s` }}
+                className={`hud-rise flex min-h-[64px] flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] uppercase tracking-[0.12em] ${
                   b?.alert ? "border-amber-400/60 text-amber-200" : "border-cyan-400/25 text-cyan-100"
                 }`}
               >
@@ -155,6 +156,7 @@ export function GlassModule({
     >
       <span className="hud-glass-corner left-0 top-0 border-l-2 border-t-2" aria-hidden />
       <span className="hud-glass-corner right-0 top-0 border-r-2 border-t-2" aria-hidden />
+      <span key={id} className="hud-scan-sweep" aria-hidden />
       <header
         className="flex touch-none items-center justify-between gap-2 px-4 pb-2 pt-2"
         onTouchStart={(e) => {
@@ -183,7 +185,7 @@ export function GlassModule({
         </button>
       </header>
       <div className="mx-auto h-1 w-10 -translate-y-1 rounded-full bg-cyan-300/30" aria-hidden />
-      <div className="space-y-4 px-3 pb-20 pt-1 sm:px-4 sm:pb-24">{children}</div>
+      <div className="hud-module-body space-y-4 px-3 pb-20 pt-1 sm:px-4 sm:pb-24">{children}</div>
     </section>
   );
 }
