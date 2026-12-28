@@ -106,7 +106,6 @@ import { useHudPrefs } from "./hooks/useHudPrefs";
 import { usePowerUp } from "./hooks/usePowerUp";
 import { PowerUpScreen } from "./components/hud/PowerUpScreen";
 import { HudHomeCommandDeck } from "./components/hud/HudHomeCommandDeck";
-import { ParticleCoreBackdrop } from "./components/hud/ParticleCoreBackdrop";
 import { resolveVoicePersona } from "./lib/voicePersona";
 import { withTransition } from "./lib/transition";
 
@@ -667,6 +666,7 @@ export default function App() {
       onActivate={convo.tap}
       askError={Boolean(convo.error)}
       kara={hudPrefs.combo135 && hudPrefs.karaOrb}
+      particleViz={hudPrefs.combo135 ? hudPrefs.particleViz : "off"}
     />
   );
 
@@ -966,15 +966,7 @@ export default function App() {
   );
 
   const homeCore = (
-    // The padding keeps the particle picker clear of the More button.
-    <div className={`relative w-full ${!activeModule && hudPrefs.combo135 && hudPrefs.particleViz !== "off" ? "pb-8" : ""}`}>
-      {hudPrefs.combo135 && hudPrefs.particleViz !== "off" ? (
-        <ParticleCoreBackdrop
-          viz={hudPrefs.particleViz}
-          compact={Boolean(activeModule)}
-          onPick={activeModule ? undefined : (v) => updateHudPrefs({ particleViz: v })}
-        />
-      ) : null}
+    <div className="relative w-full">
       <OrbNavigator
         orb={coreRing}
         gauges={gauges}

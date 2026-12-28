@@ -106,5 +106,5 @@ export function DustOrbHost({
 
   if (failed) return null;
 
-  return <div ref={mountRef} className="absolute inset-0 z-0" aria-hidden />;
+  return <div ref={mountRef} className="absolute inset-0 z-[1]" aria-hidden />;
 }

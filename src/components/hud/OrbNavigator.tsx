@@ -56,16 +56,16 @@ export function OrbNavigator({
   const gaugeById = new Map(gauges.map((g) => [g.id, g]));
 
   const chipClass = (on: boolean, alert?: boolean) =>
-    `orb-chip absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(6_182_212/0.12)] transition-all duration-200 ${
+    `orb-chip absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(var(--accent-500)/0.12)] transition-all duration-200 ${
       compact ? "text-[9px] scale-90" : "text-[10px]"
     } ${
       on
         ? alert
           ? "border-amber-300 bg-amber-950/50 text-amber-100 scale-105 z-10"
-          : "border-cyan-300 bg-cyan-950/55 text-cyan-50 scale-105 z-10"
+          : "border-[rgb(var(--accent-300))] bg-[rgb(var(--accent-950)/0.55)] text-[rgb(var(--accent-50))] scale-105 z-10"
         : alert
           ? "border-amber-400/55 bg-black/60 text-amber-200 hover:border-amber-300/80"
-          : "border-cyan-400/30 bg-black/55 text-cyan-100/90 hover:border-cyan-300/55 hover:bg-cyan-950/35"
+          : "border-[rgb(var(--accent-400)/0.3)] bg-black/55 text-[rgb(var(--accent-100)/0.9)] hover:border-[rgb(var(--accent-300)/0.55)] hover:bg-[rgb(var(--accent-950)/0.35)]"
     }`;
 
   return (
@@ -76,12 +76,12 @@ export function OrbNavigator({
     >
       <svg
         viewBox={compact ? `0 ${ORB_CY - ORB_R - 14} ${VIEW_W} ${(ORB_R + 14) * 2}` : `0 0 ${VIEW_W} ${VIEW_H}`}
-        className="orb-ring absolute inset-0 h-full w-full overflow-visible text-cyan-300"
+        className="orb-ring absolute inset-0 h-full w-full overflow-visible text-[rgb(var(--accent-300))]"
         fill="none"
         aria-hidden
       >
-        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R + 14} stroke="currentColor" className="text-cyan-400/25" strokeDasharray="2 7" />
-        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R - 12} stroke="currentColor" className="text-cyan-400/15" />
+        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R + 14} stroke="currentColor" strokeOpacity={0.25} strokeDasharray="2 7" />
+        <circle cx={ORB_CX} cy={ORB_CY} r={ORB_R - 12} stroke="currentColor" strokeOpacity={0.15} />
         {gauges.map((g) => {
           const mid = ORB_NAV_MID[g.id];
           const color = g.alert ? AMBER : "currentColor";
@@ -134,7 +134,7 @@ export function OrbNavigator({
           >
             <span className="leading-tight">{todayStart ? "Start" : short}</span>
             {g && !compact ? (
-              <span className={`mt-0.5 truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-cyan-300/75"}`}>
+              <span className={`mt-0.5 truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-[rgb(var(--accent-300)/0.75)]"}`}>
                 {g.value.split(" ")[0]}
               </span>
             ) : null}

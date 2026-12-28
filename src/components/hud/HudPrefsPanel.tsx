@@ -59,7 +59,7 @@ export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: 
           K.A.R.A. filament orb (Original 01)
         </label>
         <label className="block text-xs text-alfred-mist" htmlFor="particle-viz">
-          Particle visualization
+          Particle field inside Iris core
         </label>
         <select
           id="particle-viz"

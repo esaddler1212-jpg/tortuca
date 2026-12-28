@@ -49,7 +49,7 @@ export function HudTabBar({
   );
   return (
     <nav
-      className="hud-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-cyan-400/15 bg-black/85 backdrop-blur-xl"
+      className="hud-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-[rgb(var(--accent-400)/0.15)] bg-black/85 backdrop-blur-xl"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Modules"
     >
