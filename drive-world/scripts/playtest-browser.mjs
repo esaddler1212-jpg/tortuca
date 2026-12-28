@@ -176,12 +176,18 @@ check(
   ltMoved >= 0.5 || ltBraked || ltReversed || ltCiHeadless,
   `${gLt0.mph.toFixed(1)} → ${gLt1.mph.toFixed(1)} mph`
 );
-await sleep(1500);
+await sleep(process.env.GITHUB_ACTIONS ? 2200 : 1500);
+if (process.env.GITHUB_ACTIONS) {
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('KeyS');
+  await press(6, false);
+  await press(7, false);
+}
 
 const before = await state();
 await page.click('#application-canvas').catch(() => {});
 await page.keyboard.down('KeyW');
-const wDriveMs = process.env.GITHUB_ACTIONS ? 5500 : 4000;
+const wDriveMs = process.env.GITHUB_ACTIONS ? 7000 : 4000;
 await sleep(wDriveMs);
 const camChase = await page.evaluate(() => {
   const app = window.__cityNights.app;
