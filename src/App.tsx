@@ -58,6 +58,11 @@ import { computeLeaveBy, filterTodayTimeline } from "./lib/leaveBy";
 import { computeSuggestedBedtime, isWindDownTime } from "./lib/bedtime";
 import { buildEveningWrap, isEveningMode } from "./lib/eveningWrap";
 import { buildTodayQueue } from "./lib/todayQueue";
+import {
+  claudeRemindersToCalendarEvents,
+  parseClaudeRemindersFromInbox,
+} from "../shared/claudeReminderEmail";
+import { dismissClaudeReminderEmail, loadDismissedClaudeReminderEmailIds } from "./lib/dismissedClaudeReminders";
 import { buildWeeklyReview, isWeeklyReviewTime } from "./lib/weeklyReview";
 import { buildFitnessStatus } from "./lib/fitness";
 import { assessOvercommitment } from "./lib/overcommitment";
@@ -66,6 +71,7 @@ import { CoreRing } from "./components/hud/CoreRing";
 import { OrbNavigator } from "./components/hud/OrbNavigator";
 import { applyDeviceSkinDom } from "./lib/deviceSkin";
 import { UpNextPanel, UrgentLine } from "./components/hud/HudHome";
+import { HudHomeDailyStrip } from "./components/hud/HudHomeDailyStrip";
 import { IrisDock } from "./components/hud/IrisDock";
 import { IrisTalkBox } from "./components/IrisTalkBox";
 import { GlassModule, MoreSheet, type TabBadge } from "./components/hud/HudNav";
@@ -189,11 +195,25 @@ export default function App() {
     [woodhouse],
   );
 
+  const [dismissedClaudeEmails, setDismissedClaudeEmails] = useState(() => loadDismissedClaudeReminderEmailIds());
+  const dismissClaudeReminder = useCallback((emailId: string) => {
+    dismissClaudeReminderEmail(emailId);
+    setDismissedClaudeEmails(loadDismissedClaudeReminderEmailIds());
+  }, []);
+
+  const claudeReminders = useMemo(() => {
+    if (!connected) return [];
+    return parseClaudeRemindersFromInbox(messages, settings.timezone, now).filter(
+      (r) => !dismissedClaudeEmails.has(r.emailId),
+    );
+  }, [connected, messages, settings.timezone, now, dismissedClaudeEmails]);
+
   const allSchedule = useMemo(() => {
-    return [...familyScheduleEvents, ...allEvents].sort(
+    const claudeEvents = claudeRemindersToCalendarEvents(claudeReminders);
+    return [...familyScheduleEvents, ...allEvents, ...claudeEvents].sort(
       (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
     );
-  }, [allEvents, familyScheduleEvents]);
+  }, [allEvents, familyScheduleEvents, claudeReminders]);
 
   // Calendar day of the next wake-up (today if it's after midnight but before the alarm).
   const wakeDay = nextWakeDay(settings, now);
@@ -235,7 +255,7 @@ export default function App() {
     [plan, today, mode, desk],
   );
   const todayActions = useMemo(() => {
-    const queue = buildTodayQueue(pending, woodhouse);
+    const queue = buildTodayQueue(pending, woodhouse, claudeReminders, settings.timezone, now);
     const planItems = todayPlanTasks.map((t) => ({
       id: `plan-${t.id}`,
       title: plan.handoffs[t.id]?.status === "review" ? `Review Claude's work: ${t.title}` : t.title,
@@ -246,7 +266,7 @@ export default function App() {
       planTaskId: t.id,
     }));
     return [...queue.filter((a) => a.urgent), ...planItems, ...queue.filter((a) => !a.urgent)];
-  }, [pending, woodhouse, todayPlanTasks, plan.handoffs]);
+  }, [pending, woodhouse, todayPlanTasks, plan.handoffs, claudeReminders, settings.timezone, now]);
   // "$BAY Season 1: 4/34" lines for the current year's goals (Vantage briefing, weekly review).
   const goalLines = useMemo(() => {
     const year = Number(today.slice(0, 4));
@@ -429,8 +449,12 @@ export default function App() {
     });
     if (soon) items.push(`${soon.title.slice(0, 28)} ${fmt(new Date(soon.start))}`);
     if (pulseUrgent && pulse) items.push(pulse.alerts[0]?.event ?? (pulse.air && pulse.air.aqi > 100 ? `AQI ${pulse.air.aqi}` : "Fire nearby"));
-    return items.slice(0, 3);
-  }, [leaveBy, todayTimeline, now, pulseUrgent, pulse, settings.timezone]);
+    const nextClaude = claudeReminders.find((r) => new Date(r.dueAt).getTime() > now.getTime() - 15 * 60_000);
+    if (nextClaude) {
+      items.push(`Claude · ${nextClaude.title.slice(0, 32)} ${fmt(new Date(nextClaude.dueAt))}`);
+    }
+    return items.slice(0, 4);
+  }, [leaveBy, todayTimeline, now, pulseUrgent, pulse, settings.timezone, claudeReminders]);
 
   const [activeModule, setActiveModule] = useState<HudModuleId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -853,6 +877,7 @@ export default function App() {
               planGoals={planGoalMap}
               onTogglePlanTask={togglePlanTask}
               planDoneToday={planDoneToday}
+              onDismissClaudeReminder={dismissClaudeReminder}
               irisTalk={
                 todayIrisInline ? (
                   <IrisTalkBox
@@ -955,15 +980,56 @@ export default function App() {
     !activeModule && hudPrefs.combo135 ? "max-w-[1100px]" : activeModule ? "max-w-[1100px]" : "max-w-[560px] md:max-w-[720px]";
 
   const spark = todaySpark(plan, today);
+  const sparkComplete = sparkDone(plan, today);
+  const upcomingEvent = todayTimeline.find((ev) => Date.parse(ev.start) > now.getTime());
+  const nextCalendar = upcomingEvent
+    ? {
+        title: upcomingEvent.title.slice(0, 40),
+        timeLabel: new Intl.DateTimeFormat("en-US", {
+          timeZone: settings.timezone,
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(new Date(upcomingEvent.start)),
+      }
+    : null;
+  const homeRevenueLine =
+    mode === "school"
+      ? null
+      : (() => {
+          const line = revenueOsBriefLine(hub.money, today.slice(0, 7), hub.revenueOs, shopifyStore);
+          return line.length > 96 ? `${line.slice(0, 93)}…` : line;
+        })();
+
   const upNext = (
     <UpNextPanel
       todos={pending}
       onToggle={toggle}
       spark={spark}
-      sparkDone={sparkDone(plan, today)}
+      sparkDone={sparkComplete}
+      nextCalendar={nextCalendar}
       onOpenToday={() => focusModule("today")}
     />
   );
+
+  const dailyStrip =
+    !activeModule ? (
+      <HudHomeDailyStrip
+        settings={settings}
+        mode={mode}
+        focusChoice={focus.choice}
+        leaveBy={leaveBy}
+        unread={unread}
+        urgent={urgentCount}
+        dayPct={dayPct}
+        irisTaskMode={convo.taskMode}
+        revenueLine={homeRevenueLine}
+        sparkTheme={spark?.theme}
+        sparkDone={sparkComplete}
+        claudeRemindersToday={todayTimeline.filter((e) => e.source === "claude-reminder").length}
+        onOpenModule={focusModule}
+        onBriefMe={voiceOut.supported ? briefMe : undefined}
+      />
+    ) : null;
 
   const homeCore = (
     <div className="relative w-full">
@@ -1061,6 +1127,7 @@ export default function App() {
               upNext={upNext}
             />
             <div className="space-y-4 lg:hidden">
+              {dailyStrip}
               {homeCore}
               {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
               <UrgentLine items={urgentItems} />
@@ -1079,6 +1146,7 @@ export default function App() {
           </>
         ) : (
           <>
+            {dailyStrip}
             {homeCore}
             {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
             <UrgentLine items={urgentItems} />

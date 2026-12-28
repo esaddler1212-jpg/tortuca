@@ -272,6 +272,9 @@ for (const id of ["today", "inbox", "plan", "hub", "meal", "research", "channels
   ok(`lazy prefetch: ${id}`, read("src/lazyModules.tsx").includes(`${id}:`));
 }
 
+ok("phone daily strip on home", read("src/App.tsx").includes("<HudHomeDailyStrip"));
+ok("particles inside CoreRing", read("src/components/hud/CoreRing.tsx").includes("ParticleCoreBackdrop"));
+ok("claude reminder merge", read("src/App.tsx").includes("parseClaudeRemindersFromInbox"));
 ok("App renders power-up screen", read("src/App.tsx").includes("<PowerUpScreen"));
 ok("Power-up holds Iris greeting", read("src/App.tsx").includes("holdGreeting: powerUp.booting"));
 ok("Power-up can be turned off", read("src/components/hud/HudPrefsPanel.tsx").includes("prefs.powerUp"));
