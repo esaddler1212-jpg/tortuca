@@ -19,6 +19,7 @@ interface Props {
   revenueLine?: string | null;
   sparkTheme?: string;
   sparkDone?: boolean;
+  claudeRemindersToday?: number;
   onOpenModule: (id: HudModuleId) => void;
   onBriefMe?: () => void;
 }
@@ -36,6 +37,7 @@ export function HudHomeDailyStrip({
   revenueLine,
   sparkTheme,
   sparkDone,
+  claudeRemindersToday = 0,
   onOpenModule,
   onBriefMe,
 }: Props) {
@@ -99,6 +101,11 @@ export function HudHomeDailyStrip({
         {sparkTheme ? (
           <button type="button" className={CHIP} onClick={() => onOpenModule("plan")}>
             Spark {sparkDone ? "✓" : "·"} {sparkTheme}
+          </button>
+        ) : null}
+        {claudeRemindersToday > 0 ? (
+          <button type="button" className={CHIP} onClick={() => onOpenModule("today")}>
+            Claude · {claudeRemindersToday}
           </button>
         ) : null}
         <button type="button" className={CHIP} onClick={() => onOpenModule("today")}>

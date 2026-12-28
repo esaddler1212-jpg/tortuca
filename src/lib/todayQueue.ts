@@ -1,7 +1,9 @@
+import type { ClaudeReminder } from "../../shared/claudeReminderEmail";
 import type { TodoItem } from "../types";
 import type { WoodhouseOrchestrationSnapshot } from "../types/woodhouse";
+import { dayKey } from "../../shared/timezone";
 
-export type TodayActionSource = "todo" | "woodhouse" | "follow-up" | "overdue" | "plan";
+export type TodayActionSource = "todo" | "woodhouse" | "follow-up" | "overdue" | "plan" | "claude-reminder";
 
 export interface TodayAction {
   id: string;
@@ -19,10 +21,11 @@ export interface TodayAction {
 export function buildTodayQueue(
   pendingTodos: TodoItem[],
   woodhouse: WoodhouseOrchestrationSnapshot | null,
+  claudeReminders: ClaudeReminder[] = [],
+  timeZone?: string,
+  now = new Date(),
 ): TodayAction[] {
   const items: TodayAction[] = [];
-  const today = new Intl.DateTimeFormat("en-CA").format(new Date());
-
   for (const node of woodhouse?.nodes ?? []) {
     for (const action of node.snapshot?.priorityActions ?? []) {
       const urgent = /overdue|approval|due today|urgent/i.test(action);
@@ -56,6 +59,26 @@ export function buildTodayQueue(
         });
       }
     }
+  }
+
+  const today = timeZone ? dayKey(timeZone, now) : new Intl.DateTimeFormat("en-CA").format(now);
+  const in2h = now.getTime() + 2 * 3_600_000;
+
+  for (const r of claudeReminders) {
+    const dueDay = timeZone
+      ? new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(r.dueAt))
+      : new Intl.DateTimeFormat("en-CA").format(new Date(r.dueAt));
+    if (dueDay !== today && new Date(r.dueAt).getTime() > in2h) continue;
+    const dueMs = new Date(r.dueAt).getTime();
+    const urgent = r.unread || dueMs <= in2h;
+    items.push({
+      id: r.id,
+      title: r.title,
+      source: "claude-reminder",
+      sourceLabel: "Claude reminder",
+      urgent,
+      sort: urgent ? 0 : 2,
+    });
   }
 
   for (const t of pendingTodos) {

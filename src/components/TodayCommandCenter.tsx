@@ -5,6 +5,7 @@ import { useDailyChecks } from "../hooks/useDailyChecks";
 import { PromptButton } from "./PromptButton";
 import { promptForEvent, promptForTask, promptForTodo } from "../lib/promptGenerator";
 import type { PlanTask, YearGoal } from "../../shared/planData";
+import { isClaudeReminderEmail } from "../../shared/claudeReminderEmail";
 import type { CalendarEvent } from "../types";
 import type { EmailMessage } from "../types";
 import type { UserSettings } from "../types";
@@ -530,7 +531,11 @@ export function TodayCommandCenter({
               {todayTimeline.map((ev) => (
                 <li
                   key={`${ev.source}-${ev.id}`}
-                  className="flex gap-3 rounded-lg border border-alfred-border/60 px-3 py-2 bg-alfred-ink/30"
+                  className={`flex gap-3 rounded-lg border px-3 py-2 ${
+                    ev.source === "claude-reminder"
+                      ? "border-[rgb(var(--accent-400)/0.35)] bg-[rgb(var(--accent-950)/0.25)]"
+                      : "border-alfred-border/60 bg-alfred-ink/30"
+                  }`}
                 >
                   <span className="text-xs text-alfred-gold w-16 shrink-0 pt-0.5">
                     {clockTime(ev.start, settings.timezone)}
@@ -538,8 +543,12 @@ export function TodayCommandCenter({
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate">{ev.title}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-alfred-mist capitalize">{ev.source.replace("-", " ")}</span>
-                      <PromptButton label="Prep" build={() => promptForEvent(ev, settings.timezone)} />
+                      <span className="text-xs text-alfred-mist capitalize">
+                        {ev.source === "claude-reminder" ? "Claude reminder" : ev.source.replace("-", " ")}
+                      </span>
+                      {ev.source !== "claude-reminder" ? (
+                        <PromptButton label="Prep" build={() => promptForEvent(ev, settings.timezone)} />
+                      ) : null}
                     </div>
                   </div>
                 </li>
@@ -638,7 +647,11 @@ export function TodayCommandCenter({
                 <li
                   key={m.id}
                   className={`rounded-lg border px-3 py-2 text-sm ${
-                    m.unread ? "border-alfred-gold/30 bg-alfred-gold/5" : "border-alfred-border/50"
+                    isClaudeReminderEmail(m)
+                      ? "border-[rgb(var(--accent-400)/0.4)] bg-[rgb(var(--accent-950)/0.2)]"
+                      : m.unread
+                        ? "border-alfred-gold/30 bg-alfred-gold/5"
+                        : "border-alfred-border/50"
                   }`}
                 >
                   <div className="flex items-start gap-2">

@@ -58,6 +58,10 @@ import { computeLeaveBy, filterTodayTimeline } from "./lib/leaveBy";
 import { computeSuggestedBedtime, isWindDownTime } from "./lib/bedtime";
 import { buildEveningWrap, isEveningMode } from "./lib/eveningWrap";
 import { buildTodayQueue } from "./lib/todayQueue";
+import {
+  claudeRemindersToCalendarEvents,
+  parseClaudeRemindersFromInbox,
+} from "../shared/claudeReminderEmail";
 import { buildWeeklyReview, isWeeklyReviewTime } from "./lib/weeklyReview";
 import { buildFitnessStatus } from "./lib/fitness";
 import { assessOvercommitment } from "./lib/overcommitment";
@@ -190,11 +194,17 @@ export default function App() {
     [woodhouse],
   );
 
+  const claudeReminders = useMemo(
+    () => (connected ? parseClaudeRemindersFromInbox(messages, settings.timezone, now) : []),
+    [connected, messages, settings.timezone, now],
+  );
+
   const allSchedule = useMemo(() => {
-    return [...familyScheduleEvents, ...allEvents].sort(
+    const claudeEvents = claudeRemindersToCalendarEvents(claudeReminders);
+    return [...familyScheduleEvents, ...allEvents, ...claudeEvents].sort(
       (a, b) => new Date(a.start).getTime() - new Date(b.start).getTime(),
     );
-  }, [allEvents, familyScheduleEvents]);
+  }, [allEvents, familyScheduleEvents, claudeReminders]);
 
   // Calendar day of the next wake-up (today if it's after midnight but before the alarm).
   const wakeDay = nextWakeDay(settings, now);
@@ -236,7 +246,7 @@ export default function App() {
     [plan, today, mode, desk],
   );
   const todayActions = useMemo(() => {
-    const queue = buildTodayQueue(pending, woodhouse);
+    const queue = buildTodayQueue(pending, woodhouse, claudeReminders, settings.timezone, now);
     const planItems = todayPlanTasks.map((t) => ({
       id: `plan-${t.id}`,
       title: plan.handoffs[t.id]?.status === "review" ? `Review Claude's work: ${t.title}` : t.title,
@@ -247,7 +257,7 @@ export default function App() {
       planTaskId: t.id,
     }));
     return [...queue.filter((a) => a.urgent), ...planItems, ...queue.filter((a) => !a.urgent)];
-  }, [pending, woodhouse, todayPlanTasks, plan.handoffs]);
+  }, [pending, woodhouse, todayPlanTasks, plan.handoffs, claudeReminders, settings.timezone, now]);
   // "$BAY Season 1: 4/34" lines for the current year's goals (Vantage briefing, weekly review).
   const goalLines = useMemo(() => {
     const year = Number(today.slice(0, 4));
@@ -430,8 +440,12 @@ export default function App() {
     });
     if (soon) items.push(`${soon.title.slice(0, 28)} ${fmt(new Date(soon.start))}`);
     if (pulseUrgent && pulse) items.push(pulse.alerts[0]?.event ?? (pulse.air && pulse.air.aqi > 100 ? `AQI ${pulse.air.aqi}` : "Fire nearby"));
-    return items.slice(0, 3);
-  }, [leaveBy, todayTimeline, now, pulseUrgent, pulse, settings.timezone]);
+    const nextClaude = claudeReminders.find((r) => new Date(r.dueAt).getTime() > now.getTime() - 15 * 60_000);
+    if (nextClaude) {
+      items.push(`Claude · ${nextClaude.title.slice(0, 32)} ${fmt(new Date(nextClaude.dueAt))}`);
+    }
+    return items.slice(0, 4);
+  }, [leaveBy, todayTimeline, now, pulseUrgent, pulse, settings.timezone, claudeReminders]);
 
   const [activeModule, setActiveModule] = useState<HudModuleId | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -1001,6 +1015,7 @@ export default function App() {
         revenueLine={homeRevenueLine}
         sparkTheme={spark?.theme}
         sparkDone={sparkComplete}
+        claudeRemindersToday={todayTimeline.filter((e) => e.source === "claude-reminder").length}
         onOpenModule={focusModule}
         onBriefMe={voiceOut.supported ? briefMe : undefined}
       />

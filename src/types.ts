@@ -13,7 +13,7 @@ export interface CalendarEvent {
   start: string;
   end?: string;
   location?: string;
-  source: "google" | "local" | "family-purpose";
+  source: "google" | "local" | "family-purpose" | "claude-reminder";
 }
 
 export interface EmailMessage {
