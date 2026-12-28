@@ -24,8 +24,9 @@ function run(cmd, args, cwd, extraEnv) {
 
 console.log('→ Building Tortuca Console (games-hub build:all)…');
 run('npm', ['ci'], hubDir);
+const visualFlag = process.env.INSTALL_VISUAL_ASSETS;
 const visualAssets =
-  process.env.INSTALL_VISUAL_ASSETS === '1' || process.env.NETLIFY === 'true';
+  visualFlag === '1' || visualFlag === 'true' || process.env.NETLIFY === 'true';
 run('npm', ['run', 'build:all'], hubDir, {
   VITE_BATTLEWORLD_OFFLINE_BUNDLE: '1',
   ...(visualAssets ? { INSTALL_VISUAL_ASSETS: '1', NETLIFY: 'true' } : {})

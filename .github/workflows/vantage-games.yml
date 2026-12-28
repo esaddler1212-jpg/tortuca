@@ -30,3 +30,8 @@ jobs:
           cache-dependency-path: vantage-games/package-lock.json
       - run: npm ci
       - run: npm run build:with-console
+        env:
+          INSTALL_VISUAL_ASSETS: '1'
+      - run: npx tsx ../scripts/check-console-dist-pv4.mts
+        env:
+          INSTALL_VISUAL_ASSETS: '1'

@@ -12,7 +12,9 @@ const hubDir = path.resolve(root, '..');
 const repoRoot = path.resolve(hubDir, '..');
 const hubDist = path.join(hubDir, 'dist');
 
-const netlifyBuild = process.env.NETLIFY === 'true' || process.env.INSTALL_VISUAL_ASSETS === '1';
+const installVisual = process.env.INSTALL_VISUAL_ASSETS;
+const netlifyBuild =
+  process.env.NETLIFY === 'true' || installVisual === '1' || installVisual === 'true';
 
 const siblingGames = [
   { pkg: 'drive-world', out: 'city-nights' },

@@ -6,7 +6,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  INSTALL_VISUAL_ASSETS = "true"
+  INSTALL_VISUAL_ASSETS = "1"
   VITE_BATTLEWORLD_GLOBE = "1"
   VITE_FAMILY_TUNING = "1"
 
