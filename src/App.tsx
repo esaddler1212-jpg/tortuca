@@ -62,6 +62,7 @@ import {
   claudeRemindersToCalendarEvents,
   parseClaudeRemindersFromInbox,
 } from "../shared/claudeReminderEmail";
+import { dismissClaudeReminderEmail, loadDismissedClaudeReminderEmailIds } from "./lib/dismissedClaudeReminders";
 import { buildWeeklyReview, isWeeklyReviewTime } from "./lib/weeklyReview";
 import { buildFitnessStatus } from "./lib/fitness";
 import { assessOvercommitment } from "./lib/overcommitment";
@@ -194,10 +195,18 @@ export default function App() {
     [woodhouse],
   );
 
-  const claudeReminders = useMemo(
-    () => (connected ? parseClaudeRemindersFromInbox(messages, settings.timezone, now) : []),
-    [connected, messages, settings.timezone, now],
-  );
+  const [dismissedClaudeEmails, setDismissedClaudeEmails] = useState(() => loadDismissedClaudeReminderEmailIds());
+  const dismissClaudeReminder = useCallback((emailId: string) => {
+    dismissClaudeReminderEmail(emailId);
+    setDismissedClaudeEmails(loadDismissedClaudeReminderEmailIds());
+  }, []);
+
+  const claudeReminders = useMemo(() => {
+    if (!connected) return [];
+    return parseClaudeRemindersFromInbox(messages, settings.timezone, now).filter(
+      (r) => !dismissedClaudeEmails.has(r.emailId),
+    );
+  }, [connected, messages, settings.timezone, now, dismissedClaudeEmails]);
 
   const allSchedule = useMemo(() => {
     const claudeEvents = claudeRemindersToCalendarEvents(claudeReminders);
@@ -868,6 +877,7 @@ export default function App() {
               planGoals={planGoalMap}
               onTogglePlanTask={togglePlanTask}
               planDoneToday={planDoneToday}
+              onDismissClaudeReminder={dismissClaudeReminder}
               irisTalk={
                 todayIrisInline ? (
                   <IrisTalkBox

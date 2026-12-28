@@ -6,6 +6,10 @@ import { PromptButton } from "./PromptButton";
 import { promptForEvent, promptForTask, promptForTodo } from "../lib/promptGenerator";
 import type { PlanTask, YearGoal } from "../../shared/planData";
 import { isClaudeReminderEmail } from "../../shared/claudeReminderEmail";
+import {
+  claudeReminderEmailIdFromEventId,
+  gmailDeepLinkForMessage,
+} from "../lib/dismissedClaudeReminders";
 import type { CalendarEvent } from "../types";
 import type { EmailMessage } from "../types";
 import type { UserSettings } from "../types";
@@ -101,6 +105,7 @@ interface Props {
   onTogglePlanTask?: (id: string) => void;
   /** Plan tasks completed today (shown crossed off with undo). */
   planDoneToday?: PlanTask[];
+  onDismissClaudeReminder?: (emailId: string) => void;
 }
 
 export function TodayCommandCenter({
@@ -148,6 +153,7 @@ export function TodayCommandCenter({
   planGoals,
   onTogglePlanTask,
   planDoneToday = [],
+  onDismissClaudeReminder,
 }: Props) {
   const greeting = (() => {
     const h = localHour(settings.timezone);
@@ -548,7 +554,29 @@ export function TodayCommandCenter({
                       </span>
                       {ev.source !== "claude-reminder" ? (
                         <PromptButton label="Prep" build={() => promptForEvent(ev, settings.timezone)} />
-                      ) : null}
+                      ) : (
+                        <>
+                          {claudeReminderEmailIdFromEventId(ev.id) ? (
+                            <a
+                              href={gmailDeepLinkForMessage(claudeReminderEmailIdFromEventId(ev.id)!)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-[rgb(var(--accent-300))] underline"
+                            >
+                              Gmail
+                            </a>
+                          ) : null}
+                          {onDismissClaudeReminder && claudeReminderEmailIdFromEventId(ev.id) ? (
+                            <button
+                              type="button"
+                              className="text-xs text-alfred-mist hover:text-alfred-cream"
+                              onClick={() => onDismissClaudeReminder(claudeReminderEmailIdFromEventId(ev.id)!)}
+                            >
+                              Done
+                            </button>
+                          ) : null}
+                        </>
+                      )}
                     </div>
                   </div>
                 </li>
