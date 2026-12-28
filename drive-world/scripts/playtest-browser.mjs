@@ -169,7 +169,6 @@ await sleep(5000);
 const gLt1 = await state();
 await press(6, false);
 const ltMoved = Math.hypot(gLt1.playerX - gLt0.playerX, gLt1.playerZ - gLt0.playerZ);
-const portraitCi = process.env.PLAYTEST_PORTRAIT === '1' && process.env.GITHUB_ACTIONS;
 const ltBraked = gLt0.mph - gLt1.mph >= (portraitCi ? 0.65 : 1);
 const ltReversed = ltMoved >= 0.35 && gLt1.mph >= (process.env.GITHUB_ACTIONS ? 1.5 : 3);
 const ltCiHeadless =
