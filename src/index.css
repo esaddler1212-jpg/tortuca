@@ -257,6 +257,25 @@ body {
 .hud-gauge-fill { transition: d 0.6s ease; filter: drop-shadow(0 0 5px currentColor); }
 .hud-callout { stroke-dasharray: 400; stroke-dashoffset: 400; animation: hud-callout-in 0.9s 0.2s ease-out forwards; }
 @keyframes hud-callout-in { to { stroke-dashoffset: 0; } }
+/* ── Power-up screen ── */
+.power-up {
+  background-image: radial-gradient(circle at 50% 38%, rgb(var(--accent-500) / 0.2), transparent 60%);
+}
+.power-up-fade { animation: power-up-fade 0.35s ease-out both; }
+.power-up-draw { stroke-dasharray: 100; animation: power-up-draw 0.9s ease-out both; }
+.power-up-arc { stroke-dasharray: 24 76; animation: power-up-fade 0.5s ease-out both; }
+.power-up-ignite { animation: power-up-ignite 0.7s 1.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.power-up-bar { transform-origin: left; animation: power-up-bar ease-in-out both; }
+@keyframes power-up-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes power-up-draw { from { stroke-dashoffset: 100; opacity: 0; } to { stroke-dashoffset: 0; opacity: 0.6; } }
+@keyframes power-up-ignite {
+  from { transform: scale(0); opacity: 0; filter: brightness(3); }
+  to { transform: scale(1); opacity: 1; filter: drop-shadow(0 0 16px currentColor); }
+}
+@keyframes power-up-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .power-up * { animation-delay: 0ms !important; }
+}
 /* Leave room for the bottom tab bar + iPhone home bar. */
 :root {
   --hud-tabbar-height: 52px;

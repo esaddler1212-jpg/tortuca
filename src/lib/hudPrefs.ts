@@ -17,6 +17,8 @@ export interface HudPrefs {
   voicePersona: VoicePersonaPref;
   /** Hardware-matched accent; may be time-gated (see deviceSkin.ts). */
   deviceSkin: DeviceSkinPreset;
+  /** Start-up animation when the app opens. */
+  powerUp: boolean;
 }
 
 const KEY = "iris-hud-prefs";
@@ -28,6 +30,7 @@ export const DEFAULT_HUD_PREFS: HudPrefs = {
   karaOrb: true,
   voicePersona: "auto",
   deviceSkin: "iphone-17-orange-day",
+  powerUp: true,
 };
 
 const PREFS_VER = 4;
@@ -48,6 +51,7 @@ export function loadHudPrefs(): HudPrefs {
         reactorSkin: parsed.reactorSkin ?? DEFAULT_HUD_PREFS.reactorSkin,
         voicePersona: parsed.voicePersona ?? DEFAULT_HUD_PREFS.voicePersona,
         deviceSkin: parsed.deviceSkin ?? DEFAULT_HUD_PREFS.deviceSkin,
+        powerUp: parsed.powerUp ?? DEFAULT_HUD_PREFS.powerUp,
       };
       localStorage.setItem(KEY, JSON.stringify({ ...next, _v: PREFS_VER }));
       return next;

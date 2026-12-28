@@ -272,5 +272,9 @@ for (const id of ["today", "inbox", "plan", "hub", "meal", "research", "channels
   ok(`lazy prefetch: ${id}`, read("src/lazyModules.tsx").includes(`${id}:`));
 }
 
+ok("App renders power-up screen", read("src/App.tsx").includes("<PowerUpScreen"));
+ok("Power-up holds Iris greeting", read("src/App.tsx").includes("holdGreeting: powerUp.booting"));
+ok("Power-up can be turned off", read("src/components/hud/HudPrefsPanel.tsx").includes("prefs.powerUp"));
+
 const passed = !process.exitCode;
 console.log(passed ? `\nOS audit passed (${checkCount} checks).` : `\nOS audit failed (${checkCount} checks run).`);

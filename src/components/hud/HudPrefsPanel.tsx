@@ -76,6 +76,13 @@ export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: 
         </select>
       </PrefSection>
 
+      <PrefSection title="Startup">
+        <label className="flex items-center gap-2 text-sm text-alfred-mist">
+          <input type="checkbox" checked={prefs.powerUp} onChange={(e) => onChange({ powerUp: e.target.checked })} />
+          Power-up screen when I open the app
+        </label>
+      </PrefSection>
+
       <PrefSection title="Iris voice HUD">
         <label className="block text-xs text-alfred-mist" htmlFor="voice-persona">
           Persona (spoken tone when voice is live)
