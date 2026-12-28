@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { HUD_MODULES, HUD_MORE, HUD_TABS, moduleLabel, type HudModuleId } from "../../../shared/hudModules";
 import type { Gauge, GaugeId } from "../../../shared/hudGauges";
 import type { TabBadge } from "./HudNav";
@@ -24,9 +24,15 @@ type Props = {
   irisActive?: boolean;
 };
 
-function navPosition(mid: number, radius = ORB_R + 34): { left: string; top: string } {
-  const [x, y] = pt(mid, radius);
-  return { left: `${(x / VIEW_W) * 100}%`, top: `${(y / VIEW_H) * 100}%` };
+/** Ring position, plus a pop-in delay that runs clockwise from the upper left. */
+function navStyle(mid: number, name: string): CSSProperties {
+  const [x, y] = pt(mid, ORB_R + 34);
+  return {
+    left: `${(x / VIEW_W) * 100}%`,
+    top: `${(y / VIEW_H) * 100}%`,
+    "--pop-delay": `${0.3 + (((mid - ORB_NAV_MID.today + 360) % 360) / 360) * 0.6}s`,
+    "--vt-name": `orb-${name}`,
+  } as CSSProperties;
 }
 
 /** Speech orb centered with module shortcuts on a ring; tap a satellite to expand that module. */
@@ -50,7 +56,7 @@ export function OrbNavigator({
   const gaugeById = new Map(gauges.map((g) => [g.id, g]));
 
   const chipClass = (on: boolean, alert?: boolean) =>
-    `absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(6_182_212/0.12)] transition-all duration-200 ${
+    `orb-chip absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(6_182_212/0.12)] transition-all duration-200 ${
       compact ? "text-[9px] scale-90" : "text-[10px]"
     } ${
       on
@@ -69,8 +75,8 @@ export function OrbNavigator({
       aria-label="Iris orb and modules"
     >
       <svg
-        viewBox={compact ? `0 110 ${VIEW_W} ${VIEW_H - 110}` : `0 0 ${VIEW_W} ${VIEW_H}`}
-        className="absolute inset-0 h-full w-full overflow-visible text-cyan-300"
+        viewBox={compact ? `0 ${ORB_CY - ORB_R - 14} ${VIEW_W} ${(ORB_R + 14) * 2}` : `0 0 ${VIEW_W} ${VIEW_H}`}
+        className="orb-ring absolute inset-0 h-full w-full overflow-visible text-cyan-300"
         fill="none"
         aria-hidden
       >
@@ -98,7 +104,7 @@ export function OrbNavigator({
       </svg>
 
       <div
-        className={`absolute left-1/2 -translate-x-1/2 ${compact ? "top-[18%] w-[28%]" : "top-1/2 w-[79%] -translate-y-1/2"}`}
+        className={`orb-slot absolute left-1/2 -translate-x-1/2 ${compact ? "top-[22%] w-[28%]" : "top-1/2 w-[79%] -translate-y-1/2"}`}
       >
         {orb}
       </div>
@@ -107,7 +113,6 @@ export function OrbNavigator({
         const tabId = id as GaugeId;
         const g = gaugeById.get(tabId);
         const mid = ORB_NAV_MID[tabId];
-        const pos = navPosition(mid);
         const on = active === id && !moreOpen;
         const b = badges[id];
         const def = HUD_MODULES.find((m) => m.id === id);
@@ -118,7 +123,7 @@ export function OrbNavigator({
             key={id}
             type="button"
             className={`${chipClass(on, b?.alert)} ${todayStart ? "ring-2 ring-amber-400/70 !border-amber-300/60" : ""}`}
-            style={pos}
+            style={navStyle(mid, id)}
             aria-current={on ? "page" : undefined}
             aria-label={
               todayStart
@@ -145,7 +150,7 @@ export function OrbNavigator({
       <button
         type="button"
         className={chipClass(moreActive, moreAlert)}
-        style={navPosition(ORB_MORE_MID)}
+        style={navStyle(ORB_MORE_MID, "more")}
         aria-expanded={moreOpen}
         aria-label="More modules"
         onClick={onMore}

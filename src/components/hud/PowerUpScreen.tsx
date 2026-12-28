@@ -14,7 +14,16 @@ const CENTER = { transformOrigin: "200px 200px" };
 const TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
 /** Full-screen "arc reactor" start-up shown over the HUD while it loads. Tap to skip. */
-export function PowerUpScreen({ checks, onDone }: { checks: PowerUpCheck[]; onDone: () => void }) {
+export function PowerUpScreen({
+  checks,
+  onExit,
+  onDone,
+}: {
+  checks: PowerUpCheck[];
+  /** The screen starts fading: time for the HUD underneath to come alive. */
+  onExit: () => void;
+  onDone: () => void;
+}) {
   const [stage, setStage] = useState<"boot" | "online" | "exit">("boot");
 
   useEffect(() => {
@@ -29,9 +38,10 @@ export function PowerUpScreen({ checks, onDone }: { checks: PowerUpCheck[]; onDo
 
   useEffect(() => {
     if (stage !== "exit") return;
+    onExit();
     const done = window.setTimeout(onDone, FADE_MS);
     return () => window.clearTimeout(done);
-  }, [stage, onDone]);
+  }, [stage, onExit, onDone]);
 
   const online = stage !== "boot";
 

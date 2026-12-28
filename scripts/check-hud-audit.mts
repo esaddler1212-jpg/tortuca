@@ -276,5 +276,8 @@ ok("App renders power-up screen", read("src/App.tsx").includes("<PowerUpScreen")
 ok("Power-up holds Iris greeting", read("src/App.tsx").includes("holdGreeting: powerUp.booting"));
 ok("Power-up can be turned off", read("src/components/hud/HudPrefsPanel.tsx").includes("prefs.powerUp"));
 
+ok("Module open/close use view transitions", (read("src/App.tsx").match(/withTransition\(\(\) =>/g)?.length ?? 0) >= 2);
+ok("View transitions respect Reduce Motion", read("src/lib/transition.ts").includes("prefers-reduced-motion"));
+
 const passed = !process.exitCode;
 console.log(passed ? `\nOS audit passed (${checkCount} checks).` : `\nOS audit failed (${checkCount} checks run).`);
