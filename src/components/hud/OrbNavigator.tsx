@@ -1,10 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Activity, CalendarDays, ClipboardList, Mail, type LucideIcon } from "lucide-react";
 import { HUD_MODULES, HUD_MORE, HUD_TABS, moduleLabel, type HudModuleId } from "../../../shared/hudModules";
 import type { Gauge, GaugeId } from "../../../shared/hudGauges";
 import type { TabBadge } from "./HudNav";
 import { ORB_CX, ORB_CY, ORB_MORE_MID, ORB_NAV_MID, ORB_R, ORB_SPAN, orbArc, pt } from "./hudOrbLayout";
 
 const AMBER = "#ffb547";
+
+const GAUGE_ICON: Record<GaugeId, LucideIcon> = {
+  today: CalendarDays,
+  inbox: Mail,
+  vitals: Activity,
+  plan: ClipboardList,
+};
 const VIEW_W = 400;
 const VIEW_H = 460;
 
@@ -118,6 +126,7 @@ export function OrbNavigator({
         const def = HUD_MODULES.find((m) => m.id === id);
         const short = def?.short ?? moduleLabel(id);
         const todayStart = id === "today" && irisPendingStart && !irisActive && onIrisTap;
+        const Icon = GAUGE_ICON[tabId];
         return (
           <button
             key={id}
@@ -132,10 +141,15 @@ export function OrbNavigator({
             }
             onClick={() => (todayStart ? onIrisTap() : onSelect(id))}
           >
-            <span className="leading-tight">{todayStart ? "Start" : short}</span>
-            {g && !compact ? (
-              <span className={`mt-0.5 truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-[rgb(var(--accent-300)/0.75)]"}`}>
-                {g.value.split(" ")[0]}
+            <span className="flex max-w-full items-center justify-center gap-0.5 leading-tight">
+              <Icon className={`${compact ? "h-2.5 w-2.5" : "h-3 w-3"} shrink-0 opacity-85`} aria-hidden />
+              <span className="truncate">{todayStart ? "Start" : short}</span>
+            </span>
+            {g ? (
+              <span
+                className={`mt-0.5 max-w-full truncate text-[9px] tracking-wider ${g.alert ? "text-amber-200/90" : "text-[rgb(var(--accent-300)/0.75)]"}`}
+              >
+                {g.satellite}
               </span>
             ) : null}
             {b?.count ? (
