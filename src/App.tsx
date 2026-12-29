@@ -76,6 +76,14 @@ import { IrisDock } from "./components/hud/IrisDock";
 import { IrisTalkBox } from "./components/IrisTalkBox";
 import { GlassModule, MoreSheet, type TabBadge } from "./components/hud/HudNav";
 import { hudGauges } from "../shared/hudGauges";
+import {
+  applyHudPolishGaugeInput,
+  hudPolishFixtureActive,
+  hudPolishFixtureEnabledFromQuery,
+  persistHudPolishFixture,
+  readHudPolishFixtureFlag,
+} from "../shared/hudPolishFixture";
+import { loadDustOrbScripts } from "./lib/dustOrbLoader";
 import { HUD_MORE, HUD_TABS, moduleContextForIris, type HudModuleId } from "../shared/hudModules";
 import { teamOpsContextForAsk } from "../shared/irisTeamActivity";
 import { gameFinishForAskExtra } from "./lib/gameFinishContext";
@@ -112,12 +120,14 @@ import { useHudPrefs } from "./hooks/useHudPrefs";
 import { usePowerUp } from "./hooks/usePowerUp";
 import { PowerUpScreen } from "./components/hud/PowerUpScreen";
 import { HudHomeCommandDeck } from "./components/hud/HudHomeCommandDeck";
+import { HudHomeStatusStrip } from "./components/hud/HudHomeStatusStrip";
 import { resolveVoicePersona } from "./lib/voicePersona";
 import { withTransition } from "./lib/transition";
 
 export default function App() {
   const { settings, persist, updateCity, saving, error, setError } = useSettings();
   const { prefs: hudPrefs, update: updateHudPrefs } = useHudPrefs();
+  const [hudPolishFixture, setHudPolishFixture] = useState(false);
   // Re-evaluates all time-of-day logic every minute and when the app is reopened.
   const now = useNow();
   const { weather, loading: weatherLoading, error: weatherError } = useWeather(settings);
@@ -416,7 +426,7 @@ export default function App() {
   const gauges = useMemo(() => {
     const month = today.slice(0, 7);
     const mTasks = monthTasks(plan, month);
-    return hudGauges({
+    const input = {
       todosPending: pending.length,
       todosDone: done.filter((t) => t.completedAt?.startsWith(today)).length,
       urgent: urgentCount,
@@ -429,8 +439,9 @@ export default function App() {
       monthDone: mTasks.filter((t) => isDone(plan, t)).length,
       monthTotal: mTasks.length,
       monthLabel: new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase(),
-    });
-  }, [today, plan, pending, done, urgentCount, unread, weather, pulse, pulseUrgent, fitnessStatus]);
+    };
+    return hudGauges(hudPolishFixture ? applyHudPolishGaugeInput(input) : input);
+  }, [today, plan, pending, done, urgentCount, unread, weather, pulse, pulseUrgent, fitnessStatus, hudPolishFixture]);
 
   const dayDoneToday = done.filter((t) => t.completedAt?.startsWith(today)).length;
   const dayPct = useMemo(() => {
@@ -518,6 +529,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (hudPolishFixtureEnabledFromQuery(window.location.search)) persistHudPolishFixture(true);
+    const on = hudPolishFixtureActive(readHudPolishFixtureFlag(), window.location.search);
+    setHudPolishFixture(on);
+    if (on) document.documentElement.dataset.hudPolish = "1";
+    else delete document.documentElement.dataset.hudPolish;
+  }, []);
+
+  useEffect(() => {
     if (activeModule === "vitals") void reloadPulse();
   }, [activeModule, reloadPulse]);
 
@@ -528,6 +547,17 @@ export default function App() {
     systemStatus === "ok" ? ["IRIS", "ONLINE"] : systemStatus === "degraded" ? ["IRIS", "DEGRADED"] : ["IRIS", "OFFLINE"];
 
   const powerUp = usePowerUp(hudPrefs.powerUp);
+
+  useEffect(() => {
+    if (powerUp.booting) return;
+    const warmDust = () => void loadDustOrbScripts().catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warmDust);
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(warmDust, 2500);
+    return () => window.clearTimeout(t);
+  }, [powerUp.booting]);
 
   // Talk to Iris: tap the core ring. Context is rebuilt fresh at each turn.
   const convo = useConversation({
@@ -691,6 +721,8 @@ export default function App() {
       askError={Boolean(convo.error)}
       kara={hudPrefs.combo135 && hudPrefs.karaOrb}
       particleViz={hudPrefs.combo135 ? hudPrefs.particleViz : "off"}
+      orbRenderer={hudPrefs.combo135 ? hudPrefs.orbRenderer : "auto"}
+      reactorSkin={hudPrefs.combo135 && hudPrefs.reactorSkin}
     />
   );
 
@@ -1011,6 +1043,11 @@ export default function App() {
     />
   );
 
+  const homeStatusStrip =
+    !activeModule ? (
+      <HudHomeStatusStrip settings={settings} leaveBy={leaveBy} irisTaskMode={convo.taskMode} />
+    ) : null;
+
   const dailyStrip =
     !activeModule ? (
       <HudHomeDailyStrip
@@ -1128,6 +1165,7 @@ export default function App() {
             />
             <div className="space-y-4 lg:hidden">
               {dailyStrip}
+              {homeStatusStrip}
               {homeCore}
               {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
               <UrgentLine items={urgentItems} />
@@ -1147,6 +1185,7 @@ export default function App() {
         ) : (
           <>
             {dailyStrip}
+            {homeStatusStrip}
             {homeCore}
             {!irisCinemaVisible ? <ConversationCaptions convo={convo} googleConnected={connected} /> : null}
             <UrgentLine items={urgentItems} />

@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { resolveOrbCore, type OrbRendererPref } from "../../../shared/hudOrbRenderer";
 import { useHudAccent } from "../../hooks/useHudAccent";
 import { useVoiceSignal } from "../../hooks/useVoiceOutput";
 import { useWideCoreViewport } from "../../hooks/useWideCoreViewport";
@@ -26,6 +28,8 @@ interface Props {
   askError?: boolean;
   /** Particle field inside the core (combo HUD). */
   particleViz?: ParticleViz;
+  orbRenderer?: OrbRendererPref;
+  reactorSkin?: boolean;
 }
 
 const COLOR: Record<Props["status"], string> = {
@@ -46,10 +50,19 @@ export function CoreRing({
   kara = false,
   askError = false,
   particleViz = "off",
+  orbRenderer = "auto",
+  reactorSkin = false,
 }: Props) {
   const wide = useWideCoreViewport();
-  const useDustCore = wide;
-  const showKara = kara && !useDustCore;
+  const { useDustCore, showKara } = resolveOrbCore(orbRenderer, wide, kara);
+  const [docHidden, setDocHidden] = useState(() =>
+    typeof document !== "undefined" ? document.hidden : false,
+  );
+  useEffect(() => {
+    const onVis = () => setDocHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   const particlesInCore = particleViz !== "off";
   const color = COLOR[status];
   const c = "currentColor";
@@ -104,6 +117,7 @@ export function CoreRing({
           askError={askError}
           replyTick={replyTick}
           voiceTick={voice.tick}
+          paused={docHidden}
         />
       ) : null}
       {showKara ? (
@@ -115,6 +129,7 @@ export function CoreRing({
           thinking={thinking}
           speaking={talking}
           focusMode={hudAccent.focus}
+          paused={docHidden}
           accent={{ light: hudAccent.light, mid: hudAccent.mid, core: hudAccent.core, deep: hudAccent.deep }}
         />
       ) : null}
@@ -137,9 +152,29 @@ export function CoreRing({
             <circle cx="200" cy="200" r="188" stroke={c} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="10 8" />
           </g>
         ) : showKara ? (
-          <g className="animate-hud-spin" style={{ transformOrigin: "200px 200px", animationDuration: "48s" }}>
-            <circle cx="200" cy="200" r="188" stroke={c} strokeOpacity="0.22" strokeWidth="1" strokeDasharray="4 12" />
-          </g>
+          <>
+            <g className="animate-hud-spin" style={{ transformOrigin: "200px 200px", animationDuration: "48s" }}>
+              <circle cx="200" cy="200" r="188" stroke={c} strokeOpacity="0.22" strokeWidth="1" strokeDasharray="4 12" />
+            </g>
+            {reactorSkin ? (
+              <g className="animate-hud-spin" style={{ transformOrigin: "200px 200px", animationDuration: listening ? "10s" : "22s" }}>
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                  <line
+                    key={deg}
+                    x1="200"
+                    y1="24"
+                    x2="200"
+                    y2="42"
+                    stroke={c}
+                    strokeOpacity="0.45"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    transform={`rotate(${deg} 200 200)`}
+                  />
+                ))}
+              </g>
+            ) : null}
+          </>
         ) : null}
         {!showKara && !useDustCore ? <circle cx="200" cy="200" r="166" stroke={c} strokeOpacity="0.35" strokeWidth="1.5" /> : null}
         {!showKara && !useDustCore ? (

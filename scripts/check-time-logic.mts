@@ -22,6 +22,8 @@ import { matchModuleFromSpeech, HUD_TABS, HUD_MORE, HUD_MODULE_IDS } from "../sh
 import { IRIS_TEAM, teamCoverageOk } from "../shared/irisTeam.ts";
 import { teamEfficiencySummary, findDuplicateDelegate, duplicateBlockedMessage, type IrisDelegateLog } from "../shared/irisTeamActivity.ts";
 import { hudGauges } from "../shared/hudGauges.ts";
+import { resolveOrbCore } from "../shared/hudOrbRenderer.ts";
+import { applyHudPolishGaugeInput } from "../shared/hudPolishFixture.ts";
 import { commuteMinutesFor, inCommuteWindow } from "../shared/commute.ts";
 import * as IC from "../shared/irisContext.ts";
 import * as Pulse from "../shared/pulse.ts";
@@ -392,6 +394,13 @@ check(
   check("hud: plan month progress", [g.plan.value, Math.round(g.plan.fill * 100)], ["NOV · 2/7", 29]);
   check("hud: empty list reads all clear, urgent shows in caption", [hudGauges({ ...base, todosPending: 0, todosDone: 0 })[0].value, hudGauges({ ...base, urgent: 2 })[0].caption], ["ALL CLEAR", "TODAY · 2 URGENT"]);
   check("hud: orb satellite lines", [g.today.satellite, g.inbox.satellite, hudGauges({ ...base, urgent: 2 })[0].satellite], ["3 left", "clear", "2 urgent"]);
+  check("hud: orb renderer hybrid", [
+    resolveOrbCore("auto", true, true).useDustCore,
+    resolveOrbCore("auto", false, true).showKara,
+    resolveOrbCore("dust", false, false).useDustCore,
+    resolveOrbCore("filament", true, true).showKara,
+  ], [true, true, true, true]);
+  check("hud: polish fixture seeds gauges", hudGauges(applyHudPolishGaugeInput({ ...base, todosPending: 0, unread: 0 }))[0].satellite, "2 urgent");
   check("hud: 4 tabs + everything else under More, no module lost", [HUD_TABS.join(","), [...HUD_TABS, ...HUD_MORE].length], ["today,vitals,inbox,plan", 11]);
   check("hud: team module by voice", matchModuleFromSpeech("open the team"), "team");
   check("hud: every module id is unique", new Set(HUD_MODULE_IDS).size, HUD_MODULE_IDS.length);

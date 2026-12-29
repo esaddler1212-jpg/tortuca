@@ -277,6 +277,10 @@ ok("particles inside CoreRing", read("src/components/hud/CoreRing.tsx").includes
 ok("claude reminder merge", read("src/App.tsx").includes("parseClaudeRemindersFromInbox"));
 ok("orb gauge satellites", read("shared/hudGauges.ts").includes("satellite:"));
 ok("orb chip icons", read("src/components/hud/OrbNavigator.tsx").includes("GAUGE_ICON"));
+ok("phone status strip", read("src/App.tsx").includes("HudHomeStatusStrip"));
+ok("orb renderer pref", read("src/lib/hudPrefs.ts").includes("orbRenderer"));
+ok("hud polish fixture", read("shared/hudPolishFixture.ts").includes("applyHudPolishGaugeInput"));
+ok("module shell loading", read("src/components/hud/HudModuleShell.tsx").includes("HudModuleLoading"));
 ok("App renders power-up screen", read("src/App.tsx").includes("<PowerUpScreen"));
 ok("Power-up holds Iris greeting", read("src/App.tsx").includes("holdGreeting: powerUp.booting"));
 ok("Power-up can be turned off", read("src/components/hud/HudPrefsPanel.tsx").includes("prefs.powerUp"));

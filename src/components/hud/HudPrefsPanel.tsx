@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import type { OrbRendererPref } from "../../../shared/hudOrbRenderer";
 import type { HudPrefs, ParticleViz } from "../../lib/hudPrefs";
 import type { VoicePersonaPref } from "../../lib/voicePersona";
 import {
@@ -17,7 +18,7 @@ const VOICE: { id: VoicePersonaPref; label: string }[] = [
 function PrefSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="rounded-md border border-alfred-border/50 px-3 py-3 space-y-2.5">
-      <legend className="px-1 font-mono text-[10px] uppercase tracking-wider text-cyan-400/55">{title}</legend>
+      <legend className="px-1 font-mono text-[10px] uppercase tracking-wider text-[rgb(var(--accent-400)/0.6)]">{title}</legend>
       {children}
     </fieldset>
   );
@@ -58,6 +59,20 @@ export function HudPrefsPanel({ prefs, onChange }: { prefs: HudPrefs; onChange: 
           />
           K.A.R.A. filament orb (Original 01)
         </label>
+        <label className="block text-xs text-alfred-mist" htmlFor="orb-renderer">
+          Orb renderer (hybrid)
+        </label>
+        <select
+          id="orb-renderer"
+          className="input-field"
+          value={prefs.orbRenderer}
+          disabled={!prefs.combo135}
+          onChange={(e) => onChange({ orbRenderer: e.target.value as OrbRendererPref })}
+        >
+          <option value="auto">Auto — Dust on iPad landscape, Filament on phone</option>
+          <option value="filament">Filament everywhere (battery-friendly)</option>
+          <option value="dust">Dust 3D everywhere (premium)</option>
+        </select>
         <label className="block text-xs text-alfred-mist" htmlFor="particle-viz">
           Particle field inside Iris core
         </label>

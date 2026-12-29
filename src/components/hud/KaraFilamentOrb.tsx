@@ -11,6 +11,8 @@ interface Props {
   /** From `useHudAccent().focus` — refreshes colors when focus mode changes. */
   focusMode?: string;
   accent?: HudAccent;
+  /** Pause canvas animation when tab hidden or core covered (O1). */
+  paused?: boolean;
 }
 
 type Vec3 = [number, number, number];
@@ -79,6 +81,7 @@ export function KaraFilamentOrb({
   className = "",
   focusMode = "school",
   accent: accentProp,
+  paused = false,
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const raf = useRef(0);
@@ -99,6 +102,9 @@ export function KaraFilamentOrb({
     thinking: Boolean(thinking),
     speaking: Boolean(speaking),
   };
+
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -191,7 +197,7 @@ export function KaraFilamentOrb({
     let smoothEnergy = 0;
 
     const draw = (now: number) => {
-      if (document.hidden) {
+      if (document.hidden || pausedRef.current) {
         if (!reduce) raf.current = requestAnimationFrame(draw);
         return;
       }

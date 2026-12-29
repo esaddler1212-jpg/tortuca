@@ -35,10 +35,4 @@ export function prefetchHudModules(ids: HudModuleId[]) {
   ids.forEach(prefetchHudModule);
 }
 
-export function ModuleLoading() {
-  return (
-    <p className="py-10 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-cyan-400/45 animate-pulse">
-      Loading module…
-    </p>
-  );
-}
+export { HudModuleLoading as ModuleLoading, HudModuleEmpty } from "./components/hud/HudModuleShell";

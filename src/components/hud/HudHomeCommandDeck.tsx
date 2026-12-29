@@ -62,7 +62,7 @@ export function HudHomeCommandDeck({
   }).format(new Date());
 
   const chip =
-    "min-h-[32px] rounded-full border border-[rgb(var(--accent-400)/0.28)] px-2.5 font-mono text-[10px] uppercase tracking-wider text-[rgb(var(--accent-100)/0.9)] hover:bg-[rgb(var(--accent-950)/0.4)] transition-colors";
+    "min-h-[44px] rounded-full border border-[rgb(var(--accent-400)/0.28)] px-2.5 font-mono text-[10px] uppercase tracking-wider text-[rgb(var(--accent-100)/0.9)] hover:bg-[rgb(var(--accent-950)/0.4)] transition-colors";
 
   return (
     <div className="hidden lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
