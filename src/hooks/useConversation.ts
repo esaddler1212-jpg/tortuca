@@ -6,6 +6,9 @@ import { addDays } from "../../shared/timezone";
 import { isHudModuleId, matchModuleFromSpeech, type HudModuleId } from "../../shared/hudModules";
 import { isIrisSpecialistId, type IrisSpecialistId } from "../../shared/irisTeam";
 import { readDelegateHistory, writeLastDelegate } from "../../shared/irisTeamActivity";
+import { isStopPhrase } from "../../shared/speechText";
+import { fastModuleAck, fastModuleNavigation } from "../../shared/voiceIntents";
+import { IRIS_ROOM_BUFFER_KEY, IRIS_ROOM_CONTEXT_ENABLED_KEY } from "../lib/irisRoomContext";
 
 export type Turn = { role: "user" | "assistant"; content: string; /** Read-out of the brief, not a real exchange. */ brief?: boolean };
 /** What the Iris ring shows. */
@@ -15,7 +18,7 @@ export type ConversationPhase = "idle" | "listening" | "thinking" | "speaking";
 const WANTS_BRIEF = /\b(brief|briefing|rundown|run ?down|run it|go over|yes|yeah|yep|yup|sure|let'?s do it|let'?s go|go ahead|please)\b/i;
 const NOTHING = /^(no|nope|nah|i'?m good|i'?m straight|nothing|not now|later|all good|never ?mind)\b/i;
 const GREET_KEY = "iris-greet"; // "0" = don't greet on open
-const AWAY_MS = 30 * 60_000; // greet again after 30+ minutes away
+export const AWAY_MS = 30 * 60_000; // greet again after 30+ minutes away
 
 export function greetingEnabled(): boolean {
   try {
@@ -47,12 +50,48 @@ const RESUME_MS = 10 * 60_000;
 /** Small pause before listening again, so the mic doesn't catch the end of her voice. */
 const RELISTEN_DELAY_MS = 420;
 
+function readRoomContext(): string[] {
+  try {
+    if (localStorage.getItem(IRIS_ROOM_CONTEXT_ENABLED_KEY) !== "1") return [];
+    const raw = localStorage.getItem(IRIS_ROOM_BUFFER_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((l) => typeof l === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendRoomBuffer(messages: Turn[]) {
+  try {
+    if (localStorage.getItem(IRIS_ROOM_CONTEXT_ENABLED_KEY) !== "1") return;
+    const prev = readRoomContext();
+    const lines = messages
+      .filter((m) => !m.brief)
+      .slice(-4)
+      .map((m) => `${m.role === "user" ? "You" : "Iris"}: ${m.content}`)
+      .slice(-8);
+    const next = [...prev, ...lines].slice(-8);
+    localStorage.setItem(IRIS_ROOM_BUFFER_KEY, JSON.stringify(next));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 async function askAlfred(
   messages: Turn[],
   context: string,
   timeZone: string,
   extra: { signal?: AbortSignal; location?: { lat: number; lon: number } } = {},
-): Promise<{ reply: string; todos: { title: string; due: string }[]; module?: HudModuleId; specialist?: IrisSpecialistId; delegateReport?: string; deduped?: boolean }> {
+): Promise<{
+    reply: string;
+    todos: { title: string; due: string }[];
+    module?: HudModuleId;
+    specialist?: IrisSpecialistId;
+    delegateReport?: string;
+    deduped?: boolean;
+    taskMode?: string;
+  }> {
   await ensureSession();
   const res = await fetch("/api/ask", {
     method: "POST",
@@ -63,6 +102,7 @@ async function askAlfred(
       context,
       timeZone,
       delegateHistory: readDelegateHistory(),
+      roomContext: readRoomContext(),
       ...(extra.location ? { lat: extra.location.lat, lon: extra.location.lon } : {}),
     }),
     signal: extra.signal,
@@ -74,6 +114,7 @@ async function askAlfred(
     specialist?: string;
     delegateReport?: string;
     deduped?: boolean;
+    taskMode?: string;
     error?: string;
   };
   if (!res.ok || !data.reply) throw new Error(data.error ?? "Iris couldn't answer. Try again.");
@@ -86,6 +127,7 @@ async function askAlfred(
     specialist,
     delegateReport: data.delegateReport,
     deduped: data.deduped,
+    taskMode: data.taskMode,
   };
 }
 
@@ -102,6 +144,8 @@ export function useConversation(opts: {
   onSaveTranscript?: (text: string) => void;
   /** "Good morning, boss. Want to go over the brief…?" */
   buildGreeting?: () => string;
+  /** Keep the on-open greeting waiting, e.g. while the power-up screen is showing. */
+  holdGreeting?: boolean;
   /** The rundown Iris reads when E says "let's do the brief". */
   buildBrief?: () => string;
   /** Iris opened a HUD module (open_module tool or speech match). */
@@ -129,6 +173,7 @@ export function useConversation(opts: {
   /** Bumps when a reply arrives (the ring bursts). */
   const [replyTick, setReplyTick] = useState(0);
   const [lastSpecialist, setLastSpecialist] = useState<IrisSpecialistId | null>(null);
+  const [taskMode, setTaskMode] = useState<string | null>(null);
   const voice = useVoiceOutput();
   const signal = useVoiceSignal();
 
@@ -226,8 +271,22 @@ export function useConversation(opts: {
         }
         // Anything else: a normal conversation starting with what E said.
       }
-      if (GOODBYE.test(said)) {
+      if (GOODBYE.test(said) || isStopPhrase(said)) {
         wrapUp();
+        return;
+      }
+      const fastNav = fastModuleNavigation(said);
+      if (fastNav) {
+        optsRef.current.onOpenModule?.(fastNav);
+        const ack = fastModuleAck(fastNav);
+        setTurns((t) => [...t, { role: "user", content: said }, { role: "assistant", content: ack }]);
+        setReplyTick((n) => n + 1);
+        voice.speak(ack, {
+          force: true,
+          onEnd: () => {
+            if (handsFreeRef.current) relisten();
+          },
+        });
         return;
       }
       const next = [...turnsRef.current, { role: "user" as const, content: said }];
@@ -246,7 +305,13 @@ export function useConversation(opts: {
       setLastSpecialist(null);
       try {
         const { buildContext, timeZone, today, onAddTodo, onOpenModule, location } = optsRef.current;
-        const { reply, todos, module, specialist, delegateReport, deduped } = await askAlfred(next, buildContext(), timeZone, { signal: ctrl.signal, location });
+        const { reply, todos, module, specialist, delegateReport, deduped, taskMode: mode } = await askAlfred(
+          next,
+          buildContext(),
+          timeZone,
+          { signal: ctrl.signal, location },
+        );
+        setTaskMode(mode && mode !== "IDLE" ? mode : null);
         if (requestRef.current !== id) return; // E moved on
         for (const t of todos) onAddTodo(t.title, t.due === "today" ? today : t.due === "tomorrow" ? addDays(today, 1) : undefined);
         const open =
@@ -264,6 +329,8 @@ export function useConversation(opts: {
         } else {
           setLastSpecialist(null);
         }
+        const full = [...next, { role: "assistant" as const, content: reply }];
+        appendRoomBuffer(full);
         setTurns((t) => [...t, { role: "assistant", content: reply }]);
         setReplyTick((n) => n + 1);
         voice.speak(reply, {
@@ -344,15 +411,19 @@ export function useConversation(opts: {
   // (Runs once; greetRef keeps the latest greet without re-arming the timer.)
   const greetRef = useRef(greet);
   greetRef.current = greet;
+  const [greetDue, setGreetDue] = useState(false);
+  useEffect(() => {
+    if (!greetDue || opts.holdGreeting) return;
+    setGreetDue(false);
+    if (!activeRef.current) greetRef.current(false);
+  }, [greetDue, opts.holdGreeting]);
   useEffect(() => {
     if (!optsRef.current.buildGreeting || !greetingEnabled()) return;
-    const first = setTimeout(() => {
-      if (!activeRef.current) greetRef.current(false);
-    }, 1200);
+    const first = setTimeout(() => setGreetDue(true), 1200);
     let hiddenAt = 0;
     const onVis = () => {
       if (document.visibilityState === "hidden") hiddenAt = Date.now();
-      else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS && !activeRef.current && greetingEnabled()) greetRef.current(false);
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS && !activeRef.current && greetingEnabled()) setGreetDue(true);
     };
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -417,6 +488,7 @@ export function useConversation(opts: {
     setHandsFree,
     replyTick,
     lastSpecialist,
+    taskMode,
     offerSave,
     pendingGreeting,
     saveTranscript: () => finish(true),

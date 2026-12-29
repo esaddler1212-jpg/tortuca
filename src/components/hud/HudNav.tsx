@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { HUD_MORE as MORE_IDS, HUD_TABS as TAB_IDS, HUD_MODULES, moduleLabel, type HudModuleId } from "../../../shared/hudModules";
+import type { SystemStatus } from "./HudHeader";
 
 const labelOf = (id: HudModuleId) => moduleLabel(id);
 
@@ -48,11 +49,11 @@ export function HudTabBar({
   );
   return (
     <nav
-      className="hud-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-cyan-400/15 bg-black/85 backdrop-blur-xl"
+      className="hud-tabbar fixed inset-x-0 bottom-0 z-30 border-t border-[rgb(var(--accent-400)/0.15)] bg-black/85 backdrop-blur-xl"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Modules"
     >
-      <div className="mx-auto flex max-w-[640px] md:max-w-[900px] gap-1 px-2">
+      <div className="mx-auto flex max-w-[640px] md:max-w-[900px] lg:max-w-[1100px] gap-1 px-2">
         {TAB_IDS.map((id) => tab(id, labelOf(id), active === id && !moreOpen, badges[id]?.alert, badges[id]?.count, () => onTab(id)))}
         {tab("more", "More", moreActive, moreAlert, undefined, onMore, { expanded: moreOpen })}
       </div>
@@ -88,7 +89,7 @@ export function MoreSheet({
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[45] bg-black/55" onClick={onClose} role="presentation">
+    <div className="hud-more-backdrop hud-fade fixed inset-0 z-[45] bg-black/55" onClick={onClose} role="presentation">
       <div
         role="dialog"
         aria-modal
@@ -103,7 +104,7 @@ export function MoreSheet({
           </button>
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-3 gap-2 overflow-y-auto overscroll-contain pb-1">
-          {MORE_IDS.map((id) => {
+          {MORE_IDS.map((id, i) => {
             const def = HUD_MODULES.find((p) => p.id === id);
             const b = badges[id];
             return (
@@ -111,7 +112,8 @@ export function MoreSheet({
                 key={id}
                 type="button"
                 onClick={() => onPick(id)}
-                className={`flex min-h-[64px] flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] uppercase tracking-[0.12em] ${
+                style={{ animationDelay: `${0.08 + i * 0.04}s` }}
+                className={`hud-rise flex min-h-[64px] flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] uppercase tracking-[0.12em] ${
                   b?.alert ? "border-amber-400/60 text-amber-200" : "border-cyan-400/25 text-cyan-100"
                 }`}
               >
@@ -132,12 +134,14 @@ export function GlassModule({
   id,
   onClose,
   animateEntry = true,
+  systemStatus = "ok",
   children,
 }: {
   id: HudModuleId;
   onClose: () => void;
   /** Slide-in only when opening from home — not when switching tabs. */
   animateEntry?: boolean;
+  systemStatus?: SystemStatus;
   children: ReactNode;
 }) {
   const label = labelOf(id);
@@ -146,12 +150,13 @@ export function GlassModule({
   const dragRef = useRef(0);
   return (
     <section
-      className={`hud-glass hud-glass-module relative ${animateEntry ? "animate-hud-sheet" : ""}`}
+      className={`hud-glass hud-glass-module relative ${animateEntry ? "animate-hud-sheet" : ""} ${systemStatus !== "ok" ? "hud-glass--ultron" : ""}`}
       aria-label={`${label} module`}
       style={drag ? { transform: `translateY(${drag}px)`, transition: "none" } : undefined}
     >
       <span className="hud-glass-corner left-0 top-0 border-l-2 border-t-2" aria-hidden />
       <span className="hud-glass-corner right-0 top-0 border-r-2 border-t-2" aria-hidden />
+      <span key={id} className="hud-scan-sweep" aria-hidden />
       <header
         className="flex touch-none items-center justify-between gap-2 px-4 pb-2 pt-2"
         onTouchStart={(e) => {
@@ -180,7 +185,7 @@ export function GlassModule({
         </button>
       </header>
       <div className="mx-auto h-1 w-10 -translate-y-1 rounded-full bg-cyan-300/30" aria-hidden />
-      <div className="space-y-4 px-3 pb-24 pt-1 sm:px-4 sm:pb-28">{children}</div>
+      <div className="hud-module-body space-y-4 px-3 pb-20 pt-1 sm:px-4 sm:pb-24">{children}</div>
     </section>
   );
 }

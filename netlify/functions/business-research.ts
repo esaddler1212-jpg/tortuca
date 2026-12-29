@@ -7,11 +7,11 @@ import { researchMemoTitle, type BusinessResearchRequest, type ResearchTemplate 
 import {
   RESEARCH_DAILY_LIMIT,
   RESEARCH_MAX_CONTEXT_CHARS,
-  RESEARCH_MAX_QUERY_CHARS,
   RESEARCH_MIN_QUERY_CHARS,
   sanitizeResearchQuery,
 } from "../../shared/agentGuardrails";
 import { runBusinessResearch } from "./_businessResearch";
+import { scoutWorldMonitorEnrichment } from "./_worldMonitor";
 import { loadUserData, resolveDataKey, saveUserData } from "./_userData";
 import { EMPTY_HUB, type HubState, type Memo } from "../../shared/hub";
 
@@ -66,10 +66,12 @@ export const handler: Handler = async (event) => {
 
   const client = new Anthropic({ timeout: 22_000, maxRetries: 0 });
   try {
+    const wm = await scoutWorldMonitorEnrichment(combined, who, body.timeZone || "America/Los_Angeles");
+    const mergedContext = [wm, context].filter(Boolean).join("\n").slice(0, RESEARCH_MAX_CONTEXT_CHARS);
     const { title, report, searched, refused } = await runBusinessResearch(client, {
       query,
       area,
-      context,
+      context: mergedContext,
       template,
     });
     if (refused || !report) {

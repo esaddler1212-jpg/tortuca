@@ -31,9 +31,9 @@ function MiniCore({ phase, visible }: { phase: ConversationPhase; visible?: bool
   const t = useScanTime(phase !== "idle");
   const pulse = phase === "thinking" ? 0.5 + Math.sin(t * 4) * 0.3 : 1;
   return (
-    <svg viewBox="0 0 48 48" className={`h-12 w-12 shrink-0 ${visible ? "block" : "hidden lg:block"}`} aria-hidden>
-      <circle cx={24} cy={24} r={22} fill="rgb(2 8 14 / 0.9)" stroke="rgb(94 231 255 / 0.4)" strokeWidth={1} />
-      <circle cx={24} cy={24} r={10 * pulse} fill="rgb(34 211 238)" opacity={phase === "idle" ? 0.45 : 0.95} />
+    <svg viewBox="0 0 48 48" className={`h-12 w-12 shrink-0 text-[rgb(var(--accent-400))] ${visible ? "block" : "hidden lg:block"}`} aria-hidden>
+      <circle cx={24} cy={24} r={22} fill="rgb(var(--panel-b) / 0.9)" stroke="currentColor" strokeOpacity={0.4} strokeWidth={1} />
+      <circle cx={24} cy={24} r={10 * pulse} fill="currentColor" opacity={phase === "idle" ? 0.45 : 0.95} />
     </svg>
   );
 }
@@ -47,8 +47,8 @@ function CinemaFace({ phase }: { phase: ConversationPhase }) {
   const pulse = phase === "thinking" ? 0.45 + Math.sin(t * 4) * 0.35 : phase === "speaking" ? 0.85 + Math.sin(t * 10) * 0.15 : 1;
 
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-14 w-full max-w-[320px] shrink-0 lg:hidden" aria-hidden>
-      <rect x={0.5} y={0.5} width={w - 1} height={h - 1} fill="rgb(2 8 14 / 0.85)" stroke="rgb(94 231 255 / 0.35)" rx={4} />
+    <svg viewBox={`0 0 ${w} ${h}`} className="h-14 w-full max-w-[320px] shrink-0 text-[rgb(var(--accent-400))] lg:hidden" aria-hidden>
+      <rect x={0.5} y={0.5} width={w - 1} height={h - 1} fill="rgb(var(--panel-b) / 0.85)" stroke="currentColor" strokeOpacity={0.35} rx={4} />
       {Array.from({ length: 10 }, (_, i) => (
         <line
           key={i}
@@ -56,14 +56,15 @@ function CinemaFace({ phase }: { phase: ConversationPhase }) {
           y1={4}
           x2={(i + 1) * (w / 11)}
           y2={h - 4}
-          stroke="rgb(94 231 255 / 0.12)"
+          stroke="currentColor"
+          strokeOpacity={0.12}
           strokeWidth={0.5}
         />
       ))}
-      <line x1={6} y1={scanY} x2={w - 6} y2={scanY} stroke="rgb(34 211 238)" strokeWidth={1} opacity={0.55} className="iris-cinema-scan" />
-      <circle cx={w / 2} cy={h / 2} r={20} fill="rgb(0 0 0 / 0.9)" stroke="rgb(34 211 238)" strokeWidth={1.5} />
-      <ellipse cx={w / 2 + eyeX} cy={h / 2} rx={12} ry={8} fill="rgb(34 211 238 / 0.2)" />
-      <circle cx={w / 2 + eyeX} cy={h / 2} r={5 * pulse} fill="rgb(34 211 238)" opacity={phase === "idle" ? 0.5 : 1} />
+      <line x1={6} y1={scanY} x2={w - 6} y2={scanY} stroke="currentColor" strokeWidth={1} opacity={0.55} className="iris-cinema-scan" />
+      <circle cx={w / 2} cy={h / 2} r={20} fill="rgb(0 0 0 / 0.9)" stroke="currentColor" strokeWidth={1.5} />
+      <ellipse cx={w / 2 + eyeX} cy={h / 2} rx={12} ry={8} fill="currentColor" fillOpacity={0.2} />
+      <circle cx={w / 2 + eyeX} cy={h / 2} r={5 * pulse} fill="currentColor" opacity={phase === "idle" ? 0.5 : 1} />
       <circle cx={w / 2 + eyeX + 2} cy={h / 2 - 2} r={1.5} fill="rgb(0 0 0 / 0.8)" />
     </svg>
   );
@@ -151,7 +152,9 @@ export function JarvisCinemaBar({
               </span>
             ) : null}
           </div>
-          <p className={`line-clamp-2 text-left text-[13px] leading-snug text-cyan-50/95 ${stacked ? "line-clamp-4" : "lg:line-clamp-1"} ${convo.phase === "listening" && convo.interim.trim() ? "text-cyan-100" : ""}`}>
+          <p
+            className={`line-clamp-2 text-left text-[13px] leading-snug text-cyan-50/95 ${stacked ? "line-clamp-4" : "lg:line-clamp-1"} ${convo.phase === "listening" && convo.interim.trim() ? "text-cyan-100" : ""} ${convo.phase === "speaking" ? "iris-cinema-speaking" : ""}`}
+          >
             {subtitle}
           </p>
         </div>

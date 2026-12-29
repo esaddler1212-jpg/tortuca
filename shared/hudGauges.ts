@@ -18,6 +18,8 @@ export interface Gauge {
   alert: boolean;
   /** Spoken/aria description. */
   label: string;
+  /** One-line live readout on the orb ring chip (R3 satellites). */
+  satellite: string;
 }
 
 export interface GaugeInput {
@@ -52,6 +54,7 @@ export function hudGauges(i: GaugeInput): Gauge[] {
       fill: totalTodos ? i.todosDone / totalTodos : 1,
       alert: i.urgent > 0,
       label: `Today: ${plural(i.todosPending, "task", "tasks")} left${i.urgent ? `, ${i.urgent} urgent` : ""}`,
+      satellite: i.urgent > 0 ? `${i.urgent} urgent` : i.todosPending ? `${i.todosPending} left` : "clear",
     },
     {
       id: "inbox",
@@ -61,6 +64,7 @@ export function hudGauges(i: GaugeInput): Gauge[] {
       fill: clamp(i.unread / 10),
       alert: i.unread > 0,
       label: `Inbox: ${i.unread ? `${i.unread} unread` : "nothing unread"}`,
+      satellite: i.unread ? `${i.unread} new` : "clear",
     },
     {
       id: "vitals",
@@ -70,6 +74,11 @@ export function hudGauges(i: GaugeInput): Gauge[] {
       fill: clamp(i.workoutTarget ? i.workouts / i.workoutTarget : 0),
       alert: i.pulseUrgent,
       label: `Vitals: ${weather || "no weather yet"}, ${i.workouts} of ${i.workoutTarget} workouts this week${i.pulseUrgent ? ", Bay Area alert" : ""}`,
+      satellite: i.temp !== undefined
+        ? `${Math.round(i.temp)}°${i.aqi !== undefined ? ` · ${i.aqi}` : ""}`
+        : i.pulseUrgent
+          ? "pulse alert"
+          : `${i.workouts}/${i.workoutTarget} gym`,
     },
     {
       id: "plan",
@@ -78,6 +87,7 @@ export function hudGauges(i: GaugeInput): Gauge[] {
       fill: clamp(i.monthTotal ? i.monthDone / i.monthTotal : 0),
       alert: false,
       label: `Plan: ${i.monthDone} of ${i.monthTotal} done in ${i.monthLabel}`,
+      satellite: i.monthTotal ? `${i.monthDone}/${i.monthTotal}` : "—",
     },
   ];
 }

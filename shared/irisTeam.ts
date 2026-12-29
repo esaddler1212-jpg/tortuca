@@ -63,7 +63,7 @@ export const IRIS_TEAM: IrisSpecialistDef[] = [
     id: "navigator",
     name: "Navigator",
     title: "Plan & handoffs",
-    delegateWhen: "weekly plan, goals, ECS handoffs, what to do this month",
+    delegateWhen: "weekly plan, goals, ECS handoffs, creative workshops catalog, what to do this month",
     module: "plan",
     color: "#86efac",
   },
@@ -127,6 +127,14 @@ export const IRIS_TEAM: IrisSpecialistDef[] = [
 
 export const IRIS_SPECIALIST_IDS = IRIS_TEAM.map((s) => s.id);
 
+/** Specialists that may run via consult_specialist (API, drafts, or read-only Right now excerpts). */
+export const DELEGATABLE_SPECIALIST_IDS = ["scout", "scribe", "ledger", "courier", "navigator", "woodhouse"] as const;
+export type DelegatableSpecialistId = (typeof DELEGATABLE_SPECIALIST_IDS)[number];
+
+export function isDelegatableSpecialist(id: string): id is DelegatableSpecialistId {
+  return (DELEGATABLE_SPECIALIST_IDS as readonly string[]).includes(id);
+}
+
 const MODULES_WITH_SPECIALISTS = HUD_MODULE_IDS;
 
 export function specialistById(id: string): IrisSpecialistDef | undefined {
@@ -146,12 +154,14 @@ export function teamContextForIris(): string {
   const owners = IRIS_TEAM.map((s) => `${s.module}→${s.id} (${s.name})`).join(", ");
   const roster = IRIS_TEAM.map((s) => `${s.id} (${s.name}, ${s.module}): ${s.delegateWhen}`).join("; ");
   return (
-    `Each IRIS module has one specialist who owns that work; you are E's only voice out. ` +
-    `When E asks about a module's domain, call consult_specialist for the owner (module map: ${owners}) — don't redo their job yourself. ` +
-    `They return findings; you relay who helped in one short phrase, then their summary in spoken form (no markdown). ` +
-    `When Right now says BLOCK consult_specialist or DUPLICATE BLOCKED, do not call consult_specialist for that work — relay the prior report in one short spoken answer only. ` +
-    `If consult_specialist returns DUPLICATE BLOCKED, never re-run that specialist; relay the stored report. ` +
-    `Skip delegation for one-line facts already in Right now. Roster: ${roster}. ` +
+    `Each IRIS module has a named specialist on the Team roster (${owners}) — they are labels for E, not separate calls you make. ` +
+    `Answer vitals, plan, apps, hub, meals, quartermaster, curator, archivist, wire, and sentinel directly from Right now when a short answer suffices. ` +
+    `consult_specialist: scout (live business research + Hub memo), scribe (email draft), ledger/courier/navigator (structured Today/Inbox/Plan excerpts), woodhouse (duplicate-delegate check). ` +
+    `Money quotes: use Tortuca stocks/watchlist in Right now first; do not assume World Monitor market tools unless stocks are empty. ` +
+    `When Scout cites geopolitical risk, note Country Instability Index is World Monitor methodology when WM intel was used. ` +
+    `When Scout returns, relay who helped in one short phrase, then the spoken summary. ` +
+    `When Right now says BLOCK consult_specialist or DUPLICATE BLOCKED, do not call consult_specialist — relay the prior report only. ` +
+    `Roster hints (for open_module and phrasing): ${roster}. ` +
     agentGuardrailsPrompt()
   );
 }

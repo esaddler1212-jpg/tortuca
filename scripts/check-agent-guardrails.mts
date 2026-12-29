@@ -19,7 +19,11 @@ import {
   safeFact,
   sanitizeDelegateTask,
 } from "../shared/agentGuardrails.ts";
-import { teamContextForIris } from "../shared/irisTeam.ts";
+import { teamContextForIris, DELEGATABLE_SPECIALIST_IDS } from "../shared/irisTeam.ts";
+import { mergeOrAddMemory, playbookRecallBlock, shouldRecallPlaybook } from "../shared/irisPlaybook.ts";
+import { shouldRecallPlaybookGated } from "../shared/irisRecallGate.ts";
+import { irisRoutingHint } from "../shared/irisRoutingHint.ts";
+import { isWorldMonitorTool, shouldEnrichWithWorldMonitor } from "../shared/worldMonitor.ts";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
@@ -40,6 +44,23 @@ ok("normalizeAskTurns drops leading assistant", normalizeAskTurns([{ role: "assi
 ok("clampIrisContext respects cap", clampIrisContext("a".repeat(IRIS_MAX_CONTEXT_CHARS + 500)).length === IRIS_MAX_CONTEXT_CHARS);
 ok("agentGuardrailsPrompt mentions student privacy", agentGuardrailsPrompt().includes("student"));
 ok("teamContext includes guardrails block", teamContextForIris().includes("Agent guardrails"));
+ok("delegatable includes ledger", (DELEGATABLE_SPECIALIST_IDS as readonly string[]).includes("ledger"));
+ok("playbook recall scoring", shouldRecallPlaybook("fix netlify deploy error") && playbookRecallBlock([], "x").length === 0);
+ok("mergeOrAddMemory dedupes", mergeOrAddMemory([], "E likes short briefs").list.length === 1);
+ok("safeFact blocks JWT-shaped secrets", safeFact("token eyJhbGciOiJIUzI1NiJ9.abc") === null);
+ok(
+  "recall gate skips after delegate",
+  !shouldRecallPlaybookGated(
+    [
+      { role: "user", content: "have scout research sponsors" },
+      { role: "assistant", content: "Scout saved a full brief to Hub memos." },
+    ],
+    "and what about pricing",
+  ),
+);
+ok("routing hint for scout", irisRoutingHint("have scout research bay sponsors") !== null);
+ok("world monitor allowlist", isWorldMonitorTool("get_world_brief") && !isWorldMonitorTool("delete_everything"));
+ok("world monitor geo detect", shouldEnrichWithWorldMonitor("geopolitical risk in the red sea"));
 
 // ── Numeric caps (sanity) ───────────────────────────────────────────────
 ok("ASK daily limit reasonable", ASK_DAILY_TURN_LIMIT >= 50 && ASK_DAILY_TURN_LIMIT <= 500);
@@ -61,6 +82,9 @@ ok("ask clamps Iris context", askTs.includes("clampIrisContext"));
 ok("ask requires session", askTs.includes("getValidSession"));
 ok("ask caps memory facts", askTs.includes("IRIS_MAX_MEMORY_FACTS"));
 ok("ask caps delegate report", askTs.includes("DELEGATE_MAX_REPORT_CHARS"));
+ok("ask recall gate", askTs.includes("shouldRecallPlaybookGated"));
+ok("ask room context", askTs.includes("formatRoomContext"));
+ok("worldmonitor-bridge handler", fs.existsSync(path.join(root, "netlify/functions/worldmonitor-bridge.ts")));
 
 ok("_iris re-exports safeFact", irisTs.includes('export { matchesForget, safeFact }'));
 ok("_iris uses IRIS_MAX_HOPS", irisTs.includes("IRIS_MAX_HOPS"));

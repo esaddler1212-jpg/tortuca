@@ -1,0 +1,8 @@
+{
+  "name": "tortuca-thin-auditor",
+  "version": "1.0.0",
+  "owner": "ecs-network",
+  "categories": ["guardrails", "ci", "iris"],
+  "complexity": "medium",
+  "description": "Maintain thin programming policy and static Alfred/IRIS wiring checks."
+}

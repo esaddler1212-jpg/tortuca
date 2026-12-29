@@ -1,0 +1,2 @@
+# Mac sidecar — minimal deps (stdlib HTTP server; optional helpers)
+requests>=2.31,<3

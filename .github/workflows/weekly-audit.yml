@@ -16,6 +16,8 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Install game workspace deps
+        run: bash scripts/ci-nested-install.sh
       - name: Run full OS gate
         id: os
         run: |

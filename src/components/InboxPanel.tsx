@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, ListPlus, Mail, RefreshCw } from "lucide-react";
 import type { EmailMessage } from "../types";
 import { HudFrame } from "./hud/HudFrame";
+import { IrisModuleHint } from "./hud/IrisModuleHint";
 
 interface Props {
   messages: EmailMessage[];
@@ -143,6 +144,13 @@ export function InboxPanel({ messages, unread, loading, error, googleConnected, 
               </li>
             ))}
           </ul>
+          <IrisModuleHint
+            lines={[
+              "Have Courier summarize my unread mail",
+              "Ask Iris to triage the top three subjects",
+              "Iris, open Drafts to reply by brand",
+            ]}
+          />
           <p className="text-[11px] text-alfred-mist">
             Newest 12 from Gmail · refreshes every 5 minutes while open.
             {onOpenDrafts ? (
