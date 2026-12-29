@@ -134,6 +134,15 @@ Keep O1 or O3 renderer; add **R3** satellites (icons + one live metric per chip)
 - **O4 Unified Iris Core:** `particleViz` renders inside `CoreRing`; home picker strip removed (Settings only).  
 - **P1:** `.hud-glass`, orb ring chips, header/tab bar borders, Iris dock, cinema face → `--accent-*`.
 
+### Shipped (wave 2 — #205 + `cursor/hud-polish-p3-p6-930a`)
+
+- **P2:** Ring satellites + header/command deck accent finish (#205).  
+- **P3:** `HudHomeStatusStrip` on phone (time, Iris task, leave-by).  
+- **O3 + O1:** Settings **Orb renderer** (`auto` | `filament` | `dust`); Kara reactor ticks when `reactorSkin`; dust/Kara pause when tab hidden; idle **dust script prefetch** after power-up.  
+- **P4:** 44px chip floor; retire `8px` HUD labels on header/orb compact.  
+- **P5:** `HudModuleShell` loading/empty; `GlassModule` / More sheet accent.  
+- **P6:** `?polish=1` or `localStorage` `iris-hud-polish-fixture` seeds ring gauges (`data-hud-polish` on `<html>`).
+
 ---
 
 ## 4. App-wide polish tracks (parallel work)

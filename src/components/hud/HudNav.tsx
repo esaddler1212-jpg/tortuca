@@ -98,8 +98,8 @@ export function MoreSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-cyan-200">More modules</p>
-          <button type="button" className="flex h-11 w-11 items-center justify-center text-cyan-300" onClick={onClose} aria-label="Close">
+          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[rgb(var(--accent-100))]">More modules</p>
+          <button type="button" className="flex h-11 w-11 items-center justify-center text-[rgb(var(--accent-300)/0.9)]" onClick={onClose} aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -114,7 +114,7 @@ export function MoreSheet({
                 onClick={() => onPick(id)}
                 style={{ animationDelay: `${0.08 + i * 0.04}s` }}
                 className={`hud-rise flex min-h-[64px] flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] uppercase tracking-[0.12em] ${
-                  b?.alert ? "border-amber-400/60 text-amber-200" : "border-cyan-400/25 text-cyan-100"
+                  b?.alert ? "border-amber-400/60 text-amber-200" : "border-[rgb(var(--accent-400)/0.28)] text-[rgb(var(--accent-50))]"
                 }`}
               >
                 <span className="h-1.5 w-6 rounded-full" style={{ background: def?.color }} aria-hidden />
@@ -177,14 +177,14 @@ export function GlassModule({
         }}
       >
         <div className="flex items-center gap-2">
-          <ChevronDown className="h-4 w-4 text-cyan-300/60" aria-hidden />
-          <h2 className="font-mono text-[12px] uppercase tracking-[0.3em] text-cyan-50">{label}</h2>
+          <ChevronDown className="h-4 w-4 text-[rgb(var(--accent-300)/0.65)]" aria-hidden />
+          <h2 className="font-mono text-[12px] uppercase tracking-[0.3em] text-[rgb(var(--accent-50))]">{label}</h2>
         </div>
-        <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center text-cyan-300" aria-label={`Close ${label}`}>
+        <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center text-[rgb(var(--accent-300)/0.9)]" aria-label={`Close ${label}`}>
           <X className="h-5 w-5" />
         </button>
       </header>
-      <div className="mx-auto h-1 w-10 -translate-y-1 rounded-full bg-cyan-300/30" aria-hidden />
+      <div className="mx-auto h-1 w-10 -translate-y-1 rounded-full bg-[rgb(var(--accent-300)/0.35)]" aria-hidden />
       <div className="hud-module-body space-y-4 px-3 pb-20 pt-1 sm:px-4 sm:pb-24">{children}</div>
     </section>
   );

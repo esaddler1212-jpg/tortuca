@@ -107,7 +107,7 @@ export function HudHeader({
             >
               <HudRing className="h-9 w-9" />
               {irisPendingStart ? (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[8px] uppercase tracking-wider text-amber-200/95">
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] uppercase tracking-wider text-amber-200/95">
                   Start
                 </span>
               ) : null}

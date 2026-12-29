@@ -23,7 +23,7 @@ interface Props {
   paused?: boolean;
 }
 
-/** Ship Notes `<dust-orb>` — loaded only on wide viewports from CoreRing. */
+/** Ship Notes `<dust-orb>` — lazy-loaded from CoreRing (wide by default; phone when pref = dust). */
 export function DustOrbHost({
   phase,
   speaking,

@@ -65,7 +65,7 @@ export function OrbNavigator({
 
   const chipClass = (on: boolean, alert?: boolean) =>
     `orb-chip absolute flex min-h-[44px] min-w-[44px] max-w-[38%] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border px-2 py-1 font-mono uppercase tracking-[0.1em] shadow-[0_0_18px_rgb(var(--accent-500)/0.12)] transition-all duration-200 ${
-      compact ? "text-[9px] scale-90" : "text-[10px]"
+      compact ? "text-[10px] scale-90" : "text-[10px]"
     } ${
       on
         ? alert

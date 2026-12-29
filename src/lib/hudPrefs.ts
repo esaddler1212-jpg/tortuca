@@ -3,6 +3,8 @@ import type { DeviceSkinPreset } from "./deviceSkin";
 
 /** Local HUD layout prefs (not synced — device-specific). */
 
+import type { OrbRendererPref } from "../../shared/hudOrbRenderer";
+
 export type ParticleViz = "off" | "orbits" | "cortex" | "strata";
 
 export interface HudPrefs {
@@ -13,6 +15,8 @@ export interface HudPrefs {
   reactorSkin: boolean;
   /** K.A.R.A. Original filament orb (canvas). */
   karaOrb: boolean;
+  /** Auto = Dust on wide, Filament on phone; or force either renderer (O3). */
+  orbRenderer: OrbRendererPref;
   /** JARVIS calm vs FRIDAY voice energy (see docs/IRIS_PERSONA_UI.md). */
   voicePersona: VoicePersonaPref;
   /** Hardware-matched accent; may be time-gated (see deviceSkin.ts). */
@@ -28,12 +32,13 @@ export const DEFAULT_HUD_PREFS: HudPrefs = {
   particleViz: "orbits",
   reactorSkin: false,
   karaOrb: true,
+  orbRenderer: "auto",
   voicePersona: "auto",
   deviceSkin: "iphone-17-orange-day",
   powerUp: true,
 };
 
-const PREFS_VER = 4;
+const PREFS_VER = 5;
 
 export function loadHudPrefs(): HudPrefs {
   try {
@@ -49,6 +54,7 @@ export function loadHudPrefs(): HudPrefs {
         karaOrb: parsed.karaOrb ?? true,
         particleViz: parsed.particleViz ?? DEFAULT_HUD_PREFS.particleViz,
         reactorSkin: parsed.reactorSkin ?? DEFAULT_HUD_PREFS.reactorSkin,
+        orbRenderer: parsed.orbRenderer ?? DEFAULT_HUD_PREFS.orbRenderer,
         voicePersona: parsed.voicePersona ?? DEFAULT_HUD_PREFS.voicePersona,
         deviceSkin: parsed.deviceSkin ?? DEFAULT_HUD_PREFS.deviceSkin,
         powerUp: parsed.powerUp ?? DEFAULT_HUD_PREFS.powerUp,
