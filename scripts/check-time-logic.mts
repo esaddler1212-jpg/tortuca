@@ -391,6 +391,7 @@ check(
   check("hud: no weather yet", hudGauges({ ...base, temp: undefined, aqi: undefined })[2].value, "--°");
   check("hud: plan month progress", [g.plan.value, Math.round(g.plan.fill * 100)], ["NOV · 2/7", 29]);
   check("hud: empty list reads all clear, urgent shows in caption", [hudGauges({ ...base, todosPending: 0, todosDone: 0 })[0].value, hudGauges({ ...base, urgent: 2 })[0].caption], ["ALL CLEAR", "TODAY · 2 URGENT"]);
+  check("hud: orb satellite lines", [g.today.satellite, g.inbox.satellite, hudGauges({ ...base, urgent: 2 })[0].satellite], ["3 left", "clear", "2 urgent"]);
   check("hud: 4 tabs + everything else under More, no module lost", [HUD_TABS.join(","), [...HUD_TABS, ...HUD_MORE].length], ["today,vitals,inbox,plan", 11]);
   check("hud: team module by voice", matchModuleFromSpeech("open the team"), "team");
   check("hud: every module id is unique", new Set(HUD_MODULE_IDS).size, HUD_MODULE_IDS.length);
