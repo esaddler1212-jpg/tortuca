@@ -44,18 +44,18 @@ export function applyNitroZoneFeel(
   const flash = Math.max(0, Math.min(1, flashStrength));
   const zonePostFx = boosting && preset !== 'chromebook' && flash > 0.01;
   const lushGrade = preset === 'lush';
-  if (zonePostFx || preset === 'lush') {
-    const targetExp = zonePostFx
-      ? lushGrade
-        ? IDLE_EXPOSURE + (ZONE_EXPOSURE - IDLE_EXPOSURE) * flash
-        : IDLE_EXPOSURE + 0.07 * flash
-      : IDLE_EXPOSURE;
+  const targetExp = zonePostFx
+    ? lushGrade
+      ? IDLE_EXPOSURE + (ZONE_EXPOSURE - IDLE_EXPOSURE) * flash
+      : IDLE_EXPOSURE + 0.07 * flash
+    : IDLE_EXPOSURE;
+  if (zonePostFx || preset === 'lush' || !boosting) {
     app.scene.exposure += (targetExp - app.scene.exposure) * Math.min(1, dt * 6);
-    const el = canvasEl();
-    if (el) {
-      if (!zonePostFx) {
-        el.style.filter = '';
-      } else if (lushGrade) {
+  }
+  const el = canvasEl();
+  if (el) {
+    if (zonePostFx) {
+      if (lushGrade) {
         const b = 1 + 0.08 * flash;
         const c = 1 + 0.06 * flash;
         const sat = 1 + 0.18 * flash;
@@ -66,6 +66,8 @@ export function applyNitroZoneFeel(
         const sat = 1 + 0.1 * flash;
         el.style.filter = `brightness(${b}) contrast(${c}) saturate(${sat})`;
       }
+    } else {
+      el.style.filter = '';
     }
   }
 }

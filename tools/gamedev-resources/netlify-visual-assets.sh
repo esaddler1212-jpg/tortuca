@@ -17,4 +17,10 @@ bash "$INSTALL" --all --city-glb-full --hero-minis \
     echo "WARN: install-free-packs.sh exited nonzero — continuing with in-git assets only"
   }
 
+SEED="$ROOT/tools/gamedev-resources/seed-pack-fallbacks.sh"
+if [[ -f "$SEED" ]]; then
+  chmod +x "$SEED" 2>/dev/null || true
+  bash "$SEED"
+fi
+
 echo "→ netlify-visual-assets done"
