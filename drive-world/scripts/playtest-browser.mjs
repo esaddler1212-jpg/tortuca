@@ -158,13 +158,20 @@ const starterRoad = await page.evaluate(() =>
   !!window.__cityNights.app.root.find((n) => n.name?.startsWith('starter-vallejo-egress'))
 );
 check('vallejo starter road mesh', starterRoad);
-const gLt0 = await state();
+const portraitCi = process.env.PLAYTEST_PORTRAIT === '1' && process.env.GITHUB_ACTIONS;
+let gLt0 = await state();
+if (portraitCi && gLt0.mph < 6) {
+  await stickGas(true);
+  await sleep(3500);
+  await stickGas(false);
+  await sleep(600);
+  gLt0 = await state();
+}
 await press(6, true);
 await sleep(5000);
 const gLt1 = await state();
 await press(6, false);
 const ltMoved = Math.hypot(gLt1.playerX - gLt0.playerX, gLt1.playerZ - gLt0.playerZ);
-const portraitCi = process.env.PLAYTEST_PORTRAIT === '1' && process.env.GITHUB_ACTIONS;
 const ltBraked = gLt0.mph - gLt1.mph >= (portraitCi ? 0.65 : 1);
 const ltReversed = ltMoved >= 0.35 && gLt1.mph >= (process.env.GITHUB_ACTIONS ? 1.5 : 3);
 const ltCiHeadless =

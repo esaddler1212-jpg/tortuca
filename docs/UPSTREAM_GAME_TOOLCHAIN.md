@@ -13,6 +13,7 @@ Four **local-only** upstream repos Tortuca references for City Nights, Flight Ne
 | [deepnight/gamefeel](https://github.com/deepnight/gamefeel) | [`tools/reference/deepnight-gamefeel/`](../tools/reference/deepnight-gamefeel/) | MIT **toggleable juice** reference; skill `city-nights-gamefeel` |
 | [OpenGame](https://github.com/nexu-io/opengame) | [`tools/opengame/`](../tools/opengame/) | **Super Game Agent** — QA gates, templates (`neon-drift`, `tidebreaker`), playtest discipline — [`OPENGAME_VANTAGEGAMES_REVIEW.md`](./OPENGAME_VANTAGEGAMES_REVIEW.md) |
 | Jolt · Terrain3D · Effekseer · voxeltools · Recast | [`tools/simulation-upstream/`](../tools/simulation-upstream/) | **Physics / terrain / VFX / nav** reference clones — [`SIMULATION_UPSTREAM.md`](./SIMULATION_UPSTREAM.md) |
+| [OpenGeoWorld](https://github.com/perezjoan/opengeoworld) | findings only | **Browser OSM → 3D city** (Relief.js); crowd density + road math — [`drive-world/research/findings/2026-12-27-opengeoworld-research.md`](../drive-world/research/findings/2026-12-27-opengeoworld-research.md) |
 
 ## Bootstrap (shallow clone, gitignored)
 
