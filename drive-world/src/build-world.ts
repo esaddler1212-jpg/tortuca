@@ -35,6 +35,7 @@ import {
 } from './build-world-extras';
 import { spawnHubStreetTraffic } from './hub-street-traffic';
 import { spawnFreewayTrafficDrones } from './freeway-traffic-drones';
+import { spawnSidewalkCrowd } from './sidewalk-crowd';
 import { buildSideshowMeets } from './sideshow-meets';
 import { buildOpenworldCherryPickMaze } from './build-openworld-maze';
 import { NIGHT_FOG } from './night-palette';
@@ -57,6 +58,7 @@ export function buildDrivingWorld(app: AppBase): void {
   spawnAmbientTraffic(app, preset);
   spawnFreewayTrafficDrones(app, preset, bootSettings.vice86NeonRead);
   spawnHubStreetTraffic(app, preset);
+  spawnSidewalkCrowd(app, preset);
   buildSideshowMeets(app);
   buildAllDistricts(app);
   initHubStreaming(app, loadSettings().hubStreamingEnabled);
