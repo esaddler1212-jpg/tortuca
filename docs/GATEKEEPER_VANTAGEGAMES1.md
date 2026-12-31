@@ -31,6 +31,8 @@ GATEKEEPER_SKIP_BROWSER=1 npm run gatekeeper:vantagegames1
 
 ### What it checks
 
+**HTTP 200 alone is not a PV-4 pass.** The [December audit](./VANTAGEGAMES_COMPLETION_TODO.md) found four asset paths returning the game HTML. Until `gate-s4-ci` lands, inspect the GET bodies and test the actual starter `models/kenney/sedan.glb` before checking off PV-4.
+
 | Layer | Verify |
 |-------|--------|
 | Launcher | `/` redirects or serves console shell |

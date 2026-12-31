@@ -17,7 +17,7 @@ How the **family console** should play. Agents update this after owner answers i
 | --- | --- |
 | Feel | Explore Bay + street drive |
 | Look | Semi-real night roads, denser props |
-| Wow | TBD — map unlock / nitro / ghost PB |
+| Wow | Freeway nitro — first boost toast + FOV punch ([locked frames](../../docs/COUCH_QA_WOW_SHOTS.md)) |
 | Input | Touch drive, landscape |
 
 ### Battleworld
@@ -28,7 +28,7 @@ How the **family console** should play. Agents update this after owner answers i
 | Look | Blue sky, cloud deck, cinematic chase cam, Reach Hand landmark |
 | World | Globe shell; **districts = Fortnite-style levels** with roster charters per district |
 | Saves | Offline always; **optional Alfred lattice** when signed in |
-| Wow | Reach Hand approach or home **H** — [`COUCH_QA_WOW_SHOTS.md`](../../docs/COUCH_QA_WOW_SHOTS.md) |
+| Wow | Boost swoop toward Reach Hand — [`COUCH_QA_WOW_SHOTS.md`](../../docs/COUCH_QA_WOW_SHOTS.md) |
 | Tuning | Env flags + **family mod menu** (when `VITE_FAMILY_TUNING=1`) |
 
 ## Files & menus (browser)

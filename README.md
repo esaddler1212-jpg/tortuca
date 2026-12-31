@@ -3,6 +3,8 @@
 This repository holds unrelated projects that share a scratch remote. Each app has
 its own README, build, and (typically) its own Netlify site.
 
+**Working on City Nights or Battleworld?** Start with the [VantageGames audit and task queue](docs/VANTAGEGAMES_COMPLETION_TODO.md). It maps the [JSON board](shared/game-studio-tasks.json) to repo-local skills, files, verification commands and human playtests.
+
 ## Projects
 
 | Project | Path | Purpose |

@@ -1,5 +1,7 @@
 # VantageGames completion audit (family / couch “entirety”)
 
+> Historical scope estimates only. For current findings, skills and tasks use the [cross-model queue](./VANTAGEGAMES_COMPLETION_TODO.md). The 100% figures below do not certify live assets or family play.
+
 **Audience:** family boys on **vantagegames1** · **CC0-only** art · **local-only** competition · finish-program **24/24 done**.  
 **Method:** Tortuca docs + `gamedev-skills` router discipline (`prototype-fast`, `create-game-assets`, `threejs-gltf-loading`) — see [`tools/awesome-gamedev-agent-skills/CHERRY_PICK.md`](../tools/awesome-gamedev-agent-skills/CHERRY_PICK.md).
 
